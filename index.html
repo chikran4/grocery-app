@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مقارن أسعار البقالة المباشر</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    
+    <style>
+        :root {
+            --primary: #4A2B82;
+            --primary-light: #EBDDFF;
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --border: #E5E7EB;
+            --danger: #EF4444;
+            --info: #2563EB;
+            --warning-light: #FEF3C7;
+            --warning-dark: #92400E;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #F3F4F6;
+            color: var(--dark);
+            margin: 0;
+            padding: 6px;
+            -webkit-tap-highlight-color: transparent;
+            text-align: right;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .btn-group .action-btn {
+            font-size: 10px;
+            padding: 3px 6px;
+            height: 26px;
+            background-color: #E5E7EB;
+            color: var(--dark);
+            white-space: nowrap;
+        }
+
+        /* خانة البحث العلوية */
+        .search-input-main {
+            width: 100px;
+            height: 26px;
+            font-size: 11px;
+            padding: 2px 6px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .search-input-main:focus {
+            border-color: var(--primary);
+        }
+
+        /* شريط المزامنة والإعدادات (أكورديون) */
+        .sync-banner {
+            background-color: #F0FDF4;
+            border: 1px solid #BBF7D0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .sync-header {
+            padding: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sync-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--danger);
+        }
+
+        .status-dot.connected {
+            background-color: var(--success);
+            box-shadow: 0 0 5px var(--success);
+        }
+
+        .sync-body {
+            padding: 8px;
+            border-top: 1px solid #BBF7D0;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            background-color: #f6fdf9;
+        }
+
+        /* أزرار التحكم السريع */
+        .compact-actions-bar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toggle-form-btn {
+            flex: 1;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            border-radius: 5px;
+            padding: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 30px;
+            white-space: nowrap;
+        }
+
+        .toggle-form-btn.active-totals {
+            background-color: var(--info);
+            color: white;
+        }
+
+        .mini-form-panel {
+            background: var(--light);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 8px;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .mini-form-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"], select {
+            padding: 4px 8px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+            height: 32px;
+            box-sizing: border-box;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        /* الفلاتر العلوية */
+        .filters {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 8px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .filters::-webkit-scrollbar { display: none; }
+
+        .filter-btn {
+            background: #E5E7EB;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 11px;
+            color: #4B5563;
+            white-space: nowrap;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .action-btn {
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* حاوية الجدول */
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            position: relative;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 11px;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            padding: 5px 4px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        th.store-col {
+            background-color: #5B3CA6;
+            text-align: center;
+            min-width: 65px;
+        }
+
+        td {
+            padding: 4px 3px;
+            border-bottom: 1px solid var(--border);
+            background-color: #ffffff;
+            height: 32px;
+            text-align: right;
+        }
+
+        input[type="number"].price-input {
+            width: 52px !important;
+            height: 24px;
+            text-align: center;
+            padding: 1px;
+            font-size: 12px !important;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .cheapest-cell {
+            background-color: var(--success-light) !important;
+            color: #065F46;
+            font-weight: bold;
+        }
+
+        .cheapest-shop-badge {
+            background: #D1FAE5;
+            color: #065F46;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 10px;
+            display: inline-block;
+            max-width: 55px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .lowest-price-val {
+            font-weight: bold;
+            color: var(--success);
+        }
+
+        /* تثبيت الأعمدة جهة اليسار */
+        .sticky-left-2 {
+            position: sticky;
+            left: 55px;
+            z-index: 5;
+            width: 55px;
+            min-width: 55px;
+            max-width: 55px;
+            border-right: 1.5px solid #9CA3AF !important;
+        }
+
+        .sticky-left-1 {
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            width: 55px;
+            min-width: 55px;
+            max-width: 55px;
+        }
+
+        th.sticky-left-1, th.sticky-left-2 {
+            background-color: #374151 !important;
+            z-index: 10;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        td.sticky-left-1, td.sticky-left-2 {
+            background-color: #fcfbfe;
+            font-size: 10px;
+            text-align: center;
+            padding: 4px 1px;
+        }
+
+        .col-delete-btn {
+            background: none;
+            border: none;
+            color: #ff8b8b;
+            font-size: 10px;
+            cursor: pointer;
+            margin-left: 3px;
+            padding: 0;
+            display: inline-block;
+            line-height: 1;
+        }
+
+        .row-delete-btn {
+            background: none;
+            border: none;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            margin: 0 auto;
+        }
+
+        /* ستايل قائمة التسوق */
+        .shopping-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 4px;
+        }
+
+        @media (min-width: 769px) {
+            body { padding: 12px; }
+            .container { padding: 16px; }
+            h1 { font-size: 20px; }
+            .search-input-main { width: 180px; height: 30px; font-size: 13px; }
+            .sync-body { flex-direction: row; align-items: center; flex-wrap: wrap; }
+            .sync-body input { flex: none; width: 220px; }
+            .compact-actions-bar { width: auto; justify-content: flex-start; }
+            .toggle-form-btn { flex: none; width: 130px; }
+            .mini-form-panel { flex-direction: row; align-items: center; }
+            .input-row { flex-wrap: nowrap; }
+            input[type="text"], select { width: 160px !important; flex: none; }
+            .sticky-left-2 { left: 80px; width: 80px; min-width: 80px; max-width: 80px; }
+            .sticky-left-1 { left: 0; width: 80px; min-width: 80px; max-width: 80px; }
+            th.sticky-left-1, th.sticky-left-2, td.sticky-left-1, td.sticky-left-2 { font-size: 12px; width: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>مقارن أسعار البقالة</h1>
+        <div class="btn-group">
+            <input type="text" id="search-box" class="search-input-main" placeholder="🔍 بحث عن منتج..." oninput="filterBySearch()">
+            <button class="action-btn" onclick="exportDataFile()">⬇ نسخة</button>
+        </div>
+    </header>
+
+    <div class="sync-banner">
+        <div class="sync-header" onclick="toggleSyncPanel()">
+            <div class="sync-status">
+                <div id="status-marker" class="status-dot"></div>
+                <span id="status-text">الوضع: غير متصل (محلي)</span>
+            </div>
+            <span id="sync-arrow" style="font-size: 10px; color: #6B7280;">▼ إعدادات</span>
+        </div>
+        <div class="sync-body" id="sync-body">
+            <input type="text" id="cloud-url-input" placeholder="رابط فايربيس (Firebase URL)...">
+            <input type="text" id="cloud-room-input" placeholder="اسم الغرفة المشتركة" value="courses-partagees">
+            <button class="action-btn" style="background-color: var(--primary); color: white; height: 32px; font-size:12px;" onclick="connectToCloud()">اتصال مباشر</button>
+            <button class="action-btn" style="background-color: var(--danger); color: white; height: 32px; font-size:12px;" onclick="clearLocalStorage()">إعادة تعيين الذاكرة ⚠️</button>
+        </div>
+    </div>
+
+    <div class="compact-actions-bar">
+        <button class="toggle-form-btn" onclick="toggleForm('product')">➕ منتج جديد</button>
+        <button class="toggle-form-btn" onclick="toggleForm('store')">🏪 + متجر</button>
+        <button class="toggle-form-btn" id="totals-btn" style="background-color: #E2E8F0; color: #334155;" onclick="toggleTotals()">👁️ الأفضل/الأقل</button>
+        <button class="toggle-form-btn" id="list-btn" style="background-color: var(--warning-light); color: var(--warning-dark);" onclick="toggleForm('list')">📋 سلة التسوق (<span id="list-count">0</span>)</button>
+    </div>
+
+    <div class="mini-form-panel" id="form-list" style="background: #FFFDF5; border: 1px solid #FDE68A;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <p class="mini-form-title" style="color: var(--warning-dark);">📋 قائمة السلع المطلوب شراؤها</p>
+            <button class="action-btn" style="background-color: #F3F4F6; color: var(--danger); font-size: 10px; padding: 2px 6px;" onclick="clearBoughtItems()">🧹 تنظيف المشحونات</button>
+        </div>
+        <div id="shopping-list-container" style="max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;">
+            </div>
+    </div>
+
+    <div class="mini-form-panel" id="form-product">
+        <p class="mini-form-title">إضافة منتج جديد</p>
+        <div class="input-row">
+            <input type="text" id="new-prod-name" placeholder="الاسم (مثال: حليب)...">
+            <select id="new-prod-cat">
+                <option value="مشتقات الحليب">مشتقات الحليب</option>
+                <option value="الزيوت">الزيوت</option>
+                <option value="الحبوب">الحبوب</option>
+                <option value="السكر">السكر</option>
+                <option value="المشروبات">المشروبات</option>
+                <option value="المعلبات">المعلبات</option>
+                <option value="التنظيف">التنظيف</option>
+                <option value="المقرمشات">المقرمشات / سناك</option>
+                <option value="المجمدات">المجمدات</option>
+                <option value="اللحوم">اللحوم</option>
+                <option value="البيض">البيض</option>
+                <option value="مناديل ورقية">مناديل ورقية</option>
+                <option value="متنوع">متنوع</option>
+            </select>
+            <button class="action-btn" style="background-color: var(--success); color: white; padding:0 12px; height:32px; font-size:12px;" onclick="addNewProduct()">موافق</button>
+        </div>
+    </div>
+
+    <div class="mini-form-panel" id="form-store">
+        <p class="mini-form-title">إضافة متجر جديد</p>
+        <div class="input-row">
+            <input type="text" id="new-store-name" placeholder="المتجر (مثال: بيم)...">
+            <button class="action-btn" style="background-color: var(--primary); color: white; padding:0 12px; height:32px; font-size:12px;" onclick="addNewStore()">موافق</button>
+        </div>
+    </div>
+
+    <div class="filters" id="filter-bar"></div>
+
+    <div class="table-container">
+        <table>
+            <thead id="matrix-head"></thead>
+            <tbody id="matrix-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const defaultStores = ["مرجان", "كارفور", "بيم", "أتاكاداو"];
+    
+    const defaultProducts = [
+        { category: "مشتقات الحليب", name: "حليب", prices: { "مرجان": 50, "كارفور": 40 }, inList: false, bought: false },
+        { category: "مشتقات الحليب", name: "ياغورت", prices: { "مرجان": 10, "كارفور": 20 }, inList: false, bought: false },
+        { category: "مشتقات الحليب", name: "جبن", prices: {}, inList: false, bought: false },
+        { category: "الزيوت", name: "زيت الزيتون", prices: {}, inList: false, bought: false },
+        { category: "الزيوت", name: "زيت المائدة", prices: {}, inList: false, bought: false },
+        { category: "الحبوب", name: "أرز", prices: {}, inList: false, bought: false },
+        { category: "الحبوب", name: "معكرونة", prices: {}, inList: false, bought: false },
+        { category: "الحبوب", name: "دقيق", prices: {}, inList: false, bought: false },
+        { category: "السكر", name: "سكر", prices: {}, inList: false, bought: false },
+        { category: "المشروبات", name: "ماء", prices: {}, inList: false, bought: false },
+        { category: "المشروبات", name: "عصير", prices: {}, inList: false, bought: false },
+        { category: "المعلبات", name: "تونة", prices: {}, inList: false, bought: false },
+        { category: "المعلبات", name: "مركز الطماطم", prices: {}, inList: false, bought: false },
+        { category: "التنظيف", name: "مسحوق الغسيل", prices: {}, inList: false, bought: false },
+        { category: "التنظيف", name: "سائل الأواني", prices: {}, inList: false, bought: false },
+        { category: "المقرمشات", name: "بسكويت", prices: {}, inList: false, bought: false },
+        { category: "المقرمشات", name: "شيبس", prices: {}, inList: false, bought: false },
+        { category: "المجمدات", name: "خضار مجمدة", prices: {}, inList: false, bought: false },
+        { category: "اللحوم", name: "دجاج", prices: {}, inList: false, bought: false },
+        { category: "البيض", name: "بيض", prices: {}, inList: false, bought: false },
+        { category: "مناديل ورقية", name: "كلينيكس", prices: {}, inList: false, bought: false }
+    ];
+
+    let stores = [];
+    let products = [];
+    let activeFilter = "الكل";
+    let isConnectedToCloud = false;
+    let cloudRef = null;
+    let showTotals = false; 
+    let searchQuery = ""; 
+
+    function toggleSyncPanel() {
+        const body = document.getElementById('sync-body');
+        if(body.style.display === 'flex') {
+            body.style.display = 'none';
+            document.getElementById('sync-arrow').innerText = '▼ إعدادات';
+        } else {
+            body.style.display = 'flex';
+            document.getElementById('sync-arrow').innerText = '▲ إغلاق';
+        }
+    }
+
+    function toggleForm(type) {
+        const prodForm = document.getElementById('form-product');
+        const storeForm = document.getElementById('form-store');
+        const listForm = document.getElementById('form-list');
+        
+        if(type === 'product') {
+            storeForm.style.display = 'none'; listForm.style.display = 'none';
+            prodForm.style.display = (prodForm.style.display === 'flex') ? 'none' : 'flex';
+        } else if(type === 'store') {
+            prodForm.style.display = 'none'; listForm.style.display = 'none';
+            storeForm.style.display = (storeForm.style.display === 'flex') ? 'none' : 'flex';
+        } else if(type === 'list') {
+            prodForm.style.display = 'none'; storeForm.style.display = 'none';
+            listForm.style.display = (listForm.style.display === 'flex') ? 'none' : 'flex';
+        }
+    }
+
+    function toggleTotals() {
+        showTotals = !showTotals;
+        const btn = document.getElementById('totals-btn');
+        if(showTotals) {
+            btn.classList.add('active-totals');
+            btn.style.backgroundColor = 'var(--primary)';
+            btn.style.color = 'white';
+        } else {
+            btn.classList.remove('active-totals');
+            btn.style.backgroundColor = '#E2E8F0';
+            btn.style.color = '#334155';
+        }
+        renderTable();
+    }
+
+    function filterBySearch() {
+        searchQuery = document.getElementById('search-box').value.trim().toLowerCase();
+        renderTable();
+    }
+
+    function initDashboard() {
+        const savedUrl = localStorage.getItem('collab_cloud_url');
+        const savedRoom = localStorage.getItem('collab_cloud_room') || 'courses-partagees';
+        document.getElementById('cloud-room-input').value = savedRoom;
+        if (savedUrl) {
+            document.getElementById('cloud-url-input').value = savedUrl;
+            connectFirebase(savedUrl, savedRoom);
+        } else {
+            loadLocalState();
+        }
+    }
+
+    function loadLocalState() {
+        const savedStores = localStorage.getItem('grocery_dashboard_stores');
+        const savedProducts = localStorage.getItem('grocery_dashboard_products');
+        stores = savedStores ? JSON.parse(savedStores) : [...defaultStores];
+        products = savedProducts ? JSON.parse(savedProducts) : JSON.parse(JSON.stringify(defaultProducts));
+        renderFilters();
+        renderTable();
+    }
+
+    function connectToCloud() {
+        const url = document.getElementById('cloud-url-input').value.trim();
+        const room = document.getElementById('cloud-room-input').value.trim();
+        if (!url || !room) return alert("يرجى ملء جميع البيانات.");
+        localStorage.setItem('collab_cloud_url', url);
+        localStorage.setItem('collab_cloud_room', room);
+        connectFirebase(url, room);
+    }
+
+    function connectFirebase(url, room) {
+        try {
+            if (firebase.apps.length) {
+                firebase.app().delete().then(() => startFirebase(url, room));
+            } else {
+                startFirebase(url, room);
+            }
+        } catch (e) { alert("رابط فايربيس غير صحيح."); }
+    }
+
+    function startFirebase(url, room) {
+        firebase.initializeApp({ databaseURL: url });
+        cloudRef = firebase.database().ref('grocery_rooms/' + room);
+        cloudRef.once('value', (snap) => {
+            if (!snap.exists()) {
+                cloudRef.set({ stores: stores, products: products });
+            }
+        });
+        cloudRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                stores = data.stores || [];
+                products = data.products || [];
+                isConnectedToCloud = true;
+                document.getElementById('status-marker').className = "status-dot connected";
+                document.getElementById('status-text').innerText = `متصل مباشر : ${room}`;
+                document.getElementById('sync-body').style.display = 'none';
+                document.getElementById('sync-arrow').innerText = '▼ إعدادات';
+                renderFilters();
+                renderTable();
+            }
+        });
+    }
+
+    function syncDataOut() {
+        if (isConnectedToCloud && cloudRef) {
+            cloudRef.set({ stores: stores, products: products });
+        } else {
+            localStorage.setItem('grocery_dashboard_stores', JSON.stringify(stores));
+            localStorage.setItem('grocery_dashboard_products', JSON.stringify(products));
+        }
+    }
+
+    function removeStore(index, storeName) {
+        if (confirm(`هل تريد بالتأكيد حذف متجر ${storeName}؟`)) {
+            stores.splice(index, 1);
+            products.forEach(p => { if (p.prices) delete p.prices[storeName]; });
+            syncDataOut(); if(!isConnectedToCloud) renderTable();
+        }
+    }
+
+    function clearLocalStorage() {
+        if (confirm("هل تريد إعادة تعيين كل شيء وتمسح الذاكرة القديمة؟")) {
+            localStorage.clear();
+            if(isConnectedToCloud && cloudRef) cloudRef.remove();
+            window.location.reload();
+        }
+    }
+
+    function removeProduct(index, prodName) {
+        if (confirm(`هل تريد بالتأكيد حذف منتج ${prodName}؟`)) {
+            products.splice(index, 1);
+            syncDataOut(); if(!isConnectedToCloud) { renderFilters(); renderTable(); }
+        }
+    }
+
+    function updatePrice(index, store, value) {
+        const val = parseFloat(value);
+        if(!products[index].prices) products[index].prices = {};
+        products[index].prices[store] = isNaN(val) ? null : val;
+        syncDataOut();
+    }
+
+    function addNewProduct() {
+        const nameInput = document.getElementById('new-prod-name');
+        const name = nameInput.value.trim();
+        const category = document.getElementById('new-prod-cat').value;
+        if (!name) return;
+        products.push({ category: category, name: name, prices: {}, inList: false, bought: false });
+        nameInput.value = "";
+        document.getElementById('form-product').style.display = 'none';
+        syncDataOut(); if(!isConnectedToCloud) { renderFilters(); renderTable(); }
+    }
+
+    function addNewStore() {
+        const storeInput = document.getElementById('new-store-name');
+        const sName = storeInput.value.trim();
+        if (!sName) return;
+        if (stores.map(s => s.toLowerCase()).includes(sName.toLowerCase())) return alert("موجود بالفعل.");
+        stores.push(sName);
+        storeInput.value = "";
+        document.getElementById('form-store').style.display = 'none';
+        syncDataOut(); if(!isConnectedToCloud) renderTable();
+    }
+
+    /* دوال نظام السلة وقائمة التسوق الذكية */
+    function toggleListStatus(index) {
+        products[index].inList = !products[index].inList;
+        if(!products[index].inList) products[index].bought = false; // رسيت الحالة إلا حيدناه
+        syncDataOut();
+        if(!isConnectedToCloud) renderTable();
+    }
+
+    function toggleBoughtStatus(index) {
+        products[index].bought = !products[index].bought;
+        syncDataOut();
+        if(!isConnectedToCloud) renderShoppingList();
+    }
+
+    function clearBoughtItems() {
+        products.forEach(p => {
+            if(p.bought) { p.inList = false; p.bought = false; }
+        });
+        syncDataOut();
+        if(!isConnectedToCloud) renderTable();
+    }
+
+    function renderShoppingList() {
+        const container = document.getElementById('shopping-list-container');
+        let html = "";
+        let count = 0;
+
+        products.forEach((prod, index) => {
+            if(prod.inList) {
+                count++;
+                let textStyle = prod.bought ? "text-decoration: line-through; color: #9CA3AF;" : "";
+                let isChecked = prod.bought ? "checked" : "";
+                
+                // حساب أرخص مكان كمعلومة تكتيكية وسط السلة
+                let minPrice = Infinity, cheapestStores = [];
+                stores.forEach(s => {
+                    let price = prod.prices ? prod.prices[s] : null;
+                    if (price && price > 0) {
+                        if (price < minPrice) { minPrice = price; cheapestStores = [s]; }
+                        else if (price === minPrice) { cheapestStores.push(s); }
+                    }
+                });
+                let bestShopInfo = minPrice === Infinity ? "" : ` 💡 (أرخص: ${cheapestStores.join(',')})`;
+
+                html += `
+                <div class="shopping-item">
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; ${textStyle} font-size:12px; flex:1;">
+                        <input type="checkbox" ${isChecked} onchange="toggleBoughtStatus(${index})" style="width:15px; height:15px;">
+                        <span>${prod.name} <small style="color:#6B7280; font-size:10px;">${bestShopInfo}</small></span>
+                    </label>
+                    <button onclick="toggleListStatus(${index})" style="background:none; border:none; color:var(--danger); font-size:10px; cursor:pointer;">❌</button>
+                </div>`;
+            }
+        });
+
+        document.getElementById('list-count').innerText = count;
+        if(html === "") {
+            html = `<p style="font-size:11px; color:#9CA3AF; text-align:center; margin:10px 0;">السلة فارغة. برك على زر 🛒 اللي حدى أي منتج فالجدول باش تزيدو هنا.</p>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function renderFilters() {
+        const categories = ["الكل", ...new Set(products.map(p => p.category))];
+        document.getElementById('filter-bar').innerHTML = categories.map(cat => 
+            `<button class="filter-btn ${activeFilter === cat ? 'active' : ''}" onclick="setFilter('${cat}')">${cat}</button>`
+        ).join('');
+    }
+
+    function setFilter(cat) { activeFilter = cat; renderFilters(); renderTable(); }
+
+    function exportDataFile() {
+        const dataBlob = new Blob([JSON.stringify({ stores, products }, null, 2)], { type: "application/json" });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(dataBlob);
+        a.download = `sauvegarde_epicerie.json`;
+        a.click();
+    }
+
+    function renderTable() {
+        let headerHtml = `<tr><th style="width: 25px; text-align: center;">🗑️</th><th style="width: 85px; max-width: 85px;">المنتج</th>`;
+        stores.forEach((s, idx) => {
+            headerHtml += `<th class="store-col"><div style="display:flex; align-items:center; justify-content:center;"><span>${s}</span><button class="col-delete-btn" onclick="removeStore(${idx}, '${s}')">❌</button></div></th>`;
+        });
+        
+        if(showTotals) {
+            headerHtml += `<th class="sticky-left-2">الأفضل</th><th class="sticky-left-1">الأقل</th>`;
+        }
+        headerHtml += `</tr>`;
+        document.getElementById('matrix-head').innerHTML = headerHtml;
+
+        const tbody = document.getElementById('matrix-body');
+        tbody.innerHTML = "";
+
+        products.forEach((prod, index) => {
+            if (activeFilter !== "الكل" && prod.category !== activeFilter) return;
+            if (searchQuery !== "" && !prod.name.toLowerCase().includes(searchQuery)) return;
+
+            let minPrice = Infinity, cheapestStores = [];
+
+            stores.forEach(s => {
+                let price = prod.prices ? prod.prices[s] : null;
+                if (price !== undefined && price !== null && price > 0) {
+                    if (price < minPrice) { minPrice = price; cheapestStores = [s]; }
+                    else if (price === minPrice) { cheapestStores.push(s); }
+                }
+            });
+
+            let tr = document.createElement('tr');
+            
+            // تخصيص أيقونة السلة بناء على حالتها واختيارها
+            let cartIcon = prod.inList ? "💡" : "🛒";
+            let cartStyle = prod.inList ? "color:var(--primary); font-weight:bold; opacity:1;" : "opacity:0.4;";
+
+            let htmlContent = `
+            <td style="text-align: center;">
+                <button class="row-delete-btn" onclick="removeProduct(${index}, '${prod.name}')">🗑️</button>
+            </td>
+            <td style="font-weight: 600; max-width: 85px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display:flex; align-items:center; gap:4px; height:32px;">
+                <span style="cursor:pointer; font-size:12px; ${cartStyle}" onclick="toggleListStatus(${index})" title="إضافة إلى قائمة التسوق">${cartIcon}</span>
+                <span>${prod.name}</span>
+            </td>`;
+
+            stores.forEach(s => {
+                let pVal = prod.prices ? (prod.prices[s] || "") : "";
+                let isCheapest = pVal !== "" && cheapestStores.includes(s);
+                htmlContent += `<td style="text-align: center;" class="${isCheapest ? 'cheapest-cell' : ''}"><input type="number" step="0.1" class="price-input" value="${pVal}" placeholder="--" oninput="updatePrice(${index}, '${s}', this.value)"></td>`;
+            });
+
+            if(showTotals) {
+                let displayShop = minPrice === Infinity ? "-" : cheapestStores.join(", ");
+                let displayMin = minPrice === Infinity ? "0.00" : minPrice.toFixed(2);
+                htmlContent += `<td class="sticky-left-2"><span class="${minPrice !== Infinity ? 'cheapest-shop-badge' : ''}">${displayShop}</span></td><td class="sticky-left-1 lowest-price-val">${displayMin} DH</td>`;
+            }
+            
+            tr.innerHTML = htmlContent;
+            tbody.appendChild(tr);
+        });
+
+        // تشغيل قائمة التسوق بشكل متزامن دائماً
+        renderShoppingList();
+    }
+
+    initDashboard();
+</script>
+</body>
+</html>
