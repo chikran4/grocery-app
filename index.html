@@ -1,850 +1,2326 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>مقارن أسعار البقالة المباشر</title>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    
-    <style>
-        :root {
-            --primary: #4A2B82;
-            --primary-light: #EBDDFF;
-            --success: #10B981;
-            --success-light: #D1FAE5;
-            --dark: #1F2937;
-            --light: #F9FAFB;
-            --border: #E5E7EB;
-            --danger: #EF4444;
-            --info: #2563EB;
-            --warning-light: #FEF3C7;
-            --warning-dark: #92400E;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #F3F4F6;
-            color: var(--dark);
-            margin: 0;
-            padding: 6px;
-            -webkit-tap-highlight-color: transparent;
-            text-align: right;
-        }
-
-        .container {
-            max-width: 1500px;
-            margin: 0 auto;
-            background: #ffffff;
-            padding: 10px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 6px;
-            margin-bottom: 8px;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        h1 {
-            color: var(--primary);
-            margin: 0;
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 4px;
-            align-items: center;
-            flex: 1;
-            justify-content: flex-end;
-        }
-
-        .btn-group .action-btn {
-            font-size: 10px;
-            padding: 3px 6px;
-            height: 26px;
-            background-color: #E5E7EB;
-            color: var(--dark);
-            white-space: nowrap;
-        }
-
-        /* خانة البحث العلوية */
-        .search-input-main {
-            width: 100px;
-            height: 26px;
-            font-size: 11px;
-            padding: 2px 6px;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            outline: none;
-            box-sizing: border-box;
-        }
-        .search-input-main:focus {
-            border-color: var(--primary);
-        }
-
-        /* شريط المزامنة والإعدادات (أكورديون) */
-        .sync-banner {
-            background-color: #F0FDF4;
-            border: 1px solid #BBF7D0;
-            border-radius: 6px;
-            margin-bottom: 8px;
-            overflow: hidden;
-        }
-
-        .sync-header {
-            padding: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .sync-status {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .status-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background-color: var(--danger);
-        }
-
-        .status-dot.connected {
-            background-color: var(--success);
-            box-shadow: 0 0 5px var(--success);
-        }
-
-        .sync-body {
-            padding: 8px;
-            border-top: 1px solid #BBF7D0;
-            display: none;
-            flex-direction: column;
-            gap: 6px;
-            background-color: #f6fdf9;
-        }
-
-        /* أزرار التحكم السريع */
-        .compact-actions-bar {
-            display: flex;
-            gap: 4px;
-            margin-bottom: 8px;
-            flex-wrap: wrap;
-        }
-
-        .toggle-form-btn {
-            flex: 1;
-            background-color: var(--primary-light);
-            color: var(--primary);
-            border: none;
-            border-radius: 5px;
-            padding: 6px;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 3px;
-            height: 30px;
-            white-space: nowrap;
-        }
-
-        .toggle-form-btn.active-totals {
-            background-color: var(--info);
-            color: white;
-        }
-
-        .mini-form-panel {
-            background: var(--light);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 8px;
-            margin-bottom: 8px;
-            display: none;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .mini-form-title {
-            font-size: 11px;
-            font-weight: bold;
-            color: var(--primary);
-            margin: 0;
-            text-transform: uppercase;
-        }
-
-        .input-row {
-            display: flex;
-            gap: 4px;
-            flex-wrap: wrap;
-        }
-
-        input[type="text"], select {
-            padding: 4px 8px;
-            border: 1px solid var(--border);
-            border-radius: 5px;
-            font-size: 14px;
-            outline: none;
-            background: #fff;
-            height: 32px;
-            box-sizing: border-box;
-            flex: 1;
-            min-width: 100px;
-        }
-
-        /* الفلاتر العلوية */
-        .filters {
-            display: flex;
-            gap: 4px;
-            margin-bottom: 8px;
-            overflow-x: auto;
-            padding-bottom: 2px;
-            -webkit-overflow-scrolling: touch;
-        }
-        .filters::-webkit-scrollbar { display: none; }
-
-        .filter-btn {
-            background: #E5E7EB;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 11px;
-            color: #4B5563;
-            white-space: nowrap;
-        }
-
-        .filter-btn.active {
-            background: var(--primary);
-            color: white;
-        }
-
-        .action-btn {
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* حاوية الجدول */
-        .table-container {
-            overflow-x: auto;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            position: relative;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            font-size: 11px;
-        }
-
-        th {
-            background-color: var(--primary);
-            color: white;
-            padding: 5px 4px;
-            font-weight: 600;
-            white-space: nowrap;
-            text-align: right;
-        }
-
-        th.store-col {
-            background-color: #5B3CA6;
-            text-align: center;
-            min-width: 65px;
-        }
-
-        td {
-            padding: 4px 3px;
-            border-bottom: 1px solid var(--border);
-            background-color: #ffffff;
-            height: 32px;
-            text-align: right;
-        }
-
-        input[type="number"].price-input {
-            width: 52px !important;
-            height: 24px;
-            text-align: center;
-            padding: 1px;
-            font-size: 12px !important;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-
-        .cheapest-cell {
-            background-color: var(--success-light) !important;
-            color: #065F46;
-            font-weight: bold;
-        }
-
-        .cheapest-shop-badge {
-            background: #D1FAE5;
-            color: #065F46;
-            padding: 1px 4px;
-            border-radius: 3px;
-            font-weight: bold;
-            font-size: 10px;
-            display: inline-block;
-            max-width: 55px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .lowest-price-val {
-            font-weight: bold;
-            color: var(--success);
-        }
-
-        /* تثبيت الأعمدة جهة اليسار */
-        .sticky-left-2 {
-            position: sticky;
-            left: 55px;
-            z-index: 5;
-            width: 55px;
-            min-width: 55px;
-            max-width: 55px;
-            border-right: 1.5px solid #9CA3AF !important;
-        }
-
-        .sticky-left-1 {
-            position: sticky;
-            left: 0;
-            z-index: 5;
-            width: 55px;
-            min-width: 55px;
-            max-width: 55px;
-        }
-
-        th.sticky-left-1, th.sticky-left-2 {
-            background-color: #374151 !important;
-            z-index: 10;
-            font-size: 10px;
-            text-align: center;
-        }
-
-        td.sticky-left-1, td.sticky-left-2 {
-            background-color: #fcfbfe;
-            font-size: 10px;
-            text-align: center;
-            padding: 4px 1px;
-        }
-
-        .col-delete-btn {
-            background: none;
-            border: none;
-            color: #ff8b8b;
-            font-size: 10px;
-            cursor: pointer;
-            margin-left: 3px;
-            padding: 0;
-            display: inline-block;
-            line-height: 1;
-        }
-
-        .row-delete-btn {
-            background: none;
-            border: none;
-            font-size: 12px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 20px;
-            height: 20px;
-            padding: 0;
-            margin: 0 auto;
-        }
-
-        /* ستايل قائمة التسوق */
-        .shopping-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px;
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            margin-bottom: 4px;
-        }
-
-        @media (min-width: 769px) {
-            body { padding: 12px; }
-            .container { padding: 16px; }
-            h1 { font-size: 20px; }
-            .search-input-main { width: 180px; height: 30px; font-size: 13px; }
-            .sync-body { flex-direction: row; align-items: center; flex-wrap: wrap; }
-            .sync-body input { flex: none; width: 220px; }
-            .compact-actions-bar { width: auto; justify-content: flex-start; }
-            .toggle-form-btn { flex: none; width: 130px; }
-            .mini-form-panel { flex-direction: row; align-items: center; }
-            .input-row { flex-wrap: nowrap; }
-            input[type="text"], select { width: 160px !important; flex: none; }
-            .sticky-left-2 { left: 80px; width: 80px; min-width: 80px; max-width: 80px; }
-            .sticky-left-1 { left: 0; width: 80px; min-width: 80px; max-width: 80px; }
-            th.sticky-left-1, th.sticky-left-2, td.sticky-left-1, td.sticky-left-2 { font-size: 12px; width: 80px; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="application-name" content="راصد الثمن" />
+  <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
+  <title>راصد الثمن — تطبيق مقارنة أسعار المشتريات</title>
+  <!-- خط Cairo العربي العصري لدعم الواجهة العربية بوضوح -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- تحميل Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background-color: #f3f6f9;
+      color: #0f172a;
+      padding-bottom: env(safe-area-inset-bottom);
+      overscroll-behavior-y: contain;
+    }
+    /* تأثيرات Material You للبطاقات والأزرار */
+    .android-card {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05), 0 1px 3px -1px rgba(15, 23, 42, 0.03);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+    }
+    .android-ripple {
+      transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease;
+    }
+    .android-ripple:active {
+      transform: scale(0.97);
+    }
+    /* شريط تمرير ناعم وأنيق */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    /* حركات ظهور ناعمة للنوافذ المنبثقة */
+    @keyframes slideUpSheet {
+      from {
+        transform: translateY(100%);
+        opacity: 0.6;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .animate-sheet-up {
+      animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col bg-[#f3f6f9] text-slate-900 pb-24 lg:pb-8">
 
-<div class="container">
-    <header>
-        <h1>مقارن أسعار البقالة</h1>
-        <div class="btn-group">
-            <input type="text" id="search-box" class="search-input-main" placeholder="🔍 بحث عن منتج..." oninput="filterBySearch()">
-            <button class="action-btn" onclick="exportDataFile()">⬇ نسخة</button>
+  <!-- شريط التطبيق العلوي بنمط Android Material Top App Bar -->
+  <header class="sticky top-0 z-30 bg-emerald-600 text-white shadow-md shadow-emerald-900/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 text-white flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+          </svg>
         </div>
-    </header>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight truncate">راصد الثمن</h1>
+          <p class="text-[11px] text-emerald-100 truncate">مقارنة أسعار المتاجر • Android</p>
+        </div>
+      </div>
 
-    <div class="sync-banner">
-        <div class="sync-header" onclick="toggleSyncPanel()">
-            <div class="sync-status">
-                <div id="status-marker" class="status-dot"></div>
-                <span id="status-text">الوضع: غير متصل (محلي)</span>
+      <!-- أزرار الشريط العلوي (تثبيت التطبيق على أندرويد + ملفات APK + تصدير + مسح) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          type="button"
+          id="openApiKeyModalBtn"
+          title="إعداد مفتاح Gemini API للتحليل البصري"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 android-ripple"
+        >
+          <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <span id="apiKeyBtnLabel" class="hidden sm:inline">مفتاح AI</span>
+        </button>
+
+        <button
+          type="button"
+          id="downloadPwaFilesBtn"
+          title="تحميل manifest.json و sw.js لبناء APK عبر PWABuilder"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold bg-emerald-800/70 hover:bg-emerald-900 text-white border border-white/25 android-ripple"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+          </svg>
+          <span class="hidden sm:inline">ملفات APK</span>
+          <span class="sm:hidden">APK</span>
+        </button>
+
+        <button
+          type="button"
+          id="installAndroidBtn"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-white text-emerald-800 hover:bg-emerald-50 shadow-sm android-ripple"
+        >
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span>تثبيت التطبيق</span>
+        </button>
+
+        <button
+          type="button"
+          id="exportDataBtn"
+          title="تصدير البيانات بصيغة JSON"
+          class="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white android-ripple"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="clearAllBtn"
+          title="مسح جميع البيانات"
+          class="p-2.5 rounded-full bg-white/15 hover:bg-rose-500/80 text-white android-ripple"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- حاوية الإشعارات المنبثقة بنمط Android Snackbar -->
+  <div id="toastContainer" class="fixed bottom-24 lg:bottom-6 left-4 right-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- نافذة منبثقة لاختيار أشهر متاجر البقالة في المغرب (Popup) -->
+  <div id="storesPopupModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-sheet-up max-h-[82vh] flex flex-col">
+      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-slate-900">أشهر متاجر البقالة في المغرب</h3>
+          <p class="text-xs text-slate-500">اختر المتجر لتعبئته تلقائياً</p>
+        </div>
+        <button
+          type="button"
+          id="closeStoresPopupBtn"
+          class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple"
+          aria-label="إغلاق"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="storesPopupList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto py-1 pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- نافذة إعداد مفتاح Gemini API (للتشغيل على الاستضافة أو APK) -->
+  <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl animate-sheet-up">
+      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-slate-900">إعداد مفتاح Gemini Vision AI</h3>
+          <p class="text-xs text-slate-500">ضروري لقراءة الصور تلقائياً عند نشر التطبيق أو تحويله لـ APK</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-2xl border border-slate-200 mb-3">
+        احصل على مفتاح مجاني من <strong>Google AI Studio</strong> ثم الصقه هنا. يُحفظ المفتاح محلياً على هاتفك فقط.
+      </p>
+
+      <div class="mb-4">
+        <label for="geminiApiKeyInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">مفتاح Gemini API Key</label>
+        <input
+          type="password"
+          id="geminiApiKeyInput"
+          dir="ltr"
+          placeholder="AIzaSy..."
+          class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs font-mono bg-white"
+        />
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="saveApiKeyBtn"
+          class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm android-ripple"
+        >
+          حفظ المفتاح
+        </button>
+        <button
+          type="button"
+          id="closeApiKeyModalBtn"
+          class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm android-ripple"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة الصورة المصغرة بالحجم الكامل (Lightbox) -->
+  <div id="imageLightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="relative max-w-md w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
+      <img id="lightboxImage" src="" alt="معاينة الصورة" class="w-full max-h-[70vh] object-contain bg-slate-100" />
+      <div class="p-4 flex items-center justify-between gap-3 bg-white">
+        <div class="min-w-0">
+          <h4 id="lightboxTitle" class="font-extrabold text-sm text-slate-900 truncate"></h4>
+          <p id="lightboxSubtitle" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <button
+          type="button"
+          id="closeLightboxBtn"
+          class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold android-ripple shrink-0"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعليمات التثبيت على أندرويد (Android Install Bottom Sheet) -->
+  <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl animate-sheet-up">
+      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-black text-slate-900">تثبيت التطبيق على أندرويد</h3>
+          <p class="text-xs text-slate-500">استخدمه كتطبيق مستقل على هاتفك بملء الشاشة</p>
+        </div>
+      </div>
+      <ol class="space-y-2.5 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-5 list-decimal list-inside">
+        <li>افتح التطبيق في متصفح <strong>Google Chrome</strong> على هاتف أندرويد.</li>
+        <li>اضغط على قائمة النقاط الثلاث <strong>(⋮)</strong> في أعلى المتصفح.</li>
+        <li>اختر <strong>"تثبيت التطبيق" (Install app)</strong> أو <strong>"الإضافة إلى الشاشة الرئيسية"</strong>.</li>
+        <li>سيظهر التطبيق بأيقونته الخاصة ضمن تطبيقات هاتفك ويعمل بسرعة فائقة!</li>
+      </ol>
+      <button
+        type="button"
+        id="closeInstallGuideBtn"
+        class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm android-ripple"
+      >
+        حسناً، فهمت
+      </button>
+    </div>
+  </div>
+
+  <!-- نافذة التأكيد المخصصة (Android Dialog) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="confirmTitle" class="text-lg font-extrabold text-slate-900 mb-2">تأكيد الإجراء</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button
+          type="button"
+          id="confirmCancelBtn"
+          class="px-4 py-2.5 rounded-full text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 android-ripple"
+        >
+          إلغاء
+        </button>
+        <button
+          type="button"
+          id="confirmAcceptBtn"
+          class="px-5 py-2.5 rounded-full text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm android-ripple"
+        >
+          تأكيد الحذف
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- المحتوى الرئيسي للتطبيق -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6">
+
+    <!-- شريط الملخص السريع بنمط بطاقات أندرويد القابلة للتمرير أفقياً -->
+    <section class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-5">
+      <div class="android-card p-3 sm:p-4 flex flex-col justify-between">
+        <span class="text-[11px] font-bold text-slate-500">المنتجات المسجلة</span>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="statProductsCount" class="text-lg sm:text-2xl font-black text-slate-900">0</span>
+          <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">منتج</span>
+        </div>
+      </div>
+
+      <div class="android-card p-3 sm:p-4 flex flex-col justify-between">
+        <span class="text-[11px] font-bold text-slate-500">المتاجر المقارنة</span>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="statStoresCount" class="text-lg sm:text-2xl font-black text-slate-900">0</span>
+          <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">متجر</span>
+        </div>
+      </div>
+
+      <div class="android-card p-3 sm:p-4 flex flex-col justify-between">
+        <span class="text-[11px] font-bold text-slate-500">إجمالي التسجيلات</span>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="headerTotalCount" class="text-lg sm:text-2xl font-black text-emerald-600">0</span>
+          <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">سعر</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
+
+      <!-- قسم إضافة منتج ومسح الثمن (يظهر كـ Tab رئيسي على الهاتف أو عمود جانبي على الشاشات الكبيرة) -->
+      <section id="addSectionPanel" class="lg:col-span-5 android-card p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span id="formModeBadge" class="inline-block text-[11px] font-extrabold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-1">
+              مسح وتسجيل سريع
+            </span>
+            <h2 id="formTitle" class="text-lg sm:text-xl font-black text-slate-900">إضافة ثمن منتج</h2>
+          </div>
+          <button
+            type="button"
+            id="resetFormBtn"
+            class="text-xs font-extrabold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-full android-ripple"
+          >
+            جديد
+          </button>
+        </div>
+
+        <form id="priceForm" class="space-y-4">
+          <input type="hidden" id="editingId" value="" />
+
+          <!-- بطاقة الكاميرا الذكية (Vision AI) -->
+          <div class="bg-gradient-to-br from-emerald-50/90 to-teal-50/70 border border-emerald-200/90 rounded-3xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <p class="text-sm font-black text-emerald-950 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>قراءة الثمن بالذكاء الاصطناعي (Vision AI)</span>
+                </p>
+                <p class="text-[11px] text-emerald-800/80">التقط صورة لبطاقة الرف ليقرأ الثمن والاسم ويحفظ صورة مصغرة</p>
+              </div>
+              <span id="imageSizeBadge" class="hidden text-[10px] font-extrabold bg-white text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0"></span>
             </div>
-            <span id="sync-arrow" style="font-size: 10px; color: #6B7280;">▼ إعدادات</span>
-        </div>
-        <div class="sync-body" id="sync-body">
-            <input type="text" id="cloud-url-input" placeholder="رابط فايربيس (Firebase URL)...">
-            <input type="text" id="cloud-room-input" placeholder="اسم الغرفة المشتركة" value="courses-partagees">
-            <button class="action-btn" style="background-color: var(--primary); color: white; height: 32px; font-size:12px;" onclick="connectToCloud()">اتصال مباشر</button>
-            <button class="action-btn" style="background-color: var(--danger); color: white; height: 32px; font-size:12px;" onclick="clearLocalStorage()">إعادة تعيين الذاكرة ⚠️</button>
-        </div>
-    </div>
 
-    <div class="compact-actions-bar">
-        <button class="toggle-form-btn" onclick="toggleForm('product')">➕ منتج جديد</button>
-        <button class="toggle-form-btn" onclick="toggleForm('store')">🏪 + متجر</button>
-        <button class="toggle-form-btn" id="totals-btn" style="background-color: #E2E8F0; color: #334155;" onclick="toggleTotals()">👁️ الأفضل/الأقل</button>
-        <button class="toggle-form-btn" id="list-btn" style="background-color: var(--warning-light); color: var(--warning-dark);" onclick="toggleForm('list')">📋 سلة التسوق (<span id="list-count">0</span>)</button>
-    </div>
+            <!-- أزرار كبيرة مريحة للإبهام على أندرويد -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <label
+                for="cameraInput"
+                class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-emerald-600/20 android-ripple"
+              >
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>كاميرا المتجر</span>
+              </label>
+              <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
 
-    <div class="mini-form-panel" id="form-list" style="background: #FFFDF5; border: 1px solid #FDE68A;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <p class="mini-form-title" style="color: var(--warning-dark);">📋 قائمة السلع المطلوب شراؤها</p>
-            <button class="action-btn" style="background-color: #F3F4F6; color: var(--danger); font-size: 10px; padding: 2px 6px;" onclick="clearBoughtItems()">🧹 تنظيف المشحونات</button>
-        </div>
-        <div id="shopping-list-container" style="max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;">
+              <label
+                for="galleryInput"
+                class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-extrabold android-ripple"
+              >
+                <svg class="w-5 h-5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>من المعرض</span>
+              </label>
+              <input type="file" id="galleryInput" accept="image/*" class="hidden" />
             </div>
-    </div>
 
-    <div class="mini-form-panel" id="form-product">
-        <p class="mini-form-title">إضافة منتج جديد</p>
-        <div class="input-row">
-            <input type="text" id="new-prod-name" placeholder="الاسم (مثال: حليب)...">
-            <select id="new-prod-cat">
-                <option value="مشتقات الحليب">مشتقات الحليب</option>
-                <option value="الزيوت">الزيوت</option>
-                <option value="الحبوب">الحبوب</option>
-                <option value="السكر">السكر</option>
-                <option value="المشروبات">المشروبات</option>
-                <option value="المعلبات">المعلبات</option>
-                <option value="التنظيف">التنظيف</option>
-                <option value="المقرمشات">المقرمشات / سناك</option>
-                <option value="المجمدات">المجمدات</option>
-                <option value="اللحوم">اللحوم</option>
-                <option value="البيض">البيض</option>
-                <option value="مناديل ورقية">مناديل ورقية</option>
-                <option value="متنوع">متنوع</option>
+            <!-- معاينة الصورة المصغرة -->
+            <div id="imagePreviewWrapper" class="hidden relative mt-3 rounded-2xl overflow-hidden bg-white border border-emerald-200 p-2.5">
+              <div class="flex items-center gap-3">
+                <img
+                  id="imagePreview"
+                  src=""
+                  alt="معاينة الصورة المصغرة"
+                  class="w-20 h-20 object-cover rounded-2xl border border-slate-200 shrink-0 bg-slate-100"
+                />
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-extrabold text-slate-800 mb-0.5">الصورة المصغرة المحفوظة</p>
+                  <p id="imageDimensionsText" class="text-[11px] text-slate-500 mb-2"></p>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      id="reAnalyzeVisionBtn"
+                      class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 android-ripple"
+                    >
+                      إعادة التحليل
+                    </button>
+                    <button
+                      type="button"
+                      id="removeImageBtn"
+                      class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 android-ripple"
+                    >
+                      حذف
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- حالة التحليل البصري Vision AI -->
+            <div id="visionStatusBox" class="hidden mt-3 rounded-2xl bg-white border border-emerald-200 p-3 text-xs shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span id="visionStatusLabel" class="font-extrabold text-emerald-700">جاري تحليل الصورة بالذكاء الاصطناعي...</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    id="cancelVisionBtn"
+                    class="hidden px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold android-ripple"
+                  >
+                    إلغاء
+                  </button>
+                  <span id="visionSpinner" class="w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></span>
+                </div>
+              </div>
+              <div id="visionKeyHintBox" class="hidden mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span id="visionErrorDetailText" class="text-[11px] text-slate-600">تحتاج لإدخال مفتاح Gemini API المجاني للتشغيل خارج المحرر:</span>
+                <button
+                  type="button"
+                  id="inlineConfigureApiKeyBtn"
+                  class="shrink-0 px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold android-ripple"
+                >
+                  إضافة المفتاح
+                </button>
+              </div>
+              <div id="visionResultDetails" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 space-y-2">
+                <p id="visionSummaryText" class="text-xs font-semibold text-slate-700 bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-100"></p>
+                <div id="visionCandidatesBox" class="hidden flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-slate-500">أثمنة مقترحة:</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- نوع المنتج (الفئة) -->
+          <div>
+            <label for="categorySelect" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+              نوع المنتج (الفئة) <span class="text-rose-500">*</span>
+            </label>
+            <select
+              id="categorySelect"
+              required
+              class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm font-extrabold text-slate-800 bg-white transition"
+            >
+              <option value="حليب ومشتقاته">🥛 حليب ومشتقاته (حليب، ياغورت، جبن، زبدة)</option>
+              <option value="عصائر ومشروبات">🧃 عصائر ومشروبات (عصير، ماء، مشروبات غازية)</option>
+              <option value="صابون ومواد التنظيف">🧴 صابون ومواد التنظيف (صابون آلة الغسيل، جافيل، منظفات)</option>
+              <option value="مواد غذائية أساسية">🛒 مواد غذائية أساسية (زيت، دقيق، سكر، أرز، معكرونة)</option>
+              <option value="قهوة وشاي وفطور">☕ قهوة وشاي وفطور (قهوة، أتاي، بسكويت، مربى)</option>
+              <option value="معلبات وتوابل">🥫 معلبات وتوابل (طماطم، تونة، زيتون، عطرية)</option>
+              <option value="عناية شخصية ونظافة">🧼 عناية شخصية ونظافة (شامبو، معجون أسنان، صابون)</option>
+              <option value="خضر وفواكه ولحوم">🥩 خضر وفواكه ولحوم</option>
+              <option value="أخرى">📦 أخرى</option>
             </select>
-            <button class="action-btn" style="background-color: var(--success); color: white; padding:0 12px; height:32px; font-size:12px;" onclick="addNewProduct()">موافق</button>
+          </div>
+
+          <!-- اسم المنتج -->
+          <div>
+            <label for="productName" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+              اسم المنتج <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="productName"
+              list="productsDatalist"
+              required
+              placeholder="مثال: زيت الزيتون 1 لتر، حليب، قهوة..."
+              class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-semibold transition bg-white"
+            />
+            <datalist id="productsDatalist"></datalist>
+          </div>
+
+          <!-- اسم المتجر + زر فتح القائمة المنبثقة لأشهر متاجر المغرب -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="storeName" class="block text-xs font-extrabold text-slate-700">
+                اسم المتجر <span class="text-rose-500">*</span>
+              </label>
+              <button
+                type="button"
+                id="openStoresPopupBtn"
+                class="inline-flex items-center gap-1 text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 android-ripple"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+                <span>قائمة المتاجر</span>
+              </button>
+            </div>
+            <input
+              type="text"
+              id="storeName"
+              required
+              placeholder="اكتب اسم المتجر أو اختر من القائمة..."
+              class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-semibold transition bg-white"
+            />
+          </div>
+
+          <!-- الثمن والعملة + التاريخ والوقت -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="priceInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+                الثمن <span class="text-rose-500">*</span>
+              </label>
+              <div class="relative flex items-center">
+                <input
+                  type="number"
+                  id="priceInput"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0"
+                  required
+                  placeholder="0.00"
+                  class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-base font-black text-emerald-700 transition bg-white"
+                />
+                <select
+                  id="currencySelect"
+                  aria-label="العملة"
+                  class="mr-2 px-3 py-3 rounded-2xl border border-slate-300 bg-slate-50 text-xs font-black text-slate-800 focus:border-emerald-500 outline-none"
+                >
+                  <option value="د.م." selected>د.م.</option>
+                  <option value="ر.س">ر.س</option>
+                  <option value="ج.م">ج.م</option>
+                  <option value="د.ت">د.ت</option>
+                  <option value="د.ج">د.ج</option>
+                  <option value="$">$</option>
+                  <option value="€">€</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="recordedAtInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+                التاريخ والوقت
+              </label>
+              <input
+                type="datetime-local"
+                id="recordedAtInput"
+                required
+                class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs font-bold text-slate-700 transition bg-white"
+              />
+            </div>
+          </div>
+
+          <!-- ملاحظة اختيارية -->
+          <div>
+            <label for="notesInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+              ملاحظة (عرض خاص، وزن، إلخ)
+            </label>
+            <input
+              type="text"
+              id="notesInput"
+              placeholder="مثال: تخفيض نهاية الأسبوع، عبوة 500غ..."
+              class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm transition bg-white"
+            />
+          </div>
+
+          <!-- زر الحفظ الرئيسي -->
+          <button
+            type="submit"
+            id="submitBtn"
+            class="w-full py-3.5 px-5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base shadow-lg shadow-emerald-600/25 android-ripple flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="submitBtnText">حفظ الثمن ومقارنته</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- قسم مقارنة الأسعار بين المتاجر + السجل الكامل -->
+      <section id="resultsSectionPanel" class="lg:col-span-7 space-y-4">
+
+        <!-- بطاقة البحث والتصفية -->
+        <div class="android-card p-3.5 sm:p-5">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-5 relative">
+              <svg class="w-5 h-5 text-slate-400 absolute top-1/2 -translate-y-1/2 right-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="ابحث بالمنتج أو المتجر..."
+                class="w-full pr-11 pl-4 py-2.5 rounded-full border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm font-semibold bg-slate-50 focus:bg-white transition"
+              />
+            </div>
+
+            <div class="sm:col-span-4">
+              <select
+                id="categoryFilterSelect"
+                aria-label="تصفية حسب نوع المنتج"
+                class="w-full px-3.5 py-2.5 rounded-full border border-slate-300 focus:border-emerald-500 outline-none text-xs sm:text-sm font-extrabold text-slate-700 bg-slate-50 focus:bg-white transition"
+              >
+                <option value="">كل الأنواع (الفئات)</option>
+                <option value="حليب ومشتقاته">🥛 حليب ومشتقاته</option>
+                <option value="عصائر ومشروبات">🧃 عصائر ومشروبات</option>
+                <option value="صابون ومواد التنظيف">🧴 صابون ومواد التنظيف</option>
+                <option value="مواد غذائية أساسية">🛒 مواد غذائية أساسية</option>
+                <option value="قهوة وشاي وفطور">☕ قهوة وشاي وفطور</option>
+                <option value="معلبات وتوابل">🥫 معلبات وتوابل</option>
+                <option value="عناية شخصية ونظافة">🧼 عناية شخصية ونظافة</option>
+                <option value="خضر وفواكه ولحوم">🥩 خضر وفواكه ولحوم</option>
+                <option value="أخرى">📦 أخرى</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-3">
+              <select
+                id="storeFilterSelect"
+                aria-label="تصفية حسب المتجر"
+                class="w-full px-3.5 py-2.5 rounded-full border border-slate-300 focus:border-emerald-500 outline-none text-xs sm:text-sm font-extrabold text-slate-700 bg-slate-50 focus:bg-white transition"
+              >
+                <option value="">كل المتاجر</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- شريط أزرار سريعة لفرز المنتجات حسب النوع -->
+          <div id="categoryQuickPills" class="flex items-center gap-1.5 overflow-x-auto pt-3 mt-3 border-t border-slate-100 pb-1">
+            <button type="button" data-cat-pill="" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-600 text-white android-ripple">الكل</button>
+            <button type="button" data-cat-pill="حليب ومشتقاته" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🥛 حليب</button>
+            <button type="button" data-cat-pill="عصائر ومشروبات" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧃 عصائر</button>
+            <button type="button" data-cat-pill="صابون ومواد التنظيف" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧴 صابون وتنظيف</button>
+            <button type="button" data-cat-pill="مواد غذائية أساسية" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🛒 مواد غذائية</button>
+            <button type="button" data-cat-pill="قهوة وشاي وفطور" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">☕ قهوة وشاي</button>
+            <button type="button" data-cat-pill="عناية شخصية ونظافة" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧼 عناية شخصية</button>
+          </div>
+
+          <!-- تبويبات التبديل السريع للشاشات الكبيرة -->
+          <div class="hidden lg:flex items-center gap-2 mt-3 pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              id="tabCompareBtn"
+              class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-emerald-600 text-white shadow-xs android-ripple flex items-center justify-center gap-2"
+            >
+              <span>مقارنة الأسعار بالمنتج</span>
+            </button>
+
+            <button
+              type="button"
+              id="tabShoppingBtn"
+              class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
+            >
+              <span>قائمة المشتريات (<span id="shoppingTabCount">0</span>)</span>
+            </button>
+
+            <button
+              type="button"
+              id="tabHistoryBtn"
+              class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
+            >
+              <span>السجل الزمني (<span id="historyTabCount">0</span>)</span>
+            </button>
+          </div>
         </div>
+
+        <!-- قسم مقارنة الأسعار حسب المنتج -->
+        <div id="comparisonView" class="space-y-3.5"></div>
+
+        <!-- قسم قائمة المشتريات (Checklist) -->
+        <div id="shoppingListView" class="hidden space-y-3.5"></div>
+
+        <!-- قسم سجل التسجيلات الزمني الكامل -->
+        <div id="historyView" class="hidden space-y-3"></div>
+
+      </section>
     </div>
+  </main>
 
-    <div class="mini-form-panel" id="form-store">
-        <p class="mini-form-title">إضافة متجر جديد</p>
-        <div class="input-row">
-            <input type="text" id="new-store-name" placeholder="المتجر (مثال: بيم)...">
-            <button class="action-btn" style="background-color: var(--primary); color: white; padding:0 12px; height:32px; font-size:12px;" onclick="addNewStore()">موافق</button>
-        </div>
+  <!-- زر عائم سريع للكاميرا على أندرويد (Android Extended FAB) -->
+  <button
+    type="button"
+    id="androidQuickCameraFab"
+    aria-label="تصوير بطاقة ثمن"
+    class="lg:hidden fixed bottom-20 left-4 z-30 flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xl shadow-emerald-900/25 android-ripple"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+    <span>صوّر الثمن</span>
+  </button>
+
+  <!-- شريط التنقل السفلي الخاص بهواتف أندرويد (Android Material 3 Navigation Bar) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] pb-[env(safe-area-inset-bottom)]">
+    <div class="grid grid-cols-4 h-16 max-w-md mx-auto px-1">
+      <button
+        type="button"
+        data-mobile-nav="add"
+        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-emerald-700 font-extrabold"
+      >
+        <span class="nav-pill px-3.5 py-1 rounded-full bg-emerald-100 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </span>
+        <span class="text-[10px]">تسجيل ثمن</span>
+      </button>
+
+      <button
+        type="button"
+        data-mobile-nav="compare"
+        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-bold"
+      >
+        <span class="nav-pill px-3.5 py-1 rounded-full bg-transparent transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </span>
+        <span class="text-[10px]">المقارنة</span>
+      </button>
+
+      <button
+        type="button"
+        data-mobile-nav="shopping"
+        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-bold"
+      >
+        <span class="nav-pill px-3.5 py-1 rounded-full bg-transparent transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+        </span>
+        <span class="text-[10px]">المشتريات (<span id="mobileShoppingCount">0</span>)</span>
+      </button>
+
+      <button
+        type="button"
+        data-mobile-nav="history"
+        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-bold"
+      >
+        <span class="nav-pill px-3.5 py-1 rounded-full bg-transparent transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </span>
+        <span class="text-[10px]">السجل (<span id="mobileHistoryCount">0</span>)</span>
+      </button>
     </div>
+  </nav>
 
-    <div class="filters" id="filter-bar"></div>
-
-    <div class="table-container">
-        <table>
-            <thead id="matrix-head"></thead>
-            <tbody id="matrix-body"></tbody>
-        </table>
+  <!-- تذييل الصفحة -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>جميع البيانات والصور المصغرة محفوظة محلياً على جهازك لسرعة التصفح والخصوصية.</span>
+      <span id="storageUsageBadge" class="font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">مساحة التخزين: 0 KB</span>
     </div>
-</div>
+  </footer>
 
-<script>
-    const defaultStores = ["مرجان", "كارفور", "بيم", "أتاكاداو"];
-    
-    const defaultProducts = [
-        { category: "مشتقات الحليب", name: "حليب", prices: { "مرجان": 50, "كارفور": 40 }, inList: false, bought: false },
-        { category: "مشتقات الحليب", name: "ياغورت", prices: { "مرجان": 10, "كارفور": 20 }, inList: false, bought: false },
-        { category: "مشتقات الحليب", name: "جبن", prices: {}, inList: false, bought: false },
-        { category: "الزيوت", name: "زيت الزيتون", prices: {}, inList: false, bought: false },
-        { category: "الزيوت", name: "زيت المائدة", prices: {}, inList: false, bought: false },
-        { category: "الحبوب", name: "أرز", prices: {}, inList: false, bought: false },
-        { category: "الحبوب", name: "معكرونة", prices: {}, inList: false, bought: false },
-        { category: "الحبوب", name: "دقيق", prices: {}, inList: false, bought: false },
-        { category: "السكر", name: "سكر", prices: {}, inList: false, bought: false },
-        { category: "المشروبات", name: "ماء", prices: {}, inList: false, bought: false },
-        { category: "المشروبات", name: "عصير", prices: {}, inList: false, bought: false },
-        { category: "المعلبات", name: "تونة", prices: {}, inList: false, bought: false },
-        { category: "المعلبات", name: "مركز الطماطم", prices: {}, inList: false, bought: false },
-        { category: "التنظيف", name: "مسحوق الغسيل", prices: {}, inList: false, bought: false },
-        { category: "التنظيف", name: "سائل الأواني", prices: {}, inList: false, bought: false },
-        { category: "المقرمشات", name: "بسكويت", prices: {}, inList: false, bought: false },
-        { category: "المقرمشات", name: "شيبس", prices: {}, inList: false, bought: false },
-        { category: "المجمدات", name: "خضار مجمدة", prices: {}, inList: false, bought: false },
-        { category: "اللحوم", name: "دجاج", prices: {}, inList: false, bought: false },
-        { category: "البيض", name: "بيض", prices: {}, inList: false, bought: false },
-        { category: "مناديل ورقية", name: "كلينيكس", prices: {}, inList: false, bought: false }
+  <script>
+    /**
+     * =========================================================================
+     * تطبيق راصد الثمن — إصدار أندرويد (PWA + Material You UI + Vision AI)
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'rased_al_thaman_records_v1';
+    const SHOPPING_LIST_KEY = 'rased_al_thaman_shopping_list_v1';
+    const API_KEY_STORAGE_KEY = 'rased_al_thaman_gemini_key_v1';
+    const THUMBNAIL_MAX_SIZE = 320;
+    const THUMBNAIL_QUALITY = 0.62;
+    const ANALYSIS_MAX_SIZE = 768;
+
+    const VALID_CATEGORIES = [
+      'حليب ومشتقاته',
+      'عصائر ومشروبات',
+      'صابون ومواد التنظيف',
+      'مواد غذائية أساسية',
+      'قهوة وشاي وفطور',
+      'معلبات وتوابل',
+      'عناية شخصية ونظافة',
+      'خضر وفواكه ولحوم',
+      'أخرى',
     ];
 
-    let stores = [];
-    let products = [];
-    let activeFilter = "الكل";
-    let isConnectedToCloud = false;
-    let cloudRef = null;
-    let showTotals = false; 
-    let searchQuery = ""; 
+    const MOROCCO_GROCERY_STORES = [
+      'مرجان (Marjane)',
+      'بيم (BIM)',
+      'كارفور (Carrefour)',
+      'أسواق السلام (Aswak Assalam)',
+      'كازيون (Kazyon)',
+      'مرجان ماركت (Marjane Market)',
+      'كارفور ماركت (Carrefour Market)',
+      'أتقداو (Atacadao)',
+      'سوق السوبر (Supeco)',
+      'كارفور إكسبريس (Carrefour Express)',
+      'أسيما (Acima)',
+      'أوليفري (Olivieri / U Express)',
+      'سيتي كلوب ماركت',
+      'الهري / متجر الجملة',
+      'بقالة الحي (مول الحانوت)',
+      'السوق الأسبوعي / المركزي',
+    ];
 
-    function toggleSyncPanel() {
-        const body = document.getElementById('sync-body');
-        if(body.style.display === 'flex') {
-            body.style.display = 'none';
-            document.getElementById('sync-arrow').innerText = '▼ إعدادات';
-        } else {
-            body.style.display = 'flex';
-            document.getElementById('sync-arrow').innerText = '▲ إغلاق';
-        }
+    let records = [];
+    let shoppingList = [];
+    let currentThumbnailDataUrl = '';
+    let currentAnalysisBase64 = '';
+    let currentAnalysisMimeType = 'image/jpeg';
+    let visionAbortController = null;
+    let activeDesktopTab = 'compare';
+    let activeMobileNav = 'add';
+    let deferredInstallPrompt = null;
+    let pendingConfirmCallback = null;
+
+    // مراجع عناصر الواجهة
+    const dom = {
+      priceForm: document.getElementById('priceForm'),
+      editingId: document.getElementById('editingId'),
+      formModeBadge: document.getElementById('formModeBadge'),
+      formTitle: document.getElementById('formTitle'),
+      resetFormBtn: document.getElementById('resetFormBtn'),
+      submitBtnText: document.getElementById('submitBtnText'),
+      cameraInput: document.getElementById('cameraInput'),
+      galleryInput: document.getElementById('galleryInput'),
+      imageSizeBadge: document.getElementById('imageSizeBadge'),
+      imagePreviewWrapper: document.getElementById('imagePreviewWrapper'),
+      imagePreview: document.getElementById('imagePreview'),
+      imageDimensionsText: document.getElementById('imageDimensionsText'),
+      reAnalyzeVisionBtn: document.getElementById('reAnalyzeVisionBtn'),
+      removeImageBtn: document.getElementById('removeImageBtn'),
+      visionStatusBox: document.getElementById('visionStatusBox'),
+      visionStatusLabel: document.getElementById('visionStatusLabel'),
+      cancelVisionBtn: document.getElementById('cancelVisionBtn'),
+      visionSpinner: document.getElementById('visionSpinner'),
+      visionKeyHintBox: document.getElementById('visionKeyHintBox'),
+      visionErrorDetailText: document.getElementById('visionErrorDetailText'),
+      inlineConfigureApiKeyBtn: document.getElementById('inlineConfigureApiKeyBtn'),
+      visionResultDetails: document.getElementById('visionResultDetails'),
+      visionSummaryText: document.getElementById('visionSummaryText'),
+      visionCandidatesBox: document.getElementById('visionCandidatesBox'),
+      categorySelect: document.getElementById('categorySelect'),
+      productName: document.getElementById('productName'),
+      productsDatalist: document.getElementById('productsDatalist'),
+      storeName: document.getElementById('storeName'),
+      openStoresPopupBtn: document.getElementById('openStoresPopupBtn'),
+      storesPopupModal: document.getElementById('storesPopupModal'),
+      closeStoresPopupBtn: document.getElementById('closeStoresPopupBtn'),
+      storesPopupList: document.getElementById('storesPopupList'),
+      priceInput: document.getElementById('priceInput'),
+      currencySelect: document.getElementById('currencySelect'),
+      recordedAtInput: document.getElementById('recordedAtInput'),
+      notesInput: document.getElementById('notesInput'),
+      searchInput: document.getElementById('searchInput'),
+      categoryFilterSelect: document.getElementById('categoryFilterSelect'),
+      categoryQuickPills: document.getElementById('categoryQuickPills'),
+      storeFilterSelect: document.getElementById('storeFilterSelect'),
+      tabCompareBtn: document.getElementById('tabCompareBtn'),
+      tabShoppingBtn: document.getElementById('tabShoppingBtn'),
+      tabHistoryBtn: document.getElementById('tabHistoryBtn'),
+      shoppingTabCount: document.getElementById('shoppingTabCount'),
+      mobileShoppingCount: document.getElementById('mobileShoppingCount'),
+      historyTabCount: document.getElementById('historyTabCount'),
+      mobileHistoryCount: document.getElementById('mobileHistoryCount'),
+      comparisonView: document.getElementById('comparisonView'),
+      shoppingListView: document.getElementById('shoppingListView'),
+      historyView: document.getElementById('historyView'),
+      addSectionPanel: document.getElementById('addSectionPanel'),
+      resultsSectionPanel: document.getElementById('resultsSectionPanel'),
+      androidQuickCameraFab: document.getElementById('androidQuickCameraFab'),
+      statProductsCount: document.getElementById('statProductsCount'),
+      statStoresCount: document.getElementById('statStoresCount'),
+      headerTotalCount: document.getElementById('headerTotalCount'),
+      storageUsageBadge: document.getElementById('storageUsageBadge'),
+      openApiKeyModalBtn: document.getElementById('openApiKeyModalBtn'),
+      apiKeyStatusDot: document.getElementById('apiKeyStatusDot'),
+      apiKeyBtnLabel: document.getElementById('apiKeyBtnLabel'),
+      apiKeyModal: document.getElementById('apiKeyModal'),
+      geminiApiKeyInput: document.getElementById('geminiApiKeyInput'),
+      saveApiKeyBtn: document.getElementById('saveApiKeyBtn'),
+      closeApiKeyModalBtn: document.getElementById('closeApiKeyModalBtn'),
+      downloadPwaFilesBtn: document.getElementById('downloadPwaFilesBtn'),
+      installAndroidBtn: document.getElementById('installAndroidBtn'),
+      installGuideModal: document.getElementById('installGuideModal'),
+      closeInstallGuideBtn: document.getElementById('closeInstallGuideBtn'),
+      exportDataBtn: document.getElementById('exportDataBtn'),
+      clearAllBtn: document.getElementById('clearAllBtn'),
+      imageLightboxModal: document.getElementById('imageLightboxModal'),
+      lightboxImage: document.getElementById('lightboxImage'),
+      lightboxTitle: document.getElementById('lightboxTitle'),
+      lightboxSubtitle: document.getElementById('lightboxSubtitle'),
+      closeLightboxBtn: document.getElementById('closeLightboxBtn'),
+      confirmModal: document.getElementById('confirmModal'),
+      confirmTitle: document.getElementById('confirmTitle'),
+      confirmMessage: document.getElementById('confirmMessage'),
+      confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+      confirmAcceptBtn: document.getElementById('confirmAcceptBtn'),
+      toastContainer: document.getElementById('toastContainer'),
+    };
+
+    /**
+     * دوال مساعدة عامة للتنسيق والأمان والتاريخ
+     */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
 
-    function toggleForm(type) {
-        const prodForm = document.getElementById('form-product');
-        const storeForm = document.getElementById('form-store');
-        const listForm = document.getElementById('form-list');
-        
-        if(type === 'product') {
-            storeForm.style.display = 'none'; listForm.style.display = 'none';
-            prodForm.style.display = (prodForm.style.display === 'flex') ? 'none' : 'flex';
-        } else if(type === 'store') {
-            prodForm.style.display = 'none'; listForm.style.display = 'none';
-            storeForm.style.display = (storeForm.style.display === 'flex') ? 'none' : 'flex';
-        } else if(type === 'list') {
-            prodForm.style.display = 'none'; storeForm.style.display = 'none';
-            listForm.style.display = (listForm.style.display === 'flex') ? 'none' : 'flex';
-        }
+    function getNowLocalDateTimeValue() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const localDate = new Date(now.getTime() - offset * 60000);
+      return localDate.toISOString().slice(0, 16);
     }
 
-    function toggleTotals() {
-        showTotals = !showTotals;
-        const btn = document.getElementById('totals-btn');
-        if(showTotals) {
-            btn.classList.add('active-totals');
-            btn.style.backgroundColor = 'var(--primary)';
-            btn.style.color = 'white';
-        } else {
-            btn.classList.remove('active-totals');
-            btn.style.backgroundColor = '#E2E8F0';
-            btn.style.color = '#334155';
-        }
-        renderTable();
+    function formatArabicDateTime(isoString) {
+      try {
+        const date = new Date(isoString);
+        if (isNaN(date.getTime())) return isoString;
+        return new Intl.DateTimeFormat('ar-MA', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(date);
+      } catch {
+        return isoString;
+      }
     }
 
-    function filterBySearch() {
-        searchQuery = document.getElementById('search-box').value.trim().toLowerCase();
-        renderTable();
+    function loadRecordsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        records = Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.error('خطأ في قراءة السجلات:', err);
+        records = [];
+      }
+      try {
+        const rawShopping = localStorage.getItem(SHOPPING_LIST_KEY);
+        const parsedShopping = rawShopping ? JSON.parse(rawShopping) : [];
+        shoppingList = Array.isArray(parsedShopping) ? parsedShopping : [];
+      } catch (err) {
+        console.error('خطأ في قراءة قائمة المشتريات:', err);
+        shoppingList = [];
+      }
+      updateStorageBadge();
     }
 
-    function initDashboard() {
-        const savedUrl = localStorage.getItem('collab_cloud_url');
-        const savedRoom = localStorage.getItem('collab_cloud_room') || 'courses-partagees';
-        document.getElementById('cloud-room-input').value = savedRoom;
-        if (savedUrl) {
-            document.getElementById('cloud-url-input').value = savedUrl;
-            connectFirebase(savedUrl, savedRoom);
-        } else {
-            loadLocalState();
-        }
+    function saveShoppingListToStorage() {
+      try {
+        localStorage.setItem(SHOPPING_LIST_KEY, JSON.stringify(shoppingList));
+      } catch (err) {
+        console.error('خطأ في حفظ قائمة المشتريات:', err);
+      }
     }
 
-    function loadLocalState() {
-        const savedStores = localStorage.getItem('grocery_dashboard_stores');
-        const savedProducts = localStorage.getItem('grocery_dashboard_products');
-        stores = savedStores ? JSON.parse(savedStores) : [...defaultStores];
-        products = savedProducts ? JSON.parse(savedProducts) : JSON.parse(JSON.stringify(defaultProducts));
-        renderFilters();
-        renderTable();
+    function formatPrice(value) {
+      const num = Number(value);
+      if (isNaN(num)) return '0.00';
+      return num.toFixed(2);
     }
 
-    function connectToCloud() {
-        const url = document.getElementById('cloud-url-input').value.trim();
-        const room = document.getElementById('cloud-room-input').value.trim();
-        if (!url || !room) return alert("يرجى ملء جميع البيانات.");
-        localStorage.setItem('collab_cloud_url', url);
-        localStorage.setItem('collab_cloud_room', room);
-        connectFirebase(url, room);
+    function estimateDataUrlBytes(dataUrl) {
+      if (!dataUrl) return 0;
+      const base64Part = dataUrl.split(',')[1] || '';
+      return Math.round((base64Part.length * 3) / 4);
     }
 
-    function connectFirebase(url, room) {
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    /**
+     * نظام الإشعارات المنبثقة (Snackbar) ونافذة التأكيد المخصصة
+     */
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        warning: 'bg-amber-900 text-white border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700',
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      dom.toastContainer.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      dom.confirmTitle.textContent = title;
+      dom.confirmMessage.textContent = message;
+      pendingConfirmCallback = onConfirm;
+      dom.confirmModal.classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      dom.confirmModal.classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    /**
+     * إدارة التخزين المحلي (localStorage) للبيانات ومفتاح Gemini API
+     */
+    function saveRecordsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        updateStorageBadge();
+        return true;
+      } catch (err) {
+        console.error('خطأ في حفظ السجلات:', err);
+        showToast('تعذر الحفظ: مساحة التخزين ممتلئة، احذف بعض الصور القديمة.', 'error');
+        return false;
+      }
+    }
+
+    function updateStorageBadge() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || '';
+        const bytes = new Blob([raw]).size;
+        dom.storageUsageBadge.textContent = `مساحة التخزين: ${formatBytes(bytes)}`;
+      } catch {
+        dom.storageUsageBadge.textContent = 'مساحة التخزين: متاحة';
+      }
+    }
+
+    function getStoredGeminiApiKey() {
+      try {
+        return (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
+      } catch {
+        return '';
+      }
+    }
+
+    function updateApiKeyStatusUI() {
+      const key = getStoredGeminiApiKey();
+      if (key) {
+        dom.apiKeyStatusDot.classList.remove('bg-amber-300');
+        dom.apiKeyStatusDot.classList.add('bg-emerald-300');
+        dom.apiKeyBtnLabel.textContent = 'AI جاهز';
+      } else {
+        dom.apiKeyStatusDot.classList.remove('bg-emerald-300');
+        dom.apiKeyStatusDot.classList.add('bg-amber-300');
+        dom.apiKeyBtnLabel.textContent = 'مفتاح AI';
+      }
+    }
+
+    /**
+     * ضغط الصورة إلى نسختين:
+     * 1) صورة مصغرة خفيفة جداً للتخزين في المتصفح (THUMBNAIL_MAX_SIZE)
+     * 2) نسخة متوسطة الدقة لإرسالها بسرعة إلى Vision AI (ANALYSIS_MAX_SIZE)
+     */
+    function processSelectedImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            // 1. إنشاء الصورة المصغرة للتخزين
+            const thumbCanvas = document.createElement('canvas');
+            let tW = img.width;
+            let tH = img.height;
+            if (tW > tH && tW > THUMBNAIL_MAX_SIZE) {
+              tH = Math.round((tH * THUMBNAIL_MAX_SIZE) / tW);
+              tW = THUMBNAIL_MAX_SIZE;
+            } else if (tH >= tW && tH > THUMBNAIL_MAX_SIZE) {
+              tW = Math.round((tW * THUMBNAIL_MAX_SIZE) / tH);
+              tH = THUMBNAIL_MAX_SIZE;
+            }
+            thumbCanvas.width = tW;
+            thumbCanvas.height = tH;
+            const thumbCtx = thumbCanvas.getContext('2d');
+            thumbCtx.drawImage(img, 0, 0, tW, tH);
+            const thumbnailDataUrl = thumbCanvas.toDataURL('image/jpeg', THUMBNAIL_QUALITY);
+
+            // 2. إنشاء نسخة التحليل البصري السريعة
+            const analysisCanvas = document.createElement('canvas');
+            let aW = img.width;
+            let aH = img.height;
+            if (aW > aH && aW > ANALYSIS_MAX_SIZE) {
+              aH = Math.round((aH * ANALYSIS_MAX_SIZE) / aW);
+              aW = ANALYSIS_MAX_SIZE;
+            } else if (aH >= aW && aH > ANALYSIS_MAX_SIZE) {
+              aW = Math.round((aW * ANALYSIS_MAX_SIZE) / aH);
+              aH = ANALYSIS_MAX_SIZE;
+            }
+            analysisCanvas.width = aW;
+            analysisCanvas.height = aH;
+            const analysisCtx = analysisCanvas.getContext('2d');
+            analysisCtx.drawImage(img, 0, 0, aW, aH);
+            const analysisDataUrl = analysisCanvas.toDataURL('image/jpeg', 0.8);
+            const analysisBase64 = analysisDataUrl.split(',')[1] || '';
+
+            resolve({
+              thumbnailDataUrl,
+              thumbWidth: tW,
+              thumbHeight: tH,
+              thumbBytes: estimateDataUrlBytes(thumbnailDataUrl),
+              analysisBase64,
+              mimeType: 'image/jpeg',
+            });
+          };
+          img.onerror = () => reject(new Error('تعذر قراءة ملف الصورة'));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('فشل تحميل الصورة'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * استدعاء Gemini Vision AI مع التبديل التلقائي بين النماذج ومهلة زمنية 16 ثانية
+     */
+    async function fetchGeminiWithFallback(payload, signal) {
+      const userApiKey = getStoredGeminiApiKey();
+      const apiKey = userApiKey || '';
+      const models = [
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-3-flash-preview',
+      ];
+
+      let lastError = null;
+      for (const model of models) {
         try {
-            if (firebase.apps.length) {
-                firebase.app().delete().then(() => startFirebase(url, room));
-            } else {
-                startFirebase(url, room);
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal,
+          });
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const msg = errData?.error?.message || `HTTP ${response.status}`;
+            lastError = new Error(msg);
+            if (response.status === 400 && msg.toLowerCase().includes('api key')) {
+              throw lastError;
             }
-        } catch (e) { alert("رابط فايربيس غير صحيح."); }
+            continue;
+          }
+
+          return await response.json();
+        } catch (err) {
+          if (err.name === 'AbortError') throw err;
+          lastError = err;
+        }
+      }
+      throw lastError || new Error('فشل الاتصال بخدمة التحليل البصري');
     }
 
-    function startFirebase(url, room) {
-        firebase.initializeApp({ databaseURL: url });
-        cloudRef = firebase.database().ref('grocery_rooms/' + room);
-        cloudRef.once('value', (snap) => {
-            if (!snap.exists()) {
-                cloudRef.set({ stores: stores, products: products });
-            }
-        });
-        cloudRef.on('value', (snapshot) => {
-            const data = snapshot.val();
-            if (data) {
-                stores = data.stores || [];
-                products = data.products || [];
-                isConnectedToCloud = true;
-                document.getElementById('status-marker').className = "status-dot connected";
-                document.getElementById('status-text').innerText = `متصل مباشر : ${room}`;
-                document.getElementById('sync-body').style.display = 'none';
-                document.getElementById('sync-arrow').innerText = '▼ إعدادات';
-                renderFilters();
-                renderTable();
-            }
-        });
-    }
+    async function analyzePriceImageWithVisionAI(base64Data, mimeType = 'image/jpeg') {
+      if (!base64Data) return;
 
-    function syncDataOut() {
-        if (isConnectedToCloud && cloudRef) {
-            cloudRef.set({ stores: stores, products: products });
+      if (visionAbortController) {
+        visionAbortController.abort();
+      }
+      visionAbortController = new AbortController();
+      const timeoutId = setTimeout(() => {
+        if (visionAbortController) visionAbortController.abort();
+      }, 16000);
+
+      dom.visionStatusBox.classList.remove('hidden');
+      dom.visionStatusLabel.textContent = 'جاري تحليل الصورة بالذكاء الاصطناعي (Vision AI)...';
+      dom.visionStatusLabel.className = 'font-extrabold text-emerald-700';
+      dom.visionSpinner.classList.remove('hidden');
+      dom.cancelVisionBtn.classList.remove('hidden');
+      dom.visionKeyHintBox.classList.add('hidden');
+      dom.visionResultDetails.classList.add('hidden');
+
+      const prompt = `أنت مساعد ذكي لقراءة بطاقات الأسعار والمنتجات في متاجر البقالة والأسواق الممتازة.
+حلل هذه الصورة واستخرج بدقة:
+1. اسم المنتج باللغة العربية (أو الاسم التجاري الواضح مع الوزن/الحجم إن وجد).
+2. تصنيف المنتج بدقة ضمن واحدة فقط من هذه الفئات: ${VALID_CATEGORIES.join(' | ')}.
+3. الثمن الرئيسي للمنتج كرقم عشري فقط (تجاهل ثمن الكيلو الفرعي إذا كان هناك ثمن للعبوة، وخذ ثمن التخفيض إذا كان هو الساري).
+4. أي أثمنة أخرى ظاهرة على البطاقة (مثل الثمن قبل التخفيض أو ثمن الكيلو) كقائمة أرقام.
+5. العملة (افتراضياً "د.م." للمغرب إذا كانت DH أو MAD أو غير محددة).
+6. ملاحظة مختصرة (مثلاً: عرض خاص، ثمن الكيلو، إلخ).
+
+أجب حصراً بصيغة JSON صالحة بدون أي نص إضافي:
+{
+  "productName": "string",
+  "category": "string",
+  "price": number_or_null,
+  "otherPrices": [number],
+  "currency": "string",
+  "notes": "string"
+}`;
+
+      const payload = {
+        contents: [
+          {
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType,
+                  data: base64Data,
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json',
+        },
+      };
+
+      try {
+        const result = await fetchGeminiWithFallback(payload, visionAbortController.signal);
+        clearTimeout(timeoutId);
+
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const cleanedJson = rawText.replace(/```json|```/gi, '').trim();
+        const parsed = JSON.parse(cleanedJson);
+
+        dom.visionSpinner.classList.add('hidden');
+        dom.cancelVisionBtn.classList.add('hidden');
+        dom.visionStatusLabel.textContent = 'تمت قراءة البطاقة بنجاح عبر Vision AI';
+        dom.visionStatusLabel.className = 'font-extrabold text-emerald-700';
+
+        if (parsed.productName && !dom.productName.value.trim()) {
+          dom.productName.value = parsed.productName.trim();
+        }
+        if (parsed.category && VALID_CATEGORIES.includes(parsed.category.trim())) {
+          dom.categorySelect.value = parsed.category.trim();
+        }
+        if (parsed.price !== null && parsed.price !== undefined && !isNaN(Number(parsed.price))) {
+          dom.priceInput.value = Number(parsed.price).toFixed(2);
+        }
+        if (parsed.currency) {
+          const validOptions = Array.from(dom.currencySelect.options).map((o) => o.value);
+          if (validOptions.includes(parsed.currency)) {
+            dom.currencySelect.value = parsed.currency;
+          }
+        }
+        if (parsed.notes && !dom.notesInput.value.trim()) {
+          dom.notesInput.value = parsed.notes.trim();
+        }
+
+        // عرض ملخص التحليل والأثمنة المرشحة
+        dom.visionResultDetails.classList.remove('hidden');
+        dom.visionSummaryText.textContent = `المنتج: ${parsed.productName || 'غير محدد'} (${dom.categorySelect.value}) | الثمن: ${parsed.price ?? 'غير واضح'} ${parsed.currency || 'د.م.'}`;
+
+        const candidates = Array.isArray(parsed.otherPrices)
+          ? parsed.otherPrices.filter((n) => !isNaN(Number(n)) && Number(n) !== Number(parsed.price))
+          : [];
+        if (candidates.length > 0) {
+          dom.visionCandidatesBox.classList.remove('hidden');
+          dom.visionCandidatesBox.innerHTML =
+            '<span class="text-[11px] font-bold text-slate-500">أثمنة أخرى في البطاقة:</span>' +
+            candidates
+              .map(
+                (val) => `
+                  <button
+                    type="button"
+                    data-candidate-price="${Number(val).toFixed(2)}"
+                    class="px-2.5 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold android-ripple"
+                  >
+                    ${Number(val).toFixed(2)}
+                  </button>
+                `
+              )
+              .join('');
         } else {
-            localStorage.setItem('grocery_dashboard_stores', JSON.stringify(stores));
-            localStorage.setItem('grocery_dashboard_products', JSON.stringify(products));
+          dom.visionCandidatesBox.classList.add('hidden');
         }
-    }
+      } catch (err) {
+        clearTimeout(timeoutId);
+        dom.visionSpinner.classList.add('hidden');
+        dom.cancelVisionBtn.classList.add('hidden');
 
-    function removeStore(index, storeName) {
-        if (confirm(`هل تريد بالتأكيد حذف متجر ${storeName}؟`)) {
-            stores.splice(index, 1);
-            products.forEach(p => { if (p.prices) delete p.prices[storeName]; });
-            syncDataOut(); if(!isConnectedToCloud) renderTable();
+        if (err.name === 'AbortError') {
+          dom.visionStatusLabel.textContent = 'انتهت مهلة التحليل أو تم إلغاؤه. يمكنك إدخال الثمن يدوياً.';
+          dom.visionStatusLabel.className = 'font-extrabold text-amber-700';
+          return;
         }
+
+        dom.visionStatusLabel.textContent = 'تعذر التحليل التلقائي؛ يمكنك إدخال الثمن يدوياً.';
+        dom.visionStatusLabel.className = 'font-extrabold text-rose-700';
+        dom.visionKeyHintBox.classList.remove('hidden');
+        const serverErrMsg = err?.message ? ` (${err.message})` : '';
+        dom.visionErrorDetailText.textContent = getStoredGeminiApiKey()
+          ? `خطأ من الخادم${serverErrMsg}:`
+          : 'أضف مفتاح Gemini API المجاني لتشغيل القراءة التلقائية:';
+      } finally {
+        visionAbortController = null;
+      }
     }
 
-    function clearLocalStorage() {
-        if (confirm("هل تريد إعادة تعيين كل شيء وتمسح الذاكرة القديمة؟")) {
-            localStorage.clear();
-            if(isConnectedToCloud && cloudRef) cloudRef.remove();
-            window.location.reload();
+    async function handleImageUpload(file) {
+      if (!file) return;
+      try {
+        const processed = await processSelectedImageFile(file);
+        currentThumbnailDataUrl = processed.thumbnailDataUrl;
+        currentAnalysisBase64 = processed.analysisBase64;
+        currentAnalysisMimeType = processed.mimeType;
+
+        dom.imagePreview.src = currentThumbnailDataUrl;
+        dom.imagePreviewWrapper.classList.remove('hidden');
+        dom.imageSizeBadge.classList.remove('hidden');
+        dom.imageSizeBadge.textContent = `حجم مصغر: ${formatBytes(processed.thumbBytes)}`;
+        dom.imageDimensionsText.textContent = `${processed.thumbWidth}×${processed.thumbHeight} بكسل • ${formatBytes(processed.thumbBytes)}`;
+
+        await analyzePriceImageWithVisionAI(currentAnalysisBase64, currentAnalysisMimeType);
+      } catch (err) {
+        console.error(err);
+        showToast('تعذر معالجة الصورة المختارة.', 'error');
+      }
+    }
+
+    function clearSelectedImage() {
+      if (visionAbortController) {
+        visionAbortController.abort();
+      }
+      currentThumbnailDataUrl = '';
+      currentAnalysisBase64 = '';
+      dom.cameraInput.value = '';
+      dom.galleryInput.value = '';
+      dom.imagePreview.src = '';
+      dom.imagePreviewWrapper.classList.add('hidden');
+      dom.imageSizeBadge.classList.add('hidden');
+      dom.visionStatusBox.classList.add('hidden');
+    }
+
+    /**
+     * تحديث قوائم الإكمال التلقائي وتصفية المتاجر والإحصائيات
+     */
+    function refreshFilterAndDatalistOptions() {
+      const uniqueProducts = [...new Set(records.map((r) => r.productName.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+      const recordedStores = [...new Set(records.map((r) => r.storeName.trim()).filter(Boolean))];
+      // دمج المتاجر المسجلة سابقاً مع قائمة متاجر المغرب المرتبة حسب الشهرة بدون تكرار
+      const allOrderedStores = [
+        ...recordedStores,
+        ...MOROCCO_GROCERY_STORES.filter((s) => !recordedStores.includes(s)),
+      ];
+
+      dom.productsDatalist.innerHTML = uniqueProducts.map((p) => `<option value="${escapeHtml(p)}"></option>`).join('');
+
+      // تعبئة القائمة المنبثقة (Popup) بأشهر متاجر المغرب + المتاجر المسجلة سابقاً
+      if (dom.storesPopupList) {
+        dom.storesPopupList.innerHTML = allOrderedStores
+          .map(
+            (store) => `
+              <button
+                type="button"
+                data-popup-store="${escapeHtml(store)}"
+                class="w-full text-right text-xs font-extrabold px-3.5 py-2.5 rounded-2xl bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200/80 hover:border-emerald-200 android-ripple transition"
+              >
+                ${escapeHtml(store)}
+              </button>
+            `
+          )
+          .join('');
+      }
+
+      const previousFilter = dom.storeFilterSelect.value;
+      dom.storeFilterSelect.innerHTML = '<option value="">كل المتاجر</option>' + recordedStores
+        .sort((a, b) => a.localeCompare(b, 'ar'))
+        .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
+        .join('');
+
+      if (recordedStores.includes(previousFilter)) {
+        dom.storeFilterSelect.value = previousFilter;
+      }
+
+      // حساب عدد مجموعات المنتجات الفريدة
+      const uniqueKeys = new Set(
+        records.map((r) => `n:${r.productName.trim().toLowerCase()}`)
+      );
+
+      dom.statProductsCount.textContent = uniqueKeys.size;
+      dom.statStoresCount.textContent = recordedStores.length;
+      dom.headerTotalCount.textContent = records.length;
+      const uncheckedCount = shoppingList.filter((i) => !i.checked).length;
+      if (dom.shoppingTabCount) dom.shoppingTabCount.textContent = uncheckedCount;
+      if (dom.mobileShoppingCount) dom.mobileShoppingCount.textContent = uncheckedCount;
+      dom.historyTabCount.textContent = records.length;
+      dom.mobileHistoryCount.textContent = records.length;
+    }
+
+    /**
+     * عرض بطاقات مقارنة الأسعار والسجل الزمني
+     */
+    function getFilteredRecords() {
+      const q = (dom.searchInput.value || '').trim().toLowerCase();
+      const storeFilter = (dom.storeFilterSelect.value || '').trim();
+      const categoryFilter = (dom.categoryFilterSelect.value || '').trim();
+
+      return records.filter((rec) => {
+        const recCategory = rec.category || 'أخرى';
+        if (storeFilter && rec.storeName.trim() !== storeFilter) return false;
+        if (categoryFilter && recCategory !== categoryFilter) return false;
+        if (!q) return true;
+        return (
+          (rec.productName || '').toLowerCase().includes(q) ||
+          (rec.storeName || '').toLowerCase().includes(q) ||
+          recCategory.toLowerCase().includes(q) ||
+          (rec.notes || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function syncCategoryPillsUI() {
+      const currentCat = dom.categoryFilterSelect.value || '';
+      document.querySelectorAll('.cat-pill').forEach((pill) => {
+        const isSelected = (pill.dataset.catPill || '') === currentCat;
+        pill.className = isSelected
+          ? 'cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-600 text-white android-ripple'
+          : 'cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple';
+      });
+    }
+
+    function renderComparisonView(filtered) {
+      if (filtered.length === 0) {
+        dom.comparisonView.innerHTML = `
+          <div class="android-card p-8 text-center">
+            <div class="w-14 h-14 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-black text-slate-800 mb-1">لا توجد أسعار مسجلة في هذا التصنيف</h3>
+            <p class="text-xs text-slate-500">صوّر بطاقة الثمن في المتجر أو أضف سعراً يدوياً لبدء المقارنة.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // تجميع السجلات حسب اسم المنتج
+      const groupsMap = new Map();
+      filtered.forEach((rec) => {
+        const key = `name:${(rec.productName || '').trim().toLowerCase()}`;
+        if (!groupsMap.has(key)) {
+          groupsMap.set(key, []);
         }
-    }
+        groupsMap.get(key).push(rec);
+      });
 
-    function removeProduct(index, prodName) {
-        if (confirm(`هل تريد بالتأكيد حذف منتج ${prodName}؟`)) {
-            products.splice(index, 1);
-            syncDataOut(); if(!isConnectedToCloud) { renderFilters(); renderTable(); }
-        }
-    }
+      const groupsHtml = Array.from(groupsMap.values())
+        .sort((a, b) => {
+          const minPriceA = Math.min(...a.map((x) => Number(x.price) || 0));
+          const minPriceB = Math.min(...b.map((x) => Number(x.price) || 0));
+          return minPriceA - minPriceB;
+        })
+        .map((items) => {
+          const sortedByPrice = [...items].sort((a, b) => Number(a.price) - Number(b.price));
+          const minPrice = Number(sortedByPrice[0].price);
+          const maxPrice = Number(sortedByPrice[sortedByPrice.length - 1].price);
+          const diff = maxPrice - minPrice;
+          const displayName = sortedByPrice[0].productName;
+          const category = sortedByPrice[0].category || 'أخرى';
+          const currency = sortedByPrice[0].currency || 'د.م.';
 
-    function updatePrice(index, store, value) {
-        const val = parseFloat(value);
-        if(!products[index].prices) products[index].prices = {};
-        products[index].prices[store] = isNaN(val) ? null : val;
-        syncDataOut();
-    }
-
-    function addNewProduct() {
-        const nameInput = document.getElementById('new-prod-name');
-        const name = nameInput.value.trim();
-        const category = document.getElementById('new-prod-cat').value;
-        if (!name) return;
-        products.push({ category: category, name: name, prices: {}, inList: false, bought: false });
-        nameInput.value = "";
-        document.getElementById('form-product').style.display = 'none';
-        syncDataOut(); if(!isConnectedToCloud) { renderFilters(); renderTable(); }
-    }
-
-    function addNewStore() {
-        const storeInput = document.getElementById('new-store-name');
-        const sName = storeInput.value.trim();
-        if (!sName) return;
-        if (stores.map(s => s.toLowerCase()).includes(sName.toLowerCase())) return alert("موجود بالفعل.");
-        stores.push(sName);
-        storeInput.value = "";
-        document.getElementById('form-store').style.display = 'none';
-        syncDataOut(); if(!isConnectedToCloud) renderTable();
-    }
-
-    /* دوال نظام السلة وقائمة التسوق الذكية */
-    function toggleListStatus(index) {
-        products[index].inList = !products[index].inList;
-        if(!products[index].inList) products[index].bought = false; // رسيت الحالة إلا حيدناه
-        syncDataOut();
-        if(!isConnectedToCloud) renderTable();
-    }
-
-    function toggleBoughtStatus(index) {
-        products[index].bought = !products[index].bought;
-        syncDataOut();
-        if(!isConnectedToCloud) renderShoppingList();
-    }
-
-    function clearBoughtItems() {
-        products.forEach(p => {
-            if(p.bought) { p.inList = false; p.bought = false; }
-        });
-        syncDataOut();
-        if(!isConnectedToCloud) renderTable();
-    }
-
-    function renderShoppingList() {
-        const container = document.getElementById('shopping-list-container');
-        let html = "";
-        let count = 0;
-
-        products.forEach((prod, index) => {
-            if(prod.inList) {
-                count++;
-                let textStyle = prod.bought ? "text-decoration: line-through; color: #9CA3AF;" : "";
-                let isChecked = prod.bought ? "checked" : "";
-                
-                // حساب أرخص مكان كمعلومة تكتيكية وسط السلة
-                let minPrice = Infinity, cheapestStores = [];
-                stores.forEach(s => {
-                    let price = prod.prices ? prod.prices[s] : null;
-                    if (price && price > 0) {
-                        if (price < minPrice) { minPrice = price; cheapestStores = [s]; }
-                        else if (price === minPrice) { cheapestStores.push(s); }
+          const rowsHtml = sortedByPrice
+            .map((item, idx) => {
+              const isCheapest = Number(item.price) === minPrice && sortedByPrice.length > 1;
+              const isMostExpensive = Number(item.price) === maxPrice && sortedByPrice.length > 1 && diff > 0;
+              const inShoppingList = shoppingList.some(
+                (s) =>
+                  (s.productName || '').trim().toLowerCase() === (item.productName || '').trim().toLowerCase() &&
+                  (s.storeName || '').trim().toLowerCase() === (item.storeName || '').trim().toLowerCase()
+              );
+              return `
+                <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl ${isCheapest ? 'bg-emerald-50/90 border border-emerald-200' : 'bg-slate-50/90 border border-slate-200/70'}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${
+                      item.thumbnail
+                        ? `<img
+                            src="${item.thumbnail}"
+                            alt="${escapeHtml(item.productName)}"
+                            data-lightbox-src="${item.thumbnail}"
+                            data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}"
+                            data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}"
+                            class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 cursor-pointer bg-white"
+                          />`
+                        : `<div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 shrink-0 text-xs font-black">#${idx + 1}</div>`
                     }
-                });
-                let bestShopInfo = minPrice === Infinity ? "" : ` 💡 (أرخص: ${cheapestStores.join(',')})`;
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(item.storeName)}</span>
+                        ${isCheapest ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white">الأرخص</span>' : ''}
+                        ${isMostExpensive ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">الأغلى</span>' : ''}
+                      </div>
+                      <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatArabicDateTime(item.recordedAt))}</p>
+                      ${item.notes ? `<p class="text-[11px] text-slate-600 mt-0.5 truncate">${escapeHtml(item.notes)}</p>` : ''}
+                    </div>
+                  </div>
 
-                html += `
-                <div class="shopping-item">
-                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; ${textStyle} font-size:12px; flex:1;">
-                        <input type="checkbox" ${isChecked} onchange="toggleBoughtStatus(${index})" style="width:15px; height:15px;">
-                        <span>${prod.name} <small style="color:#6B7280; font-size:10px;">${bestShopInfo}</small></span>
-                    </label>
-                    <button onclick="toggleListStatus(${index})" style="background:none; border:none; color:var(--danger); font-size:10px; cursor:pointer;">❌</button>
-                </div>`;
-            }
-        });
+                  <div class="flex items-center gap-2 shrink-0">
+                    <div class="text-left">
+                      <span class="block text-sm sm:text-base font-black ${isCheapest ? 'text-emerald-700' : 'text-slate-900'}">
+                        ${formatPrice(item.price)} <span class="text-xs font-bold">${escapeHtml(item.currency || 'د.م.')}</span>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      data-add-to-shop-id="${escapeHtml(item.id)}"
+                      title="${inShoppingList ? 'مضاف لقائمة المشتريات' : 'أضف لقائمة المشتريات'}"
+                      class="p-2 rounded-xl border android-ripple ${
+                        inShoppingList
+                          ? 'bg-emerald-600 border-emerald-600 text-white'
+                          : 'bg-white hover:bg-emerald-50 border-slate-200 text-emerald-700'
+                      }"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        ${
+                          inShoppingList
+                            ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />'
+                            : '<path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />'
+                        }
+                      </svg>
+                    </button>
+                    <div class="flex flex-col gap-1">
+                      <button
+                        type="button"
+                        data-edit-id="${escapeHtml(item.id)}"
+                        title="تعديل"
+                        class="p-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 android-ripple"
+                      >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        data-delete-id="${escapeHtml(item.id)}"
+                        title="حذف"
+                        class="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-rose-600 android-ripple"
+                      >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
 
-        document.getElementById('list-count').innerText = count;
-        if(html === "") {
-            html = `<p style="font-size:11px; color:#9CA3AF; text-align:center; margin:10px 0;">السلة فارغة. برك على زر 🛒 اللي حدى أي منتج فالجدول باش تزيدو هنا.</p>`;
-        }
-        container.innerHTML = html;
-    }
-
-    function renderFilters() {
-        const categories = ["الكل", ...new Set(products.map(p => p.category))];
-        document.getElementById('filter-bar').innerHTML = categories.map(cat => 
-            `<button class="filter-btn ${activeFilter === cat ? 'active' : ''}" onclick="setFilter('${cat}')">${cat}</button>`
-        ).join('');
-    }
-
-    function setFilter(cat) { activeFilter = cat; renderFilters(); renderTable(); }
-
-    function exportDataFile() {
-        const dataBlob = new Blob([JSON.stringify({ stores, products }, null, 2)], { type: "application/json" });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(dataBlob);
-        a.download = `sauvegarde_epicerie.json`;
-        a.click();
-    }
-
-    function renderTable() {
-        let headerHtml = `<tr><th style="width: 25px; text-align: center;">🗑️</th><th style="width: 85px; max-width: 85px;">المنتج</th>`;
-        stores.forEach((s, idx) => {
-            headerHtml += `<th class="store-col"><div style="display:flex; align-items:center; justify-content:center;"><span>${s}</span><button class="col-delete-btn" onclick="removeStore(${idx}, '${s}')">❌</button></div></th>`;
-        });
-        
-        if(showTotals) {
-            headerHtml += `<th class="sticky-left-2">الأفضل</th><th class="sticky-left-1">الأقل</th>`;
-        }
-        headerHtml += `</tr>`;
-        document.getElementById('matrix-head').innerHTML = headerHtml;
-
-        const tbody = document.getElementById('matrix-body');
-        tbody.innerHTML = "";
-
-        products.forEach((prod, index) => {
-            if (activeFilter !== "الكل" && prod.category !== activeFilter) return;
-            if (searchQuery !== "" && !prod.name.toLowerCase().includes(searchQuery)) return;
-
-            let minPrice = Infinity, cheapestStores = [];
-
-            stores.forEach(s => {
-                let price = prod.prices ? prod.prices[s] : null;
-                if (price !== undefined && price !== null && price > 0) {
-                    if (price < minPrice) { minPrice = price; cheapestStores = [s]; }
-                    else if (price === minPrice) { cheapestStores.push(s); }
+          return `
+            <article class="android-card p-4">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-base font-black text-slate-900 truncate">${escapeHtml(displayName)}</h3>
+                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(category)}</span>
+                  </div>
+                  <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                    <span class="text-[11px] font-bold text-slate-500">${items.length} ${items.length === 1 ? 'متجر' : 'متاجر'}</span>
+                  </div>
+                </div>
+                ${
+                  diff > 0
+                    ? `<span class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                        توفير حتى ${formatPrice(diff)} ${escapeHtml(currency)}
+                      </span>`
+                    : ''
                 }
-            });
+              </div>
+              <div class="space-y-2">${rowsHtml}</div>
+            </article>
+          `;
+        })
+        .join('');
 
-            let tr = document.createElement('tr');
-            
-            // تخصيص أيقونة السلة بناء على حالتها واختيارها
-            let cartIcon = prod.inList ? "💡" : "🛒";
-            let cartStyle = prod.inList ? "color:var(--primary); font-weight:bold; opacity:1;" : "opacity:0.4;";
-
-            let htmlContent = `
-            <td style="text-align: center;">
-                <button class="row-delete-btn" onclick="removeProduct(${index}, '${prod.name}')">🗑️</button>
-            </td>
-            <td style="font-weight: 600; max-width: 85px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display:flex; align-items:center; gap:4px; height:32px;">
-                <span style="cursor:pointer; font-size:12px; ${cartStyle}" onclick="toggleListStatus(${index})" title="إضافة إلى قائمة التسوق">${cartIcon}</span>
-                <span>${prod.name}</span>
-            </td>`;
-
-            stores.forEach(s => {
-                let pVal = prod.prices ? (prod.prices[s] || "") : "";
-                let isCheapest = pVal !== "" && cheapestStores.includes(s);
-                htmlContent += `<td style="text-align: center;" class="${isCheapest ? 'cheapest-cell' : ''}"><input type="number" step="0.1" class="price-input" value="${pVal}" placeholder="--" oninput="updatePrice(${index}, '${s}', this.value)"></td>`;
-            });
-
-            if(showTotals) {
-                let displayShop = minPrice === Infinity ? "-" : cheapestStores.join(", ");
-                let displayMin = minPrice === Infinity ? "0.00" : minPrice.toFixed(2);
-                htmlContent += `<td class="sticky-left-2"><span class="${minPrice !== Infinity ? 'cheapest-shop-badge' : ''}">${displayShop}</span></td><td class="sticky-left-1 lowest-price-val">${displayMin} DH</td>`;
-            }
-            
-            tr.innerHTML = htmlContent;
-            tbody.appendChild(tr);
-        });
-
-        // تشغيل قائمة التسوق بشكل متزامن دائماً
-        renderShoppingList();
+      dom.comparisonView.innerHTML = groupsHtml;
     }
 
-    initDashboard();
-</script>
+    function addRecordToShoppingList(recordId) {
+      const rec = records.find((r) => r.id === recordId);
+      if (!rec) return;
+
+      const exists = shoppingList.some(
+        (s) =>
+          (s.productName || '').trim().toLowerCase() === (rec.productName || '').trim().toLowerCase() &&
+          (s.storeName || '').trim().toLowerCase() === (rec.storeName || '').trim().toLowerCase()
+      );
+      if (exists) {
+        showToast('هذا المنتج موجود بالفعل في قائمة المشتريات.', 'info');
+        return;
+      }
+
+      shoppingList.unshift({
+        id: `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        recordId: rec.id,
+        productName: rec.productName,
+        storeName: rec.storeName,
+        category: rec.category || 'أخرى',
+        price: Number(rec.price) || 0,
+        currency: rec.currency || 'د.م.',
+        thumbnail: rec.thumbnail || '',
+        checked: false,
+      });
+
+      saveShoppingListToStorage();
+      renderAll();
+      showToast(`تمت إضافة "${rec.productName}" إلى قائمة المشتريات`, 'success');
+    }
+
+    function renderShoppingListView() {
+      if (!dom.shoppingListView) return;
+
+      if (shoppingList.length === 0) {
+        dom.shoppingListView.innerHTML = `
+          <div class="android-card p-8 text-center">
+            <div class="w-14 h-14 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="text-base font-black text-slate-800 mb-1">قائمة المشتريات فارغة</h3>
+            <p class="text-xs text-slate-500">اذهب إلى <strong>المقارنة</strong> واضغط على أيقونة السلة بجانب أي منتج لإضافته إلى قائمة التسوق.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const remainingItems = shoppingList.filter((i) => !i.checked);
+      const checkedItems = shoppingList.filter((i) => i.checked);
+      const totalEstimated = remainingItems.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+      const currency = shoppingList[0]?.currency || 'د.م.';
+
+      const orderedItems = [...remainingItems, ...checkedItems];
+
+      const itemsHtml = orderedItems
+        .map(
+          (item) => `
+            <div class="android-card p-3.5 flex items-center justify-between gap-3 transition ${item.checked ? 'opacity-60 bg-slate-50' : 'bg-white'}">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <button
+                  type="button"
+                  data-toggle-shop-id="${escapeHtml(item.id)}"
+                  aria-label="تأشير الشراء"
+                  class="w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 android-ripple ${
+                    item.checked
+                      ? 'bg-emerald-600 border-emerald-600 text-white'
+                      : 'border-slate-300 bg-white hover:border-emerald-500'
+                  }"
+                >
+                  ${
+                    item.checked
+                      ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
+                      : ''
+                  }
+                </button>
+
+                ${
+                  item.thumbnail
+                    ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100" />`
+                    : ''
+                }
+
+                <div class="min-w-0 flex-1">
+                  <h4 class="font-black text-xs sm:text-sm text-slate-900 truncate ${item.checked ? 'line-through text-slate-500' : ''}">
+                    ${escapeHtml(item.productName)}
+                  </h4>
+                  <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                    <span class="text-[11px] font-extrabold text-emerald-700 truncate">${escapeHtml(item.storeName)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${escapeHtml(item.category || 'أخرى')}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs sm:text-sm font-black ${item.checked ? 'text-slate-400 line-through' : 'text-slate-900'}">
+                  ${formatPrice(item.price)} <span class="text-[11px]">${escapeHtml(item.currency || 'د.م.')}</span>
+                </span>
+                <button
+                  type="button"
+                  data-remove-shop-id="${escapeHtml(item.id)}"
+                  title="إزالة من القائمة"
+                  class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 android-ripple"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `
+        )
+        .join('');
+
+      dom.shoppingListView.innerHTML = `
+        <div class="android-card p-4 bg-gradient-to-l from-emerald-50 to-white border-emerald-200">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-slate-900">قائمة التسوق (${remainingItems.length} متبقي من ${shoppingList.length})</h3>
+              <p class="text-xs text-slate-600 mt-0.5">
+                المجموع التقديري للمتبقي: <strong class="text-emerald-700 text-sm">${formatPrice(totalEstimated)} ${escapeHtml(currency)}</strong>
+              </p>
+            </div>
+            ${
+              checkedItems.length > 0
+                ? `<button
+                    type="button"
+                    id="clearCheckedShoppingBtn"
+                    class="text-xs font-extrabold px-3.5 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 android-ripple"
+                  >
+                    حذف المشتراة (${checkedItems.length})
+                  </button>`
+                : ''
+            }
+          </div>
+        </div>
+        <div class="space-y-2.5">${itemsHtml}</div>
+      `;
+    }
+
+    function renderHistoryView(filtered) {
+      if (filtered.length === 0) {
+        dom.historyView.innerHTML = `
+          <div class="android-card p-8 text-center">
+            <p class="text-sm font-bold text-slate-600">لا توجد تسجيلات مطابقة لبحثك.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const sortedByDate = [...filtered].sort(
+        (a, b) => (new Date(b.recordedAt).getTime() || 0) - (new Date(a.recordedAt).getTime() || 0)
+      );
+
+      dom.historyView.innerHTML = sortedByDate
+        .map(
+          (item) => `
+            <div class="android-card p-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${
+                  item.thumbnail
+                    ? `<img
+                        src="${item.thumbnail}"
+                        alt="${escapeHtml(item.productName)}"
+                        data-lightbox-src="${item.thumbnail}"
+                        data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}"
+                        data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}"
+                        class="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0 cursor-pointer bg-slate-100"
+                      />`
+                    : `<div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 font-black text-xs">ثمن</div>`
+                }
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h4 class="font-black text-sm text-slate-900 truncate">${escapeHtml(item.productName)}</h4>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(item.category || 'أخرى')}</span>
+                  </div>
+                  <p class="text-xs font-extrabold text-emerald-700 truncate">${escapeHtml(item.storeName)}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatArabicDateTime(item.recordedAt))}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm sm:text-base font-black text-slate-900">
+                  ${formatPrice(item.price)} <span class="text-xs">${escapeHtml(item.currency || 'د.م.')}</span>
+                </span>
+                <button
+                  type="button"
+                  data-edit-id="${escapeHtml(item.id)}"
+                  class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple"
+                  title="تعديل"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  data-delete-id="${escapeHtml(item.id)}"
+                  class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 android-ripple"
+                  title="حذف"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    function renderAll() {
+      refreshFilterAndDatalistOptions();
+      syncCategoryPillsUI();
+      const filtered = getFilteredRecords();
+      renderComparisonView(filtered);
+      renderShoppingListView();
+      renderHistoryView(filtered);
+    }
+
+    /**
+     * إدارة النموذج (إضافة / تعديل / إعادة ضبط)
+     */
+    function resetFormToNew() {
+      dom.editingId.value = '';
+      dom.formModeBadge.textContent = 'مسح وتسجيل سريع';
+      dom.formTitle.textContent = 'إضافة ثمن منتج';
+      dom.submitBtnText.textContent = 'حفظ الثمن ومقارنته';
+      dom.priceForm.reset();
+      dom.categorySelect.value = 'حليب ومشتقاته';
+      dom.currencySelect.value = 'د.م.';
+      dom.recordedAtInput.value = getNowLocalDateTimeValue();
+      clearSelectedImage();
+    }
+
+    function startEditingRecord(id) {
+      const rec = records.find((r) => r.id === id);
+      if (!rec) return;
+
+      dom.editingId.value = rec.id;
+      dom.formModeBadge.textContent = 'تعديل سجل محفوظ';
+      dom.formTitle.textContent = 'تعديل بيانات الثمن';
+      dom.submitBtnText.textContent = 'حفظ التعديلات';
+
+      dom.categorySelect.value = VALID_CATEGORIES.includes(rec.category) ? rec.category : 'أخرى';
+      dom.productName.value = rec.productName || '';
+      dom.storeName.value = rec.storeName || '';
+      dom.priceInput.value = rec.price;
+      dom.currencySelect.value = rec.currency || 'د.م.';
+      dom.recordedAtInput.value = rec.recordedAt || getNowLocalDateTimeValue();
+      dom.notesInput.value = rec.notes || '';
+
+      if (rec.thumbnail) {
+        currentThumbnailDataUrl = rec.thumbnail;
+        dom.imagePreview.src = rec.thumbnail;
+        dom.imagePreviewWrapper.classList.remove('hidden');
+        dom.imageSizeBadge.classList.remove('hidden');
+        dom.imageSizeBadge.textContent = `حجم مصغر: ${formatBytes(estimateDataUrlBytes(rec.thumbnail))}`;
+      } else {
+        clearSelectedImage();
+      }
+
+      switchMobileView('add');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteRecordById(id) {
+      openConfirmModal('حذف التسجيل', 'هل أنت متأكد من حذف هذا السجل نهائياً؟', () => {
+        records = records.filter((r) => r.id !== id);
+        saveRecordsToStorage();
+        renderAll();
+        showToast('تم حذف السجل بنجاح.', 'info');
+      });
+    }
+
+    /**
+     * التنقل بين التبويبات في الهاتف وسطح المكتب
+     */
+    function switchDesktopTab(tab) {
+      activeDesktopTab = tab;
+      const activeCls = 'flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-emerald-600 text-white shadow-xs android-ripple flex items-center justify-center gap-2';
+      const inactiveCls = 'flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2';
+
+      dom.comparisonView.classList.toggle('hidden', tab !== 'compare');
+      dom.shoppingListView.classList.toggle('hidden', tab !== 'shopping');
+      dom.historyView.classList.toggle('hidden', tab !== 'history');
+
+      dom.tabCompareBtn.className = tab === 'compare' ? activeCls : inactiveCls;
+      dom.tabShoppingBtn.className = tab === 'shopping' ? activeCls : inactiveCls;
+      dom.tabHistoryBtn.className = tab === 'history' ? activeCls : inactiveCls;
+    }
+
+    function switchMobileView(nav) {
+      activeMobileNav = nav;
+      const isMobile = window.innerWidth < 1024;
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.mobileNav === nav;
+        const pill = btn.querySelector('.nav-pill');
+        if (isCurrent) {
+          btn.classList.remove('text-slate-500', 'font-bold');
+          btn.classList.add('text-emerald-700', 'font-extrabold');
+          if (pill) {
+            pill.classList.remove('bg-transparent');
+            pill.classList.add('bg-emerald-100');
+          }
+        } else {
+          btn.classList.add('text-slate-500', 'font-bold');
+          btn.classList.remove('text-emerald-700', 'font-extrabold');
+          if (pill) {
+            pill.classList.add('bg-transparent');
+            pill.classList.remove('bg-emerald-100');
+          }
+        }
+      });
+
+      if (!isMobile) {
+        dom.addSectionPanel.classList.remove('hidden');
+        dom.resultsSectionPanel.classList.remove('hidden');
+        switchDesktopTab(activeDesktopTab);
+        return;
+      }
+
+      if (nav === 'add') {
+        dom.addSectionPanel.classList.remove('hidden');
+        dom.resultsSectionPanel.classList.add('hidden');
+      } else if (nav === 'compare') {
+        dom.addSectionPanel.classList.add('hidden');
+        dom.resultsSectionPanel.classList.remove('hidden');
+        dom.comparisonView.classList.remove('hidden');
+        dom.shoppingListView.classList.add('hidden');
+        dom.historyView.classList.add('hidden');
+      } else if (nav === 'shopping') {
+        dom.addSectionPanel.classList.add('hidden');
+        dom.resultsSectionPanel.classList.remove('hidden');
+        dom.comparisonView.classList.add('hidden');
+        dom.shoppingListView.classList.remove('hidden');
+        dom.historyView.classList.add('hidden');
+      } else if (nav === 'history') {
+        dom.addSectionPanel.classList.add('hidden');
+        dom.resultsSectionPanel.classList.remove('hidden');
+        dom.comparisonView.classList.add('hidden');
+        dom.shoppingListView.classList.add('hidden');
+        dom.historyView.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * توليد وتحميل ملفات PWA (manifest.json و sw.js) لبناء APK عبر PWABuilder
+     */
+    function triggerTextDownload(filename, content, mimeType = 'application/json') {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadPWABuilderFiles() {
+      const svgIcon = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="240" font-family="sans-serif" font-weight="bold" fill="#ffffff">د.م</text></svg>`
+      );
+      const manifestContent = JSON.stringify(
+        {
+          name: 'راصد الثمن — مقارنة أسعار المشتريات',
+          short_name: 'راصد الثمن',
+          description: 'تطبيق ذكي لتصوير بطاقات الأسعار في المتاجر وقراءة الثمن بالذكاء الاصطناعي ومقارنة الأسعار.',
+          start_url: './index.html',
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#f3f6f9',
+          theme_color: '#059669',
+          lang: 'ar',
+          dir: 'rtl',
+          icons: [
+            {
+              src: `data:image/svg+xml,${svgIcon}`,
+              sizes: '512x512',
+              type: 'image/svg+xml',
+              purpose: 'any maskable',
+            },
+          ],
+        },
+        null,
+        2
+      );
+
+      const swContent = `const CACHE_NAME = 'rased-al-thaman-v1';
+const ASSETS = ['./', './index.html', './manifest.json'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request).catch(() => caches.match(event.request))
+  );
+});
+`;
+
+      triggerTextDownload('manifest.json', manifestContent, 'application/manifest+json');
+      setTimeout(() => {
+        triggerTextDownload('sw.js', swContent, 'application/javascript');
+      }, 350);
+      showToast('تم تحميل manifest.json و sw.js لرفعهما مع index.html', 'success');
+    }
+
+    /**
+     * ربط جميع أحداث التفاعل في التطبيق
+     */
+    function bindEventListeners() {
+      dom.cameraInput.addEventListener('change', (e) => handleImageUpload(e.target.files?.[0]));
+      dom.galleryInput.addEventListener('change', (e) => handleImageUpload(e.target.files?.[0]));
+
+      dom.reAnalyzeVisionBtn.addEventListener('click', () => {
+        if (currentAnalysisBase64) {
+          analyzePriceImageWithVisionAI(currentAnalysisBase64, currentAnalysisMimeType);
+        } else {
+          showToast('يرجى التقاط أو اختيار صورة جديدة لإعادة التحليل.', 'warning');
+        }
+      });
+
+      dom.removeImageBtn.addEventListener('click', clearSelectedImage);
+
+      dom.cancelVisionBtn.addEventListener('click', () => {
+        if (visionAbortController) visionAbortController.abort();
+      });
+
+      dom.visionCandidatesBox.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-candidate-price]');
+        if (btn) {
+          dom.priceInput.value = btn.dataset.candidatePrice;
+          showToast(`تم اعتماد الثمن: ${btn.dataset.candidatePrice}`, 'success');
+        }
+      });
+
+      // فتح واختيار متجر من القائمة المنبثقة (Popup)
+      dom.openStoresPopupBtn.addEventListener('click', () => {
+        dom.storesPopupModal.classList.remove('hidden');
+      });
+      dom.closeStoresPopupBtn.addEventListener('click', () => {
+        dom.storesPopupModal.classList.add('hidden');
+      });
+      dom.storesPopupModal.addEventListener('click', (e) => {
+        if (e.target === dom.storesPopupModal) {
+          dom.storesPopupModal.classList.add('hidden');
+        }
+      });
+      dom.storesPopupList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-popup-store]');
+        if (btn) {
+          dom.storeName.value = btn.dataset.popupStore;
+          dom.storesPopupModal.classList.add('hidden');
+        }
+      });
+
+      // إرسال النموذج
+      dom.priceForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const productName = dom.productName.value.trim();
+        const storeName = dom.storeName.value.trim();
+        const priceVal = parseFloat(dom.priceInput.value);
+
+        if (!productName || !storeName || isNaN(priceVal) || priceVal < 0) {
+          showToast('يرجى إدخال اسم المنتج، اسم المتجر، وثمن صحيح.', 'error');
+          return;
+        }
+
+        const editId = dom.editingId.value;
+        const recordPayload = {
+          id: editId || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          category: dom.categorySelect.value || 'أخرى',
+          productName,
+          storeName,
+          price: Number(priceVal.toFixed(2)),
+          currency: dom.currencySelect.value || 'د.م.',
+          recordedAt: dom.recordedAtInput.value || getNowLocalDateTimeValue(),
+          notes: dom.notesInput.value.trim(),
+          thumbnail: currentThumbnailDataUrl || '',
+        };
+
+        if (editId) {
+          const idx = records.findIndex((r) => r.id === editId);
+          if (idx !== -1) records[idx] = recordPayload;
+          showToast('تم تحديث السجل بنجاح!', 'success');
+        } else {
+          records.unshift(recordPayload);
+          showToast('تم حفظ الثمن وإضافته للمقارنة!', 'success');
+        }
+
+        saveRecordsToStorage();
+        resetFormToNew();
+        renderAll();
+        if (window.innerWidth < 1024) {
+          switchMobileView('compare');
+        }
+      });
+
+      dom.resetFormBtn.addEventListener('click', resetFormToNew);
+
+      // البحث والتصفية
+      dom.searchInput.addEventListener('input', renderAll);
+      dom.categoryFilterSelect.addEventListener('change', renderAll);
+      dom.storeFilterSelect.addEventListener('change', renderAll);
+      dom.categoryQuickPills.addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-cat-pill]');
+        if (pill) {
+          dom.categoryFilterSelect.value = pill.dataset.catPill || '';
+          renderAll();
+        }
+      });
+
+      // التبويبات والتنقل
+      dom.tabCompareBtn.addEventListener('click', () => switchDesktopTab('compare'));
+      dom.tabShoppingBtn.addEventListener('click', () => switchDesktopTab('shopping'));
+      dom.tabHistoryBtn.addEventListener('click', () => switchDesktopTab('history'));
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchMobileView(btn.dataset.mobileNav));
+      });
+      window.addEventListener('resize', () => switchMobileView(activeMobileNav));
+
+      // الزر العائم للكاميرا
+      dom.androidQuickCameraFab.addEventListener('click', () => {
+        switchMobileView('add');
+        dom.cameraInput.click();
+      });
+
+      // تفويض أحداث التعديل والحذف وقائمة المشتريات ومعاينة الصور في البطاقات
+      document.addEventListener('click', (e) => {
+        const addShopBtn = e.target.closest('[data-add-to-shop-id]');
+        if (addShopBtn) {
+          addRecordToShoppingList(addShopBtn.dataset.addToShopId);
+          return;
+        }
+        const toggleShopBtn = e.target.closest('[data-toggle-shop-id]');
+        if (toggleShopBtn) {
+          const item = shoppingList.find((s) => s.id === toggleShopBtn.dataset.toggleShopId);
+          if (item) {
+            item.checked = !item.checked;
+            saveShoppingListToStorage();
+            renderAll();
+          }
+          return;
+        }
+        const removeShopBtn = e.target.closest('[data-remove-shop-id]');
+        if (removeShopBtn) {
+          shoppingList = shoppingList.filter((s) => s.id !== removeShopBtn.dataset.removeShopId);
+          saveShoppingListToStorage();
+          renderAll();
+          return;
+        }
+        if (e.target.closest('#clearCheckedShoppingBtn')) {
+          shoppingList = shoppingList.filter((s) => !s.checked);
+          saveShoppingListToStorage();
+          renderAll();
+          showToast('تم حذف المنتجات المشتراة من القائمة.', 'info');
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) {
+          startEditingRecord(editBtn.dataset.editId);
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) {
+          deleteRecordById(delBtn.dataset.deleteId);
+          return;
+        }
+        const imgEl = e.target.closest('[data-lightbox-src]');
+        if (imgEl) {
+          dom.lightboxImage.src = imgEl.dataset.lightboxSrc;
+          dom.lightboxTitle.textContent = imgEl.dataset.lightboxTitle || '';
+          dom.lightboxSubtitle.textContent = imgEl.dataset.lightboxSub || '';
+          dom.imageLightboxModal.classList.remove('hidden');
+        }
+      });
+
+      dom.closeLightboxBtn.addEventListener('click', () => dom.imageLightboxModal.classList.add('hidden'));
+      dom.imageLightboxModal.addEventListener('click', (e) => {
+        if (e.target === dom.imageLightboxModal) dom.imageLightboxModal.classList.add('hidden');
+      });
+
+      // نافذة مفتاح Gemini API
+      const openApiModal = () => {
+        dom.geminiApiKeyInput.value = getStoredGeminiApiKey();
+        dom.apiKeyModal.classList.remove('hidden');
+      };
+      dom.openApiKeyModalBtn.addEventListener('click', openApiModal);
+      dom.inlineConfigureApiKeyBtn.addEventListener('click', openApiModal);
+      dom.closeApiKeyModalBtn.addEventListener('click', () => dom.apiKeyModal.classList.add('hidden'));
+      dom.saveApiKeyBtn.addEventListener('click', () => {
+        const val = dom.geminiApiKeyInput.value.trim();
+        try {
+          if (val) {
+            localStorage.setItem(API_KEY_STORAGE_KEY, val);
+            showToast('تم حفظ مفتاح Gemini API بنجاح!', 'success');
+          } else {
+            localStorage.removeItem(API_KEY_STORAGE_KEY);
+            showToast('تم مسح مفتاح API.', 'info');
+          }
+          updateApiKeyStatusUI();
+          dom.apiKeyModal.classList.add('hidden');
+          if (val && currentAnalysisBase64) {
+            analyzePriceImageWithVisionAI(currentAnalysisBase64, currentAnalysisMimeType);
+          }
+        } catch {
+          showToast('تعذر حفظ المفتاح في المتصفح.', 'error');
+        }
+      });
+
+      // تحميل ملفات PWA / APK
+      dom.downloadPwaFilesBtn.addEventListener('click', downloadPWABuilderFiles);
+
+      // التثبيت على أندرويد
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+      dom.installAndroidBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+        } else {
+          dom.installGuideModal.classList.remove('hidden');
+        }
+      });
+      dom.closeInstallGuideBtn.addEventListener('click', () => dom.installGuideModal.classList.add('hidden'));
+
+      // تصدير ومسح البيانات
+      dom.exportDataBtn.addEventListener('click', () => {
+        if (records.length === 0) {
+          showToast('لا توجد بيانات لتصديرها حالياً.', 'warning');
+          return;
+        }
+        triggerTextDownload(
+          `rased-al-thaman-${new Date().toISOString().slice(0, 10)}.json`,
+          JSON.stringify(records, null, 2),
+          'application/json'
+        );
+        showToast('تم تصدير ملف النسخة الاحتياطية بنجاح.', 'success');
+      });
+
+      dom.clearAllBtn.addEventListener('click', () => {
+        if (records.length === 0) {
+          showToast('السجل فارغ بالفعل.', 'info');
+          return;
+        }
+        openConfirmModal(
+          'مسح جميع البيانات',
+          'سيتم حذف كافة المنتجات والأسعار والصور المحفوظة نهائياً. هل تريد المتابعة؟',
+          () => {
+            records = [];
+            saveRecordsToStorage();
+            renderAll();
+            showToast('تم مسح جميع البيانات.', 'info');
+          }
+        );
+      });
+
+      dom.confirmCancelBtn.addEventListener('click', closeConfirmModal);
+      dom.confirmAcceptBtn.addEventListener('click', () => {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+    }
+
+    /**
+     * تهيئة التطبيق عند اكتمال تحميل الصفحة
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      dom.recordedAtInput.value = getNowLocalDateTimeValue();
+      loadRecordsFromStorage();
+      updateApiKeyStatusUI();
+      bindEventListeners();
+      renderAll();
+      switchMobileView('add');
+
+      // تسجيل Service Worker فقط عند العمل عبر http/https لتجنب أخطاء file://
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
 </body>
 </html>
