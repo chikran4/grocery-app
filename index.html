@@ -84,6 +84,46 @@
     .animate-sheet-up {
       animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    /* تأثيرات الانتقال السلس عند التبديل بين القوائم */
+    @keyframes tabSlideFromLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    @keyframes tabSlideFromRight {
+      from {
+        opacity: 0;
+        transform: translateX(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    @keyframes tabFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-slide-from-left {
+      animation: tabSlideFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-slide-from-right {
+      animation: tabSlideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-tab-fade {
+      animation: tabFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#f3f6f9] text-slate-900 pb-24 lg:pb-8">
@@ -1818,6 +1858,19 @@
     /**
      * التنقل بين التبويبات في الهاتف وسطح المكتب
      */
+    function triggerViewTransition(el, direction = 'none') {
+      if (!el) return;
+      el.classList.remove('animate-slide-from-left', 'animate-slide-from-right', 'animate-tab-fade');
+      void el.offsetWidth; // إعادة تشغيل الحركة فوراً
+      if (direction === 'next') {
+        el.classList.add('animate-slide-from-left');
+      } else if (direction === 'prev') {
+        el.classList.add('animate-slide-from-right');
+      } else {
+        el.classList.add('animate-tab-fade');
+      }
+    }
+
     function switchDesktopTab(tab) {
       activeDesktopTab = tab;
       const activeCls = 'flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-emerald-600 text-white shadow-xs android-ripple flex items-center justify-center gap-2';
@@ -1830,9 +1883,28 @@
       dom.tabCompareBtn.className = tab === 'compare' ? activeCls : inactiveCls;
       dom.tabShoppingBtn.className = tab === 'shopping' ? activeCls : inactiveCls;
       dom.tabHistoryBtn.className = tab === 'history' ? activeCls : inactiveCls;
+
+      const targetView =
+        tab === 'compare'
+          ? dom.comparisonView
+          : tab === 'shopping'
+          ? dom.shoppingListView
+          : dom.historyView;
+      triggerViewTransition(targetView, 'none');
     }
 
-    function switchMobileView(nav) {
+    function switchMobileView(nav, explicitDirection = null) {
+      const navOrder = ['add', 'compare', 'shopping', 'history'];
+      const prevIdx = navOrder.indexOf(activeMobileNav);
+      const nextIdx = navOrder.indexOf(nav);
+      const direction =
+        explicitDirection ||
+        (prevIdx !== -1 && nextIdx !== -1 && prevIdx !== nextIdx
+          ? nextIdx > prevIdx
+            ? 'next'
+            : 'prev'
+          : 'none');
+
       activeMobileNav = nav;
       const isMobile = window.innerWidth < 1024;
       document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
@@ -1865,24 +1937,28 @@
       if (nav === 'add') {
         dom.addSectionPanel.classList.remove('hidden');
         dom.resultsSectionPanel.classList.add('hidden');
+        triggerViewTransition(dom.addSectionPanel, direction);
       } else if (nav === 'compare') {
         dom.addSectionPanel.classList.add('hidden');
         dom.resultsSectionPanel.classList.remove('hidden');
         dom.comparisonView.classList.remove('hidden');
         dom.shoppingListView.classList.add('hidden');
         dom.historyView.classList.add('hidden');
+        triggerViewTransition(dom.comparisonView, direction);
       } else if (nav === 'shopping') {
         dom.addSectionPanel.classList.add('hidden');
         dom.resultsSectionPanel.classList.remove('hidden');
         dom.comparisonView.classList.add('hidden');
         dom.shoppingListView.classList.remove('hidden');
         dom.historyView.classList.add('hidden');
+        triggerViewTransition(dom.shoppingListView, direction);
       } else if (nav === 'history') {
         dom.addSectionPanel.classList.add('hidden');
         dom.resultsSectionPanel.classList.remove('hidden');
         dom.comparisonView.classList.add('hidden');
         dom.shoppingListView.classList.add('hidden');
         dom.historyView.classList.remove('hidden');
+        triggerViewTransition(dom.historyView, direction);
       }
     }
 
@@ -2045,9 +2121,9 @@
 
             // في الواجهة العربية RTL: السحب نحو اليمين (deltaX > 0) ينتقل للقائمة التالية، ونحو اليسار يرجع للسابقة
             if (deltaX > 0 && currentIndex < navOrder.length - 1) {
-              switchMobileView(navOrder[currentIndex + 1]);
+              switchMobileView(navOrder[currentIndex + 1], 'next');
             } else if (deltaX < 0 && currentIndex > 0) {
-              switchMobileView(navOrder[currentIndex - 1]);
+              switchMobileView(navOrder[currentIndex - 1], 'prev');
             }
           }
         },
