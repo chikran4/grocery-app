@@ -179,7 +179,7 @@
 
   <!-- نافذة إعداد مفتاح Gemini API والنسخ الاحتياطي الشامل -->
   <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl animate-sheet-up">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-sheet-up max-h-[88vh] overflow-y-auto">
       <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden"></div>
       <div class="flex items-center gap-3 mb-3">
         <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
@@ -188,8 +188,8 @@
           </svg>
         </div>
         <div>
-          <h3 class="text-base sm:text-lg font-black text-slate-900">مفتاح Gemini AI وحماية البيانات</h3>
-          <p class="text-xs text-slate-500">إعداد الذكاء الاصطناعي والنسخ الاحتياطي لهاتفك</p>
+          <h3 class="text-base sm:text-lg font-black text-slate-900">الإعدادات والمزامنة السحابية</h3>
+          <p class="text-xs text-slate-500">مفتاح AI، المزامنة بين Android و iPhone، والنسخ الاحتياطي</p>
         </div>
       </div>
 
@@ -200,17 +200,53 @@
           id="geminiApiKeyInput"
           dir="ltr"
           placeholder="AIzaSy..."
-          class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs font-mono bg-white"
+          class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs font-mono bg-white"
         />
       </div>
 
-      <div class="flex items-center gap-2 mb-5">
-        <button type="button" id="saveApiKeyBtn" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm android-ripple">
+      <div class="flex items-center gap-2 mb-4">
+        <button type="button" id="saveApiKeyBtn" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm android-ripple">
           حفظ المفتاح
         </button>
-        <button type="button" id="closeApiKeyModalBtn" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm android-ripple">
+        <button type="button" id="closeApiKeyModalBtn" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm android-ripple">
           إغلاق
         </button>
+      </div>
+
+      <!-- قسم المزامنة السحابية الفورية بين Android و iPhone -->
+      <div class="pt-4 mb-4 border-t border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <h4 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+            <span>☁️ المزامنة الفورية بين الهواتف (Android / iPhone)</span>
+          </h4>
+          <span id="cloudSyncBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">غير متصل</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mb-2.5">أدخل نفس كود الغرفة المشترك في هاتفك وهاتف العائلة لمزامنة السلة والأسعار لحظياً.</p>
+
+        <div class="space-y-2">
+          <input
+            type="text"
+            id="syncRoomCodeInput"
+            dir="ltr"
+            placeholder="كود الغرفة المشترك (مثال: dar-2026)"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none text-xs font-mono font-bold bg-white"
+          />
+          <textarea
+            id="firebaseConfigInput"
+            dir="ltr"
+            rows="3"
+            placeholder='الصق إعدادات Firebase JSON هنا: {"apiKey":"...","projectId":"..."}'
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none text-[11px] font-mono bg-slate-50 focus:bg-white"
+          ></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="connectCloudSyncBtn" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs android-ripple">
+              تفعيل المزامنة
+            </button>
+            <button type="button" id="disconnectCloudSyncBtn" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs android-ripple">
+              إيقاف المزامنة
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- النسخ الاحتياطي الشامل (Backup & Restore) -->
@@ -754,6 +790,17 @@
     const RECEIPTS_STORAGE_KEY = 'rased_al_thaman_receipts_v1';
     const BUDGET_STORAGE_KEY = 'rased_al_thaman_budget_v1';
     const API_KEY_STORAGE_KEY = 'rased_al_thaman_gemini_key_v1';
+    const SYNC_CONFIG_STORAGE_KEY = 'rased_al_thaman_sync_config_v1';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyCS3P09xC1jajohiAbJ3dpNBfpMH9yIn0U',
+      authDomain: 'rased-27d3d.firebaseapp.com',
+      databaseURL: 'https://rased-27d3d-default-rtdb.europe-west1.firebasedatabase.app',
+      projectId: 'rased-27d3d',
+      storageBucket: 'rased-27d3d.firebasestorage.app',
+      messagingSenderId: '1077420847759',
+      appId: '1:1077420847759:web:76e8ff29cfa7bcbe81b6fa',
+      measurementId: 'G-JZTFPBSYZT',
+    };
     const THUMBNAIL_MAX_SIZE = 320;
     const THUMBNAIL_QUALITY = 0.62;
     const ANALYSIS_MAX_SIZE = 768;
@@ -802,6 +849,11 @@
     let activeDesktopTab = 'compare';
     let activeMobileNav = 'add';
     let pendingConfirmCallback = null;
+    let cloudSyncDb = null;
+    let cloudSyncUnsubscribe = null;
+    let cloudSyncRoomCode = '';
+    let isApplyingRemoteSync = false;
+    let cloudPushTimer = null;
 
     // عناصر الواجهة
     const dom = {
@@ -879,6 +931,11 @@
       geminiApiKeyInput: document.getElementById('geminiApiKeyInput'),
       saveApiKeyBtn: document.getElementById('saveApiKeyBtn'),
       closeApiKeyModalBtn: document.getElementById('closeApiKeyModalBtn'),
+      cloudSyncBadge: document.getElementById('cloudSyncBadge'),
+      syncRoomCodeInput: document.getElementById('syncRoomCodeInput'),
+      firebaseConfigInput: document.getElementById('firebaseConfigInput'),
+      connectCloudSyncBtn: document.getElementById('connectCloudSyncBtn'),
+      disconnectCloudSyncBtn: document.getElementById('disconnectCloudSyncBtn'),
       backupExportBtn: document.getElementById('backupExportBtn'),
       backupImportInput: document.getElementById('backupImportInput'),
       imageLightboxModal: document.getElementById('imageLightboxModal'),
@@ -1011,6 +1068,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
         updateStorageBadge();
+        scheduleCloudSyncPush();
         return true;
       } catch {
         showToast('تعذر الحفظ: مساحة التخزين ممتلئة.', 'error');
@@ -1021,6 +1079,7 @@
     function saveShoppingListToStorage() {
       try {
         localStorage.setItem(SHOPPING_LIST_KEY, JSON.stringify(shoppingList));
+        scheduleCloudSyncPush();
       } catch {}
     }
 
@@ -1028,6 +1087,7 @@
       try {
         localStorage.setItem(RECEIPTS_STORAGE_KEY, JSON.stringify(receipts));
         updateStorageBadge();
+        scheduleCloudSyncPush();
       } catch {}
     }
 
@@ -1035,6 +1095,7 @@
       monthlyBudget = Math.max(0, Number(val) || 0);
       try {
         localStorage.setItem(BUDGET_STORAGE_KEY, String(monthlyBudget));
+        scheduleCloudSyncPush();
       } catch {}
     }
 
@@ -1063,11 +1124,210 @@
       const key = getStoredGeminiApiKey();
       if (key) {
         dom.apiKeyStatusDot.classList.replace('bg-amber-300', 'bg-emerald-300');
-        dom.apiKeyBtnLabel.textContent = 'AI جاهز';
+        dom.apiKeyBtnLabel.textContent = cloudSyncUnsubscribe ? 'AI + سحابة' : 'AI جاهز';
       } else {
         dom.apiKeyStatusDot.classList.replace('bg-emerald-300', 'bg-amber-300');
-        dom.apiKeyBtnLabel.textContent = 'مفتاح AI';
+        dom.apiKeyBtnLabel.textContent = cloudSyncUnsubscribe ? 'متصل ☁️' : 'مفتاح AI';
       }
+    }
+
+    /* =========================================================================
+     * 1.5 نظام المزامنة السحابية الفورية بين الهواتف (Firebase Cloud Sync)
+     * ========================================================================= */
+
+    function getStoredSyncSettings() {
+      try {
+        return JSON.parse(localStorage.getItem(SYNC_CONFIG_STORAGE_KEY) || 'null');
+      } catch {
+        return null;
+      }
+    }
+
+    function updateCloudSyncBadge(state, text) {
+      if (!dom.cloudSyncBadge) return;
+      dom.cloudSyncBadge.textContent = text;
+      dom.cloudSyncBadge.className =
+        state === 'connected'
+          ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+          : state === 'error'
+          ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700'
+          : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+      updateApiKeyStatusUI();
+    }
+
+    function scheduleCloudSyncPush() {
+      if (isApplyingRemoteSync || !cloudSyncDb || !cloudSyncRoomCode) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        pushLocalStateToCloud();
+      }, 450);
+    }
+
+    async function pushLocalStateToCloud() {
+      if (!cloudSyncDb || !cloudSyncRoomCode) return;
+      try {
+        const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        const safeRoom = cloudSyncRoomCode.replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'rased-al-thaman';
+        const roomRef = doc(cloudSyncDb, 'artifacts', appId, 'public', 'data', 'shared_rooms', safeRoom);
+
+        // استبعاد الصور المصغرة الثقيلة عند المزامنة السحابية لتفادي تجاوز حد 1MB للوثيقة
+        const slimRecords = records.map(({ thumbnail, ...rest }) => rest);
+        const slimShopping = shoppingList.map(({ thumbnail, ...rest }) => rest);
+
+        await setDoc(roomRef, {
+          updatedAt: Date.now(),
+          recordsJson: JSON.stringify(slimRecords),
+          shoppingListJson: JSON.stringify(slimShopping),
+          receiptsJson: JSON.stringify(receipts),
+          monthlyBudget: Number(monthlyBudget) || 0,
+        });
+      } catch (err) {
+        console.warn('Cloud sync push warning:', err);
+      }
+    }
+
+    async function initCloudSync(roomCode, rawConfigText, silent = false) {
+      const cleanRoom = (roomCode || '').trim();
+      if (!cleanRoom) {
+        if (!silent) showToast('يرجى إدخال كود الغرفة المشترك أولاً.', 'warning');
+        return;
+      }
+
+      let firebaseConfig = null;
+      try {
+        if (rawConfigText && rawConfigText.trim()) {
+          let cleaned = rawConfigText.trim();
+          if (cleaned.includes('{')) {
+            cleaned = cleaned.replace(/^[^{]*/, '').replace(/[^}]*$/, '');
+          } else {
+            cleaned = `{${cleaned}}`;
+          }
+          try {
+            firebaseConfig = JSON.parse(cleaned);
+          } catch {
+            // دعم صيغة JavaScript Object التي يعطيها موقع Firebase مباشرة (بدون علامات تنصيص حول المفاتيح)
+            const normalizedJson = cleaned
+              .replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":')
+              .replace(/'/g, '"')
+              .replace(/,\s*}/g, '}');
+            firebaseConfig = JSON.parse(normalizedJson);
+          }
+        } else {
+          firebaseConfig = DEFAULT_FIREBASE_CONFIG;
+        }
+      } catch {
+        updateCloudSyncBadge('error', 'صيغة JSON غير صحيحة');
+        if (!silent) showToast('تأكد من نسخ كائن إعدادات Firebase JSON بشكل صحيح.', 'error');
+        return;
+      }
+
+      if (!firebaseConfig || !firebaseConfig.projectId) {
+        firebaseConfig = DEFAULT_FIREBASE_CONFIG;
+      }
+
+      try {
+        updateCloudSyncBadge('connecting', 'جاري الاتصال...');
+        const { initializeApp, getApps } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+        const { getAuth, signInAnonymously } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+        const { getFirestore, doc, onSnapshot } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+        const existingApp = getApps().find((a) => a.name === 'rasedCloudSyncApp');
+        const fbApp = existingApp || initializeApp(firebaseConfig, 'rasedCloudSyncApp');
+        const fbAuth = getAuth(fbApp);
+        await signInAnonymously(fbAuth);
+
+        cloudSyncDb = getFirestore(fbApp);
+        cloudSyncRoomCode = cleanRoom;
+
+        if (cloudSyncUnsubscribe) {
+          cloudSyncUnsubscribe();
+          cloudSyncUnsubscribe = null;
+        }
+
+        const safeRoom = cleanRoom.replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'rased-al-thaman';
+        const roomRef = doc(cloudSyncDb, 'artifacts', appId, 'public', 'data', 'shared_rooms', safeRoom);
+
+        let isFirstSnapshot = true;
+        cloudSyncUnsubscribe = onSnapshot(
+          roomRef,
+          (snap) => {
+            updateCloudSyncBadge('connected', `متصل: ${cleanRoom}`);
+            if (!snap.exists()) {
+              pushLocalStateToCloud();
+              return;
+            }
+            const data = snap.data() || {};
+            isApplyingRemoteSync = true;
+            try {
+              const localThumbMap = new Map(records.filter((r) => r.thumbnail).map((r) => [r.id, r.thumbnail]));
+              if (data.recordsJson) {
+                const remoteRecords = JSON.parse(data.recordsJson);
+                if (Array.isArray(remoteRecords)) {
+                  records = remoteRecords.map((r) => ({ ...r, thumbnail: localThumbMap.get(r.id) || '' }));
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+                }
+              }
+              if (data.shoppingListJson) {
+                const remoteShop = JSON.parse(data.shoppingListJson);
+                if (Array.isArray(remoteShop)) {
+                  shoppingList = remoteShop;
+                  localStorage.setItem(SHOPPING_LIST_KEY, JSON.stringify(shoppingList));
+                }
+              }
+              if (data.receiptsJson) {
+                const remoteReceipts = JSON.parse(data.receiptsJson);
+                if (Array.isArray(remoteReceipts)) {
+                  receipts = remoteReceipts;
+                  localStorage.setItem(RECEIPTS_STORAGE_KEY, JSON.stringify(receipts));
+                }
+              }
+              if (typeof data.monthlyBudget === 'number') {
+                monthlyBudget = data.monthlyBudget;
+                localStorage.setItem(BUDGET_STORAGE_KEY, String(monthlyBudget));
+              }
+              updateStorageBadge();
+              renderAll();
+              if (!isFirstSnapshot) {
+                showToast('☁️ تم تحديث البيانات من الهاتف الآخر!', 'info');
+              }
+              isFirstSnapshot = false;
+            } finally {
+              isApplyingRemoteSync = false;
+            }
+          },
+          (err) => {
+            console.error('Firestore listener error:', err);
+            updateCloudSyncBadge('error', 'تعذر المزامنة');
+          }
+        );
+
+        localStorage.setItem(
+          SYNC_CONFIG_STORAGE_KEY,
+          JSON.stringify({ roomCode: cleanRoom, configText: rawConfigText || '' })
+        );
+        if (!silent) {
+          dom.apiKeyModal.classList.add('hidden');
+          showToast(`تم تفعيل المزامنة السحابية للغرفة "${cleanRoom}" بنجاح!`, 'success');
+        }
+      } catch (err) {
+        console.error('Cloud sync init error:', err);
+        updateCloudSyncBadge('error', 'فشل الاتصال');
+        if (!silent) showToast('تعذر الاتصال بـ Firebase، تأكد من تفعيل Anonymous Auth و Firestore.', 'error');
+      }
+    }
+
+    function stopCloudSync() {
+      if (cloudSyncUnsubscribe) {
+        cloudSyncUnsubscribe();
+        cloudSyncUnsubscribe = null;
+      }
+      cloudSyncDb = null;
+      cloudSyncRoomCode = '';
+      localStorage.removeItem(SYNC_CONFIG_STORAGE_KEY);
+      updateCloudSyncBadge('offline', 'غير متصل');
+      showToast('تم إيقاف المزامنة السحابية.', 'info');
     }
 
     /* =========================================================================
@@ -2659,11 +2919,25 @@
 
       const openApiModal = () => {
         dom.geminiApiKeyInput.value = getStoredGeminiApiKey();
+        const savedSync = getStoredSyncSettings();
+        if (savedSync) {
+          dom.syncRoomCodeInput.value = savedSync.roomCode || '';
+          dom.firebaseConfigInput.value = savedSync.configText || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+        } else {
+          dom.firebaseConfigInput.value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+        }
         dom.apiKeyModal.classList.remove('hidden');
       };
       dom.openApiKeyModalBtn.addEventListener('click', openApiModal);
       dom.inlineConfigureApiKeyBtn.addEventListener('click', openApiModal);
       dom.closeApiKeyModalBtn.addEventListener('click', () => dom.apiKeyModal.classList.add('hidden'));
+      dom.apiKeyModal.addEventListener('click', (e) => {
+        if (e.target === dom.apiKeyModal) dom.apiKeyModal.classList.add('hidden');
+      });
+      dom.connectCloudSyncBtn.addEventListener('click', () => {
+        initCloudSync(dom.syncRoomCodeInput.value, dom.firebaseConfigInput.value, false);
+      });
+      dom.disconnectCloudSyncBtn.addEventListener('click', stopCloudSync);
       dom.saveApiKeyBtn.addEventListener('click', () => {
         const val = dom.geminiApiKeyInput.value.trim();
         try {
@@ -2750,6 +3024,11 @@
       bindEventListeners();
       renderAll();
       switchMobileView('add');
+
+      const savedSync = getStoredSyncSettings();
+      if (savedSync && savedSync.roomCode) {
+        initCloudSync(savedSync.roomCode, savedSync.configText, true);
+      }
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
