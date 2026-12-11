@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#059669" />
+  <meta name="theme-color" content="#FFC244" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="application-name" content="راصد الثمن" />
   <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
   <title>راصد الثمن — مقارنة الأسعار وإدارة المشتريات</title>
@@ -26,13 +26,16 @@
             sans: ['Cairo', 'system-ui', 'sans-serif'],
           },
           colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              900: '#064e3b',
+            glovo: {
+              yellow: '#FFC244',
+              yellowLight: '#FFF5DB',
+              green: '#00A082',
+              greenDark: '#00846B',
+              greenLight: '#E6F6F3',
+              red: '#E84C3D',
+              redLight: '#FDECEC',
+              dark: '#1D1D1D',
+              bg: '#F7F7F7',
             },
           },
         },
@@ -50,28 +53,35 @@
     }
     body {
       font-family: 'Cairo', system-ui, sans-serif;
-      background-color: #f3f6f9;
-      color: #0f172a;
+      background-color: #ffffff;
+      color: #1d1d1d;
       padding-bottom: env(safe-area-inset-bottom);
     }
-    .android-card {
+    /* بطاقات وأزرار Glovo النظيفة مع ظلال ناعمة وارتداد مرن */
+    .glovo-card {
       background: #ffffff;
-      border-radius: 24px;
-      box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05), 0 1px 3px -1px rgba(15, 23, 42, 0.03);
-      border: 1px solid rgba(226, 232, 240, 0.85);
+      border-radius: 22px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+      border: 1px solid #f0f0f0;
+    }
+    .glovo-bubble {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .glovo-bubble:active {
+      transform: scale(0.92);
     }
     .android-ripple {
-      transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease;
     }
     .android-ripple:active {
-      transform: scale(0.97);
+      transform: scale(0.95);
     }
     ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
+      width: 4px;
+      height: 4px;
     }
     ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #e2e2e2;
       border-radius: 9999px;
     }
     @keyframes slideUpSheet {
@@ -82,22 +92,22 @@
       animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes tabSlideFromLeft {
-      0% { opacity: 0.15; transform: translateX(-80px) scale(0.96); }
-      75% { opacity: 1; transform: translateX(5px) scale(1.003); }
+      0% { opacity: 0.15; transform: translateX(-75px) scale(0.97); }
+      75% { opacity: 1; transform: translateX(4px) scale(1.002); }
       100% { opacity: 1; transform: translateX(0) scale(1); }
     }
     @keyframes tabSlideFromRight {
-      0% { opacity: 0.15; transform: translateX(80px) scale(0.96); }
-      75% { opacity: 1; transform: translateX(-5px) scale(1.003); }
+      0% { opacity: 0.15; transform: translateX(75px) scale(0.97); }
+      75% { opacity: 1; transform: translateX(-4px) scale(1.002); }
       100% { opacity: 1; transform: translateX(0) scale(1); }
     }
     @keyframes tabFadeIn {
-      0% { opacity: 0.2; transform: translateY(14px) scale(0.98); }
+      0% { opacity: 0.2; transform: translateY(12px) scale(0.98); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .animate-slide-from-left { animation: tabSlideFromLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .animate-slide-from-right { animation: tabSlideFromRight 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .animate-tab-fade { animation: tabFadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-slide-from-left { animation: tabSlideFromLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-slide-from-right { animation: tabSlideFromRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-tab-fade { animation: tabFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .swipe-edge-indicator {
       position: fixed;
       top: 50%;
@@ -113,41 +123,44 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#f3f6f9] text-slate-900 pb-24 lg:pb-8 overflow-x-hidden">
+<body class="min-h-screen flex flex-col bg-white text-[#1D1D1D] pb-24 lg:pb-8 overflow-x-hidden">
 
-  <!-- مؤشرات السحب الأفقي على الهاتف -->
-  <div id="swipeIndicatorNext" class="swipe-edge-indicator right-3 bg-emerald-600 text-white px-3.5 py-2 rounded-full shadow-xl text-xs font-black flex items-center gap-1.5">
+  <!-- مؤشرات السحب الأفقي على الهاتف بأسلوب Glovo -->
+  <div id="swipeIndicatorNext" class="swipe-edge-indicator right-3 bg-[#E84C3D] text-white px-4 py-2 rounded-full shadow-xl text-xs font-black flex items-center gap-1.5">
     <span>←</span>
     <span id="swipeNextLabel">التالي</span>
   </div>
-  <div id="swipeIndicatorPrev" class="swipe-edge-indicator left-3 bg-slate-900 text-white px-3.5 py-2 rounded-full shadow-xl text-xs font-black flex items-center gap-1.5">
+  <div id="swipeIndicatorPrev" class="swipe-edge-indicator left-3 bg-[#1D1D1D] text-white px-4 py-2 rounded-full shadow-xl text-xs font-black flex items-center gap-1.5">
     <span id="swipePrevLabel">السابق</span>
     <span>→</span>
   </div>
 
-  <!-- الشريط العلوي (نظيف: اسم التطبيق + زر مفتاح AI فقط) -->
-  <header class="sticky top-0 z-30 bg-emerald-600 text-white shadow-md shadow-emerald-900/10 pt-[env(safe-area-inset-top)]">
+  <!-- الشريط العلوي بأسلوب Glovo (أصفر Glovo المميز + أبيض + لمسة حمراء) -->
+  <header class="sticky top-0 z-30 bg-[#FFC244] text-[#1D1D1D] pt-[env(safe-area-inset-top)] rounded-b-[28px] shadow-[0_6px_20px_rgba(255,194,68,0.28)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 text-white flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <div class="w-10 h-10 rounded-full bg-white text-[#E84C3D] shadow-sm flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight truncate">راصد الثمن</h1>
-          <p class="text-[11px] text-emerald-100 truncate">مقارنة الأسعار وإدارة المشتريات</p>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-[#1D1D1D] leading-tight truncate flex items-center gap-1.5">
+            <span>راصد الثمن</span>
+            <span class="w-2 h-2 rounded-full bg-[#E84C3D] inline-block"></span>
+          </h1>
+          <p class="text-[11px] font-bold text-[#1D1D1D]/75 truncate">تسوق بذكاء وقارن الأسعار</p>
         </div>
       </div>
 
       <button
         type="button"
         id="openApiKeyModalBtn"
-        title="إعداد مفتاح Gemini API والنسخ الاحتياطي"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 android-ripple shrink-0"
+        title="الإعدادات والمزامنة السحابية"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-black bg-white hover:bg-[#F7F7F7] text-[#1D1D1D] shadow-sm android-ripple shrink-0"
       >
-        <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-[#E84C3D]"></span>
+        <svg class="w-3.5 h-3.5 text-[#00A082]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
         </svg>
         <span id="apiKeyBtnLabel">مفتاح AI</span>
@@ -159,15 +172,15 @@
   <div id="toastContainer" class="fixed bottom-24 lg:bottom-6 left-4 right-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- نافذة منبثقة لأشهر متاجر البقالة في المغرب (Popup) -->
-  <div id="storesPopupModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-sheet-up max-h-[82vh] flex flex-col">
-      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-3 sm:hidden"></div>
+  <div id="storesPopupModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-w-md w-full p-5 sm:p-6 shadow-2xl animate-sheet-up max-h-[82vh] flex flex-col">
+      <div class="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-3 sm:hidden"></div>
       <div class="flex items-center justify-between gap-2 mb-3">
         <div>
-          <h3 class="text-base sm:text-lg font-black text-slate-900">أشهر متاجر البقالة في المغرب</h3>
-          <p class="text-xs text-slate-500">اختر المتجر لتعبئته تلقائياً</p>
+          <h3 class="text-base sm:text-lg font-black text-[#1D1D1D]">أشهر متاجر البقالة في المغرب</h3>
+          <p class="text-xs text-neutral-500">اختر المتجر لتعبئته تلقائياً</p>
         </div>
-        <button type="button" id="closeStoresPopupBtn" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple" aria-label="إغلاق">
+        <button type="button" id="closeStoresPopupBtn" class="p-2 rounded-full bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple" aria-label="إغلاق">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -177,51 +190,51 @@
     </div>
   </div>
 
-  <!-- نافذة إعداد مفتاح Gemini API والنسخ الاحتياطي الشامل -->
-  <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-sheet-up max-h-[88vh] overflow-y-auto">
-      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden"></div>
+  <!-- نافذة إعداد مفتاح Gemini API والمزامنة والنسخ الاحتياطي -->
+  <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-w-md w-full p-5 sm:p-6 shadow-2xl animate-sheet-up max-h-[88vh] overflow-y-auto">
+      <div class="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden"></div>
       <div class="flex items-center gap-3 mb-3">
-        <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <div class="w-11 h-11 rounded-full bg-[#FFF5DB] text-[#1D1D1D] flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
           </svg>
         </div>
         <div>
-          <h3 class="text-base sm:text-lg font-black text-slate-900">الإعدادات والمزامنة السحابية</h3>
-          <p class="text-xs text-slate-500">مفتاح AI، المزامنة بين Android و iPhone، والنسخ الاحتياطي</p>
+          <h3 class="text-base sm:text-lg font-black text-[#1D1D1D]">الإعدادات والمزامنة السحابية</h3>
+          <p class="text-xs text-neutral-500">مفتاح AI، المزامنة بين Android و iPhone، والنسخ الاحتياطي</p>
         </div>
       </div>
 
       <div class="mb-3">
-        <label for="geminiApiKeyInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">مفتاح Gemini API Key</label>
+        <label for="geminiApiKeyInput" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">مفتاح Gemini API Key</label>
         <input
           type="password"
           id="geminiApiKeyInput"
           dir="ltr"
           placeholder="AIzaSy..."
-          class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs font-mono bg-white"
+          class="w-full px-4 py-2.5 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-mono bg-[#F7F7F7] focus:bg-white"
         />
       </div>
 
       <div class="flex items-center gap-2 mb-4">
-        <button type="button" id="saveApiKeyBtn" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm android-ripple">
+        <button type="button" id="saveApiKeyBtn" class="flex-1 py-2.5 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white font-black text-xs sm:text-sm shadow-sm android-ripple">
           حفظ المفتاح
         </button>
-        <button type="button" id="closeApiKeyModalBtn" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm android-ripple">
+        <button type="button" id="closeApiKeyModalBtn" class="px-5 py-2.5 rounded-full bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] font-extrabold text-xs sm:text-sm android-ripple">
           إغلاق
         </button>
       </div>
 
       <!-- قسم المزامنة السحابية الفورية بين Android و iPhone -->
-      <div class="pt-4 mb-4 border-t border-slate-200">
+      <div class="pt-4 mb-4 border-t border-neutral-100">
         <div class="flex items-center justify-between gap-2 mb-1">
-          <h4 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+          <h4 class="text-xs font-black text-[#1D1D1D] flex items-center gap-1.5">
             <span>☁️ المزامنة الفورية بين الهواتف (Android / iPhone)</span>
           </h4>
-          <span id="cloudSyncBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">غير متصل</span>
+          <span id="cloudSyncBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#F7F7F7] text-neutral-600">غير متصل</span>
         </div>
-        <p class="text-[11px] text-slate-500 mb-2.5">أدخل نفس كود الغرفة المشترك في هاتفك وهاتف العائلة لمزامنة السلة والأسعار لحظياً.</p>
+        <p class="text-[11px] text-neutral-500 mb-2.5">أدخل نفس كود الغرفة المشترك في هاتفك وهاتف العائلة لمزامنة السلة والأسعار لحظياً.</p>
 
         <div class="space-y-2">
           <input
@@ -229,20 +242,20 @@
             id="syncRoomCodeInput"
             dir="ltr"
             placeholder="كود الغرفة المشترك (مثال: dar-2026)"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none text-xs font-mono font-bold bg-white"
+            class="w-full px-4 py-2 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-mono font-bold bg-[#F7F7F7] focus:bg-white"
           />
           <textarea
             id="firebaseConfigInput"
             dir="ltr"
             rows="3"
             placeholder='الصق إعدادات Firebase JSON هنا: {"apiKey":"...","projectId":"..."}'
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none text-[11px] font-mono bg-slate-50 focus:bg-white"
+            class="w-full px-3.5 py-2 rounded-2xl border border-neutral-200 focus:border-[#00A082] outline-none text-[11px] font-mono bg-[#F7F7F7] focus:bg-white"
           ></textarea>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="connectCloudSyncBtn" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs android-ripple">
+            <button type="button" id="connectCloudSyncBtn" class="py-2.5 px-3 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white font-black text-xs android-ripple">
               تفعيل المزامنة
             </button>
-            <button type="button" id="disconnectCloudSyncBtn" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs android-ripple">
+            <button type="button" id="disconnectCloudSyncBtn" class="py-2.5 px-3 rounded-full bg-[#FDECEC] hover:bg-red-100 text-[#E84C3D] font-extrabold text-xs android-ripple">
               إيقاف المزامنة
             </button>
           </div>
@@ -250,18 +263,18 @@
       </div>
 
       <!-- النسخ الاحتياطي الشامل (Backup & Restore) -->
-      <div class="pt-4 border-t border-slate-200">
-        <h4 class="text-xs font-black text-slate-800 mb-1">حماية البيانات والنسخ الاحتياطي (Backup)</h4>
-        <p class="text-[11px] text-slate-500 mb-3">احفظ نسخة كاملة من الأسعار، قائمة المشتريات، الفواتير، والميزانية أو استرجعها في أي هاتف.</p>
+      <div class="pt-4 border-t border-neutral-100">
+        <h4 class="text-xs font-black text-[#1D1D1D] mb-1">حماية البيانات والنسخ الاحتياطي (Backup)</h4>
+        <p class="text-[11px] text-neutral-500 mb-3">احفظ نسخة كاملة من الأسعار، قائمة المشتريات، الفواتير، والميزانية أو استرجعها في أي هاتف.</p>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="backupExportBtn" class="py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs android-ripple flex items-center justify-center gap-1.5">
+          <button type="button" id="backupExportBtn" class="py-2.5 px-3 rounded-full bg-[#1D1D1D] hover:bg-black text-white font-extrabold text-xs android-ripple flex items-center justify-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             <span>حفظ نسخة</span>
           </button>
-          <label for="backupImportInput" class="cursor-pointer py-2.5 px-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs android-ripple flex items-center justify-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <label for="backupImportInput" class="cursor-pointer py-2.5 px-3 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244]/40 text-[#1D1D1D] font-extrabold text-xs android-ripple flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
             <span>استرجاع نسخة</span>
@@ -271,10 +284,10 @@
       </div>
 
       <!-- إخفاء شريط رابط المتصفح وملفات PWA المستقلة -->
-      <div class="pt-4 mt-4 border-t border-slate-200">
-        <h4 class="text-xs font-black text-slate-800 mb-1">📱 تشغيل بملء الشاشة (بدون رابط المتصفح)</h4>
-        <p class="text-[11px] text-slate-500 mb-2.5">حمّل ملفات <code class="font-mono">manifest.json</code> و <code class="font-mono">sw.js</code> لرفعها على GitHub مع <code class="font-mono">index.html</code> ليختفي شريط المتصفح تماماً.</p>
-        <button type="button" id="downloadStandalonePwaBtn" class="w-full py-2.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs android-ripple">
+      <div class="pt-4 mt-4 border-t border-neutral-100">
+        <h4 class="text-xs font-black text-[#1D1D1D] mb-1">📱 تشغيل بملء الشاشة (بدون رابط المتصفح)</h4>
+        <p class="text-[11px] text-neutral-500 mb-2.5">حمّل ملفات <code class="font-mono">manifest.json</code> و <code class="font-mono">sw.js</code> لرفعها على GitHub مع <code class="font-mono">index.html</code> ليختفي شريط المتصفح تماماً.</p>
+        <button type="button" id="downloadStandalonePwaBtn" class="w-full py-2.5 px-3 rounded-full bg-[#FFC244] hover:bg-amber-400 text-[#1D1D1D] font-black text-xs android-ripple">
           تحميل manifest.json و sw.js
         </button>
       </div>
@@ -282,15 +295,15 @@
   </div>
 
   <!-- نافذة التأكيد المخصصة -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
-      <h3 id="confirmTitle" class="text-lg font-extrabold text-slate-900 mb-2">تأكيد الإجراء</h3>
-      <p id="confirmMessage" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-[28px] max-w-sm w-full p-6 shadow-2xl border border-neutral-100">
+      <h3 id="confirmTitle" class="text-lg font-black text-[#1D1D1D] mb-2">تأكيد الإجراء</h3>
+      <p id="confirmMessage" class="text-sm text-neutral-600 mb-6 leading-relaxed"></p>
       <div class="flex items-center justify-end gap-2.5">
-        <button type="button" id="confirmCancelBtn" class="px-4 py-2.5 rounded-full text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 android-ripple">
+        <button type="button" id="confirmCancelBtn" class="px-5 py-2.5 rounded-full text-sm font-bold text-[#1D1D1D] bg-[#F7F7F7] hover:bg-neutral-200 android-ripple">
           إلغاء
         </button>
-        <button type="button" id="confirmAcceptBtn" class="px-5 py-2.5 rounded-full text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm android-ripple">
+        <button type="button" id="confirmAcceptBtn" class="px-5 py-2.5 rounded-full text-sm font-black text-white bg-[#E84C3D] hover:bg-red-600 shadow-sm android-ripple">
           تأكيد
         </button>
       </div>
@@ -298,18 +311,18 @@
   </div>
 
   <!-- نافذة معاينة الصورة المصغرة بالحجم الكامل (Lightbox) -->
-  <div id="imageLightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="relative max-w-md w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
-      <img id="lightboxImage" src="" alt="معاينة الصورة" class="w-full max-h-[70vh] object-contain bg-slate-100" />
+  <div id="imageLightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="relative max-w-md w-full bg-white rounded-[28px] overflow-hidden shadow-2xl">
+      <img id="lightboxImage" src="" alt="معاينة الصورة" class="w-full max-h-[70vh] object-contain bg-[#F7F7F7]" />
       <div class="p-4 flex items-center justify-between gap-3 bg-white">
         <div class="min-w-0">
-          <h4 id="lightboxTitle" class="font-extrabold text-sm text-slate-900 truncate"></h4>
-          <p id="lightboxSubtitle" class="text-xs text-slate-500 truncate"></p>
+          <h4 id="lightboxTitle" class="font-black text-sm text-[#1D1D1D] truncate"></h4>
+          <p id="lightboxSubtitle" class="text-xs text-neutral-500 truncate"></p>
         </div>
         <button
           type="button"
           id="closeLightboxBtn"
-          class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold android-ripple shrink-0"
+          class="px-5 py-2 rounded-full bg-[#1D1D1D] text-white text-xs font-extrabold android-ripple shrink-0"
         >
           إغلاق
         </button>
@@ -320,29 +333,29 @@
   <!-- المحتوى الرئيسي -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6">
 
-    <!-- بطاقات الملخص السريع -->
+    <!-- بطاقات الملخص السريع بأسلوب Glovo (أبيض + أصفر + أحمر) -->
     <section id="topStatsSection" class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-5">
-      <div class="android-card p-3 sm:p-4 flex flex-col justify-between">
-        <span class="text-[11px] font-bold text-slate-500">المنتجات المسجلة</span>
+      <div class="glovo-card p-3 sm:p-4 flex flex-col justify-between bg-white">
+        <span class="text-[11px] font-bold text-neutral-500">المنتجات</span>
         <div class="flex items-baseline justify-between mt-1">
-          <span id="statProductsCount" class="text-lg sm:text-2xl font-black text-slate-900">0</span>
-          <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">منتج</span>
+          <span id="statProductsCount" class="text-lg sm:text-2xl font-black text-[#1D1D1D]">0</span>
+          <span class="text-[10px] font-black text-[#00A082] bg-[#E6F6F3] px-2 py-0.5 rounded-full">منتج</span>
         </div>
       </div>
 
-      <div class="android-card p-3 sm:p-4 flex flex-col justify-between">
-        <span class="text-[11px] font-bold text-slate-500">المتاجر المقارنة</span>
+      <div class="glovo-card p-3 sm:p-4 flex flex-col justify-between bg-white">
+        <span class="text-[11px] font-bold text-neutral-500">المتاجر</span>
         <div class="flex items-baseline justify-between mt-1">
-          <span id="statStoresCount" class="text-lg sm:text-2xl font-black text-slate-900">0</span>
-          <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">متجر</span>
+          <span id="statStoresCount" class="text-lg sm:text-2xl font-black text-[#1D1D1D]">0</span>
+          <span class="text-[10px] font-black text-[#1D1D1D] bg-[#FFF5DB] px-2 py-0.5 rounded-full">متجر</span>
         </div>
       </div>
 
-      <div class="android-card p-3 sm:p-4 flex flex-col justify-between">
-        <span class="text-[11px] font-bold text-slate-500">مصاريف هذا الشهر</span>
+      <div class="glovo-card p-3 sm:p-4 flex flex-col justify-between bg-white">
+        <span class="text-[11px] font-bold text-neutral-500">مصاريف الشهر</span>
         <div class="flex items-baseline justify-between mt-1">
-          <span id="statMonthSpent" class="text-base sm:text-xl font-black text-emerald-600 truncate">0.00</span>
-          <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">د.م.</span>
+          <span id="statMonthSpent" class="text-base sm:text-xl font-black text-[#E84C3D] truncate">0.00</span>
+          <span class="text-[10px] font-black text-[#E84C3D] bg-[#FDECEC] px-2 py-0.5 rounded-full">د.م.</span>
         </div>
       </div>
     </section>
@@ -350,15 +363,15 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
 
       <!-- العمود الأيمن: نموذج تسجيل الثمن -->
-      <section id="addSectionPanel" class="lg:col-span-5 android-card p-4 sm:p-6">
+      <section id="addSectionPanel" class="lg:col-span-5 glovo-card p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <span id="formModeBadge" class="inline-block text-[11px] font-extrabold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-1">
+            <span id="formModeBadge" class="inline-block text-[11px] font-black px-3 py-0.5 rounded-full bg-[#FFF5DB] text-[#1D1D1D] mb-1">
               مسح وتسجيل سريع
             </span>
-            <h2 id="formTitle" class="text-lg sm:text-xl font-black text-slate-900">إضافة ثمن منتج</h2>
+            <h2 id="formTitle" class="text-lg sm:text-xl font-black text-[#1D1D1D]">إضافة ثمن منتج</h2>
           </div>
-          <button type="button" id="resetFormBtn" class="text-xs font-extrabold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-full android-ripple">
+          <button type="button" id="resetFormBtn" class="text-xs font-extrabold text-[#1D1D1D] hover:bg-neutral-200 bg-[#F7F7F7] px-4 py-2 rounded-full android-ripple">
             جديد
           </button>
         </div>
@@ -366,21 +379,21 @@
         <form id="priceForm" class="space-y-4">
           <input type="hidden" id="editingId" value="" />
 
-          <!-- الكاميرا الذكية Vision AI -->
-          <div class="bg-gradient-to-br from-emerald-50/90 to-teal-50/70 border border-emerald-200/90 rounded-3xl p-4">
+          <!-- الكاميرا الذكية Vision AI بأسلوب Glovo Promo Banner -->
+          <div class="bg-[#FFF5DB]/80 border border-[#FFC244]/50 rounded-[24px] p-4">
             <div class="flex items-center justify-between gap-2 mb-3">
               <div>
-                <p class="text-sm font-black text-emerald-950 flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span>قراءة الثمن بالذكاء الاصطناعي (Vision AI)</span>
+                <p class="text-sm font-black text-[#1D1D1D] flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#E84C3D] animate-pulse"></span>
+                  <span>قراءة الثمن بالكاميرا الذكية</span>
                 </p>
-                <p class="text-[11px] text-emerald-800/80">التقط صورة لبطاقة الرف ليقرأ الثمن والوزن والاسم تلقائياً</p>
+                <p class="text-[11px] text-neutral-600">صوّر بطاقة الثمن في المتجر ليقرأ الثمن والوزن والاسم تلقائياً</p>
               </div>
-              <span id="imageSizeBadge" class="hidden text-[10px] font-extrabold bg-white text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0"></span>
+              <span id="imageSizeBadge" class="hidden text-[10px] font-extrabold bg-white text-[#1D1D1D] px-2.5 py-1 rounded-full shadow-2xs shrink-0"></span>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
-              <label for="cameraInput" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-emerald-600/20 android-ripple">
+              <label for="cameraInput" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white text-xs sm:text-sm font-black shadow-md shadow-[#00A082]/25 android-ripple">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -389,8 +402,8 @@
               </label>
               <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
 
-              <label for="galleryInput" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-extrabold android-ripple">
-                <svg class="w-5 h-5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <label for="galleryInput" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-full bg-white hover:bg-[#F7F7F7] text-[#1D1D1D] shadow-xs text-xs sm:text-sm font-extrabold android-ripple">
+                <svg class="w-5 h-5 shrink-0 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
                 <span>من المعرض</span>
@@ -399,17 +412,17 @@
             </div>
 
             <!-- معاينة الصورة المصغرة -->
-            <div id="imagePreviewWrapper" class="hidden relative mt-3 rounded-2xl overflow-hidden bg-white border border-emerald-200 p-2.5">
+            <div id="imagePreviewWrapper" class="hidden relative mt-3 rounded-2xl overflow-hidden bg-white p-2.5 shadow-2xs">
               <div class="flex items-center gap-3">
-                <img id="imagePreview" src="" alt="معاينة الصورة المصغرة" class="w-20 h-20 object-cover rounded-2xl border border-slate-200 shrink-0 bg-slate-100" />
+                <img id="imagePreview" src="" alt="معاينة الصورة المصغرة" class="w-20 h-20 object-cover rounded-2xl border border-neutral-100 shrink-0 bg-[#F7F7F7]" />
                 <div class="min-w-0 flex-1">
-                  <p class="text-xs font-extrabold text-slate-800 mb-0.5">الصورة المصغرة المحفوظة</p>
-                  <p id="imageDimensionsText" class="text-[11px] text-slate-500 mb-2"></p>
+                  <p class="text-xs font-black text-[#1D1D1D] mb-0.5">الصورة المصغرة المحفوظة</p>
+                  <p id="imageDimensionsText" class="text-[11px] text-neutral-500 mb-2"></p>
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <button type="button" id="reAnalyzeVisionBtn" class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 android-ripple">
+                    <button type="button" id="reAnalyzeVisionBtn" class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-[#E6F6F3] text-[#00A082] android-ripple">
                       إعادة التحليل
                     </button>
-                    <button type="button" id="removeImageBtn" class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 android-ripple">
+                    <button type="button" id="removeImageBtn" class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-[#FDECEC] text-[#E84C3D] android-ripple">
                       حذف
                     </button>
                   </div>
@@ -418,24 +431,24 @@
             </div>
 
             <!-- حالة التحليل البصري -->
-            <div id="visionStatusBox" class="hidden mt-3 rounded-2xl bg-white border border-emerald-200 p-3 text-xs shadow-xs">
+            <div id="visionStatusBox" class="hidden mt-3 rounded-2xl bg-white p-3 text-xs shadow-xs">
               <div class="flex items-center justify-between gap-2">
-                <span id="visionStatusLabel" class="font-extrabold text-emerald-700">جاري تحليل الصورة بالذكاء الاصطناعي...</span>
+                <span id="visionStatusLabel" class="font-extrabold text-[#00A082]">جاري تحليل الصورة بالذكاء الاصطناعي...</span>
                 <div class="flex items-center gap-2 shrink-0">
-                  <button type="button" id="cancelVisionBtn" class="hidden px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold android-ripple">
+                  <button type="button" id="cancelVisionBtn" class="hidden px-2.5 py-1 rounded-full bg-[#FDECEC] text-[#E84C3D] text-[11px] font-extrabold android-ripple">
                     إلغاء
                   </button>
-                  <span id="visionSpinner" class="w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></span>
+                  <span id="visionSpinner" class="w-4 h-4 border-2 border-[#00A082] border-t-transparent rounded-full animate-spin"></span>
                 </div>
               </div>
-              <div id="visionKeyHintBox" class="hidden mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span id="visionErrorDetailText" class="text-[11px] text-slate-600">تحتاج لإدخال مفتاح Gemini API المجاني:</span>
-                <button type="button" id="inlineConfigureApiKeyBtn" class="shrink-0 px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold android-ripple">
+              <div id="visionKeyHintBox" class="hidden mt-2 pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                <span id="visionErrorDetailText" class="text-[11px] text-neutral-600">تحتاج لإدخال مفتاح Gemini API المجاني:</span>
+                <button type="button" id="inlineConfigureApiKeyBtn" class="shrink-0 px-3 py-1 rounded-full bg-[#00A082] text-white text-[11px] font-extrabold android-ripple">
                   إضافة المفتاح
                 </button>
               </div>
-              <div id="visionResultDetails" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 space-y-2">
-                <p id="visionSummaryText" class="text-xs font-semibold text-slate-700 bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-100"></p>
+              <div id="visionResultDetails" class="hidden mt-2.5 pt-2.5 border-t border-neutral-100 space-y-2">
+                <p id="visionSummaryText" class="text-xs font-semibold text-[#1D1D1D] bg-[#F7F7F7] p-2.5 rounded-xl"></p>
                 <div id="visionCandidatesBox" class="hidden flex flex-wrap items-center gap-1.5"></div>
               </div>
             </div>
@@ -443,10 +456,10 @@
 
           <!-- نوع المنتج (الفئة) -->
           <div>
-            <label for="categorySelect" class="block text-xs font-extrabold text-slate-700 mb-1.5">
-              نوع المنتج (الفئة) <span class="text-rose-500">*</span>
+            <label for="categorySelect" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">
+              نوع المنتج (الفئة) <span class="text-[#E84C3D]">*</span>
             </label>
-            <select id="categorySelect" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm font-extrabold text-slate-800 bg-white transition">
+            <select id="categorySelect" required class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs sm:text-sm font-extrabold text-[#1D1D1D] bg-[#F7F7F7] focus:bg-white transition">
               <option value="حليب ومشتقاته">🥛 حليب ومشتقاته (حليب، ياغورت، جبن، زبدة)</option>
               <option value="عصائر ومشروبات">🧃 عصائر ومشروبات (عصير، ماء، مشروبات غازية)</option>
               <option value="صابون ومواد التنظيف">🧴 صابون ومواد التنظيف (صابون آلة الغسيل، جافيل، منظفات)</option>
@@ -461,8 +474,8 @@
 
           <!-- اسم المنتج -->
           <div>
-            <label for="productName" class="block text-xs font-extrabold text-slate-700 mb-1.5">
-              اسم المنتج <span class="text-rose-500">*</span>
+            <label for="productName" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">
+              اسم المنتج <span class="text-[#E84C3D]">*</span>
             </label>
             <input
               type="text"
@@ -470,7 +483,7 @@
               list="productsDatalist"
               required
               placeholder="مثال: زيت الزيتون، حليب، صابون الغسيل..."
-              class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-semibold transition bg-white"
+              class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-sm font-semibold transition bg-[#F7F7F7] focus:bg-white"
             />
             <datalist id="productsDatalist"></datalist>
           </div>
@@ -478,11 +491,11 @@
           <!-- اسم المتجر + زر القائمة المنبثقة -->
           <div>
             <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label for="storeName" class="block text-xs font-extrabold text-slate-700">
-                اسم المتجر <span class="text-rose-500">*</span>
+              <label for="storeName" class="block text-xs font-extrabold text-[#1D1D1D]">
+                اسم المتجر <span class="text-[#E84C3D]">*</span>
               </label>
-              <button type="button" id="openStoresPopupBtn" class="inline-flex items-center gap-1 text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 android-ripple">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <button type="button" id="openStoresPopupBtn" class="inline-flex items-center gap-1 text-[11px] font-black px-3 py-1 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244]/50 text-[#1D1D1D] android-ripple">
+                <svg class="w-3.5 h-3.5 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
                 <span>قائمة المتاجر</span>
@@ -493,15 +506,15 @@
               id="storeName"
               required
               placeholder="اكتب اسم المتجر أو اختر من القائمة..."
-              class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-semibold transition bg-white"
+              class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-sm font-semibold transition bg-[#F7F7F7] focus:bg-white"
             />
           </div>
 
           <!-- الثمن والعملة + التاريخ والوقت -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="priceInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
-                الثمن <span class="text-rose-500">*</span>
+              <label for="priceInput" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">
+                الثمن <span class="text-[#E84C3D]">*</span>
               </label>
               <div class="relative flex items-center">
                 <input
@@ -512,9 +525,9 @@
                   min="0"
                   required
                   placeholder="0.00"
-                  class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-base font-black text-emerald-700 transition bg-white"
+                  class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-base font-black text-[#E84C3D] transition bg-[#F7F7F7] focus:bg-white"
                 />
-                <select id="currencySelect" aria-label="العملة" class="mr-2 px-3 py-3 rounded-2xl border border-slate-300 bg-slate-50 text-xs font-black text-slate-800 focus:border-emerald-500 outline-none">
+                <select id="currencySelect" aria-label="العملة" class="mr-2 px-3 py-3 rounded-full border border-neutral-200 bg-[#F7F7F7] text-xs font-black text-[#1D1D1D] focus:border-[#00A082] outline-none">
                   <option value="د.م." selected>د.م.</option>
                   <option value="ر.س">ر.س</option>
                   <option value="ج.م">ج.م</option>
@@ -527,20 +540,20 @@
             </div>
 
             <div>
-              <label for="recordedAtInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+              <label for="recordedAtInput" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">
                 التاريخ والوقت
               </label>
-              <input type="datetime-local" id="recordedAtInput" required class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs font-bold text-slate-700 transition bg-white" />
+              <input type="datetime-local" id="recordedAtInput" required class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-bold text-neutral-700 transition bg-[#F7F7F7] focus:bg-white" />
             </div>
           </div>
 
           <!-- حاسبة الثمن بالوحدة / الوزن الحقيقي (Unit Price Calculator) -->
-          <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3">
+          <div class="bg-[#F7F7F7] rounded-[22px] p-3.5">
             <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label for="unitAmountInput" class="text-xs font-extrabold text-slate-700">
+              <label for="unitAmountInput" class="text-xs font-extrabold text-[#1D1D1D]">
                 الوزن أو الحجم (لمقارنة الثمن للكيلو/اللتر)
               </label>
-              <span id="unitPriceLivePreview" class="text-[11px] font-black text-emerald-700"></span>
+              <span id="unitPriceLivePreview" class="text-[11px] font-black text-[#00A082]"></span>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -550,9 +563,9 @@
                 step="0.01"
                 min="0"
                 placeholder="مثال: 1 أو 500..."
-                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none text-xs sm:text-sm font-bold bg-white"
+                class="flex-1 px-4 py-2.5 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs sm:text-sm font-bold bg-white"
               />
-              <select id="unitTypeSelect" aria-label="وحدة القياس" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 focus:border-emerald-500 outline-none">
+              <select id="unitTypeSelect" aria-label="وحدة القياس" class="px-3.5 py-2.5 rounded-full border border-neutral-200 bg-white text-xs font-extrabold text-[#1D1D1D] focus:border-[#00A082] outline-none">
                 <option value="">بدون وحدة</option>
                 <option value="L">لتر (L)</option>
                 <option value="ml">مل (ml)</option>
@@ -565,15 +578,15 @@
 
           <!-- ملاحظة اختيارية -->
           <div>
-            <label for="notesInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+            <label for="notesInput" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">
               ملاحظة (عرض خاص، ماركة، إلخ)
             </label>
-            <input type="text" id="notesInput" placeholder="مثال: تخفيض الجمعة، عبوة عائلية..." class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm transition bg-white" />
+            <input type="text" id="notesInput" placeholder="مثال: تخفيض الجمعة، عبوة عائلية..." class="w-full px-4 py-2.5 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs sm:text-sm transition bg-[#F7F7F7] focus:bg-white" />
           </div>
 
-          <!-- زر الحفظ -->
-          <button type="submit" id="submitBtn" class="w-full py-3.5 px-5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base shadow-lg shadow-emerald-600/25 android-ripple flex items-center justify-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <!-- زر الحفظ الرئيسي بأسلوب Glovo Green Pill CTA -->
+          <button type="submit" id="submitBtn" class="w-full py-3.5 px-5 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white font-black text-sm sm:text-base shadow-lg shadow-[#00A082]/25 android-ripple flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
             <span id="submitBtnText">حفظ الثمن ومقارنته</span>
@@ -582,41 +595,41 @@
       </section>
 
       <!-- العمود الأيسر: المقارنة، قائمة المشتريات، المصاريف والفواتير، السجل -->
-      <section id="resultsSectionPanel" class="lg:col-span-7 space-y-3">
+      <section id="resultsSectionPanel" class="lg:col-span-7 space-y-3.5">
 
-        <!-- بطاقة البحث والتصفية المضغوطة -->
-        <div id="searchAndFilterCard" class="android-card p-2.5 sm:p-3.5">
+        <!-- بطاقة البحث وفقاعات الفئات الدائرية (Glovo Category Bubbles) -->
+        <div id="searchAndFilterCard" class="glovo-card p-3 sm:p-4">
           <div class="flex items-center gap-2">
-            <!-- حقل البحث المضغوط -->
+            <!-- شريط بحث Glovo الدائري الأبيض بظل ناعم -->
             <div class="relative flex-1 min-w-0">
-              <svg class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 right-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <svg class="w-4 h-4 text-[#E84C3D] absolute top-1/2 -translate-y-1/2 right-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input
                 type="search"
                 id="searchInput"
-                placeholder="بحث..."
-                class="w-full pr-9 pl-3 py-2 rounded-full border border-slate-200 focus:border-emerald-500 outline-none text-xs font-semibold bg-slate-50 focus:bg-white transition"
+                placeholder="شنو كتقلب تشري اليوم؟"
+                class="w-full pr-10 pl-3.5 py-2.5 rounded-full border border-neutral-200 focus:border-[#FFC244] outline-none text-xs font-bold bg-[#F7F7F7] focus:bg-white transition"
               />
             </div>
 
-            <!-- زر إظهار/إخفاء تصفية المتجر -->
+            <!-- زر تصفية المتجر -->
             <button
               type="button"
               id="toggleExtraFiltersBtn"
               title="تصفية حسب المتجر"
-              class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 text-slate-700 text-xs font-extrabold android-ripple"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244]/50 text-[#1D1D1D] text-xs font-black android-ripple"
             >
-              <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <svg class="w-3.5 h-3.5 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
               </svg>
               <span id="activeStoreFilterBadge" class="max-w-[78px] truncate">المتاجر</span>
             </button>
           </div>
 
-          <!-- قائمة المتاجر المخفية افتراضياً لتوفير المساحة -->
-          <div id="extraFiltersRow" class="hidden mt-2 pt-2 border-t border-slate-100">
-            <select id="storeFilterSelect" aria-label="تصفية حسب المتجر" class="w-full px-3.5 py-2 rounded-full border border-slate-200 focus:border-emerald-500 outline-none text-xs font-extrabold text-slate-700 bg-slate-50 focus:bg-white transition">
+          <!-- قائمة المتاجر المخفية افتراضياً -->
+          <div id="extraFiltersRow" class="hidden mt-2.5 pt-2.5 border-t border-neutral-100">
+            <select id="storeFilterSelect" aria-label="تصفية حسب المتجر" class="w-full px-4 py-2 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-extrabold text-[#1D1D1D] bg-[#F7F7F7] focus:bg-white transition">
               <option value="">كل المتاجر</option>
             </select>
             <select id="categoryFilterSelect" aria-hidden="true" class="hidden">
@@ -633,26 +646,56 @@
             </select>
           </div>
 
-          <!-- شريط جميع الفئات بالأيقونات (ظاهر دائماً ومضغوط في سطر واحد) -->
-          <div id="categoryQuickPills" class="flex items-center gap-1.5 overflow-x-auto pt-2 pb-0.5">
-            <button type="button" data-pill-category="" class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-600 text-white android-ripple">✨ الكل</button>
-            <button type="button" data-pill-category="حليب ومشتقاته" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🥛 حليب ومشتقاته</button>
-            <button type="button" data-pill-category="عصائر ومشروبات" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧃 عصائر ومشروبات</button>
-            <button type="button" data-pill-category="صابون ومواد التنظيف" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧴 صابون وتنظيف</button>
-            <button type="button" data-pill-category="مواد غذائية أساسية" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🛒 مواد غذائية</button>
-            <button type="button" data-pill-category="قهوة وشاي وفطور" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">☕ قهوة وشاي</button>
-            <button type="button" data-pill-category="معلبات وتوابل" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🥫 معلبات وتوابل</button>
-            <button type="button" data-pill-category="عناية شخصية ونظافة" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧼 عناية شخصية</button>
-            <button type="button" data-pill-category="خضر وفواكه ولحوم" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🥩 خضر ولحوم</button>
-            <button type="button" data-pill-category="أخرى" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">📦 أخرى</button>
+          <!-- فقاعات الفئات الدائرية بأسلوب Glovo Bubbles -->
+          <div id="categoryQuickPills" class="flex items-start gap-2.5 overflow-x-auto pt-3 pb-1">
+            <button type="button" data-pill-category="" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFC244] text-[#1D1D1D] shadow-md flex items-center justify-center text-lg">✨</span>
+              <span class="bubble-label text-[10px] font-black text-[#1D1D1D] text-center leading-tight">الكل</span>
+            </button>
+            <button type="button" data-pill-category="حليب ومشتقاته" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🥛</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">حليب</span>
+            </button>
+            <button type="button" data-pill-category="عصائر ومشروبات" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🧃</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">عصائر</span>
+            </button>
+            <button type="button" data-pill-category="صابون ومواد التنظيف" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🧴</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">تنظيف</span>
+            </button>
+            <button type="button" data-pill-category="مواد غذائية أساسية" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🛒</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">أساسية</span>
+            </button>
+            <button type="button" data-pill-category="قهوة وشاي وفطور" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">☕</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">قهوة وشاي</span>
+            </button>
+            <button type="button" data-pill-category="معلبات وتوابل" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🥫</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">معلبات</span>
+            </button>
+            <button type="button" data-pill-category="عناية شخصية ونظافة" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🧼</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">عناية</span>
+            </button>
+            <button type="button" data-pill-category="خضر وفواكه ولحوم" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🥩</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">خضر ولحوم</span>
+            </button>
+            <button type="button" data-pill-category="أخرى" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">📦</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">أخرى</span>
+            </button>
           </div>
 
           <!-- تبويبات الشاشات الكبيرة -->
-          <div class="hidden lg:flex items-center gap-2 mt-2.5 pt-2.5 border-t border-slate-100">
+          <div class="hidden lg:flex items-center gap-2 mt-3 pt-3 border-t border-neutral-100">
             <button
               type="button"
               id="tabCompareBtn"
-              class="flex-1 py-2 px-4 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-xs android-ripple flex items-center justify-center gap-2"
+              class="flex-1 py-2.5 px-4 rounded-full text-xs font-black bg-[#00A082] text-white shadow-xs android-ripple flex items-center justify-center gap-2"
             >
               <span>المقارنة</span>
             </button>
@@ -660,15 +703,15 @@
             <button
               type="button"
               id="tabShoppingBtn"
-              class="flex-1 py-2 px-4 rounded-full text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
+              class="flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple flex items-center justify-center gap-2"
             >
-              <span>المشتريات (<span id="shoppingTabCount">0</span>)</span>
+              <span>السلة (<span id="shoppingTabCount">0</span>)</span>
             </button>
 
             <button
               type="button"
               id="tabHistoryBtn"
-              class="flex-1 py-2 px-4 rounded-full text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
+              class="flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple flex items-center justify-center gap-2"
             >
               <span>السجل (<span id="historyTabCount">0</span>)</span>
             </button>
@@ -676,7 +719,7 @@
             <button
               type="button"
               id="tabExpensesBtn"
-              class="flex-1 py-2 px-4 rounded-full text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
+              class="flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple flex items-center justify-center gap-2"
             >
               <span>المصاريف (<span id="expensesTabCount">0</span>)</span>
             </button>
@@ -699,30 +742,30 @@
     </div>
   </main>
 
-  <!-- زر عائم سريع للكاميرا على أندرويد (Android Extended FAB) -->
+  <!-- زر عائم سريع للكاميرا بأسلوب Glovo Red/Yellow Floating Action Button -->
   <button
     type="button"
     id="androidQuickCameraFab"
     aria-label="تصوير بطاقة ثمن"
-    class="lg:hidden fixed bottom-20 left-4 z-30 flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xl shadow-emerald-900/25 android-ripple"
+    class="lg:hidden fixed bottom-20 left-4 z-30 flex items-center gap-2 px-4 py-3.5 rounded-full bg-[#E84C3D] hover:bg-red-600 text-white font-black text-xs shadow-xl shadow-[#E84C3D]/30 android-ripple"
   >
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
       <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
     </svg>
     <span>صوّر الثمن</span>
   </button>
 
-  <!-- شريط التنقل السفلي الخاص بهواتف أندرويد (Android Material 3 Navigation Bar) -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] pb-[env(safe-area-inset-bottom)]">
+  <!-- شريط التنقل السفلي بأسلوب Glovo (أبيض نقي + كبسولة صفراء وأيقونة حمراء/داكنة) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-neutral-100 shadow-[0_-6px_20px_rgba(0,0,0,0.05)] pb-[env(safe-area-inset-bottom)]">
     <div class="grid grid-cols-5 h-16 max-w-md mx-auto px-1">
       <button
         type="button"
         data-mobile-nav="add"
-        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-emerald-700 font-extrabold"
+        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[#1D1D1D] font-black"
       >
-        <span class="nav-pill px-2.5 py-1 rounded-full bg-emerald-100 transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <span class="nav-pill px-3 py-1 rounded-full bg-[#FFC244] transition-colors">
+          <svg class="w-5 h-5 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
         </span>
@@ -732,9 +775,9 @@
       <button
         type="button"
         data-mobile-nav="compare"
-        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-bold"
+        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold"
       >
-        <span class="nav-pill px-2.5 py-1 rounded-full bg-transparent transition-colors">
+        <span class="nav-pill px-3 py-1 rounded-full bg-transparent transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
@@ -745,9 +788,9 @@
       <button
         type="button"
         data-mobile-nav="shopping"
-        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-bold"
+        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold"
       >
-        <span class="nav-pill px-2.5 py-1 rounded-full bg-transparent transition-colors">
+        <span class="nav-pill px-3 py-1 rounded-full bg-transparent transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
@@ -758,9 +801,9 @@
       <button
         type="button"
         data-mobile-nav="history"
-        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-bold"
+        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold"
       >
-        <span class="nav-pill px-2.5 py-1 rounded-full bg-transparent transition-colors">
+        <span class="nav-pill px-3 py-1 rounded-full bg-transparent transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -771,9 +814,9 @@
       <button
         type="button"
         data-mobile-nav="expenses"
-        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-bold"
+        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold"
       >
-        <span class="nav-pill px-2.5 py-1 rounded-full bg-transparent transition-colors">
+        <span class="nav-pill px-3 py-1 rounded-full bg-transparent transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
           </svg>
@@ -784,17 +827,17 @@
   </nav>
 
   <!-- التذييل -->
-  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+  <footer class="bg-white border-t border-neutral-100 py-4 px-4 text-center text-xs text-neutral-500">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <span>جميع البيانات والصور المصغرة والفواتير محفوظة محلياً على جهازك.</span>
-      <span id="storageUsageBadge" class="font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">مساحة التخزين: 0 KB</span>
+      <span id="storageUsageBadge" class="font-bold text-[#1D1D1D] bg-[#F7F7F7] px-3 py-1 rounded-full">مساحة التخزين: 0 KB</span>
     </div>
   </footer>
 
   <script>
     /**
      * =========================================================================
-     * تطبيق راصد الثمن — مقارنة الأسعار + حاسبة الوحدات + تتبع التضخم + المصاريف
+     * تطبيق راصد الثمن — تصميم مستوحى من Glovo (أبيض، أصفر Glovo، أحمر، أخضر)
      * =========================================================================
      */
 
@@ -1025,12 +1068,12 @@
     function showToast(message, type = 'info') {
       const toast = document.createElement('div');
       const styles = {
-        success: 'bg-emerald-900 text-white border-emerald-700',
-        error: 'bg-rose-900 text-white border-rose-700',
-        warning: 'bg-amber-900 text-white border-amber-700',
-        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-[#00A082] text-white border-[#00846B]',
+        error: 'bg-[#E84C3D] text-white border-red-700',
+        warning: 'bg-[#FFC244] text-[#1D1D1D] border-amber-400',
+        info: 'bg-[#1D1D1D] text-white border-neutral-800',
       };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.className = `pointer-events-auto px-4 py-3 rounded-full border shadow-xl text-xs sm:text-sm font-extrabold flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
       toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
       dom.toastContainer.appendChild(toast);
 
@@ -1139,10 +1182,12 @@
     function updateApiKeyStatusUI() {
       const key = getStoredGeminiApiKey();
       if (key) {
-        dom.apiKeyStatusDot.classList.replace('bg-amber-300', 'bg-emerald-300');
+        dom.apiKeyStatusDot.classList.remove('bg-[#E84C3D]');
+        dom.apiKeyStatusDot.classList.add('bg-[#00A082]');
         dom.apiKeyBtnLabel.textContent = cloudSyncUnsubscribe ? 'AI + سحابة' : 'AI جاهز';
       } else {
-        dom.apiKeyStatusDot.classList.replace('bg-emerald-300', 'bg-amber-300');
+        dom.apiKeyStatusDot.classList.remove('bg-[#00A082]');
+        dom.apiKeyStatusDot.classList.add('bg-[#E84C3D]');
         dom.apiKeyBtnLabel.textContent = cloudSyncUnsubscribe ? 'متصل ☁️' : 'مفتاح AI';
       }
     }
@@ -1164,10 +1209,10 @@
       dom.cloudSyncBadge.textContent = text;
       dom.cloudSyncBadge.className =
         state === 'connected'
-          ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+          ? 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#E6F6F3] text-[#00A082]'
           : state === 'error'
-          ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700'
-          : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+          ? 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FDECEC] text-[#E84C3D]'
+          : 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#F7F7F7] text-neutral-600';
       updateApiKeyStatusUI();
     }
 
@@ -1187,7 +1232,6 @@
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'rased-al-thaman';
         const roomRef = doc(cloudSyncDb, 'artifacts', appId, 'public', 'data', 'shared_rooms', safeRoom);
 
-        // استبعاد الصور المصغرة الثقيلة عند المزامنة السحابية لتفادي تجاوز حد 1MB للوثيقة
         const slimRecords = records.map(({ thumbnail, ...rest }) => rest);
         const slimShopping = shoppingList.map(({ thumbnail, ...rest }) => rest);
 
@@ -1222,7 +1266,6 @@
           try {
             firebaseConfig = JSON.parse(cleaned);
           } catch {
-            // دعم صيغة JavaScript Object التي يعطيها موقع Firebase مباشرة (بدون علامات تنصيص حول المفاتيح)
             const normalizedJson = cleaned
               .replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":')
               .replace(/'/g, '"')
@@ -1470,8 +1513,8 @@
       }, 16000);
 
       dom.visionStatusBox.classList.remove('hidden');
-      dom.visionStatusLabel.textContent = 'جاري تحليل الصورة بالذكاء الاصطناعي (Vision AI)...';
-      dom.visionStatusLabel.className = 'font-extrabold text-emerald-700';
+      dom.visionStatusLabel.textContent = 'جاري تحليل الصورة بالذكاء الاصطناعي...';
+      dom.visionStatusLabel.className = 'font-extrabold text-[#00A082]';
       dom.visionSpinner.classList.remove('hidden');
       dom.cancelVisionBtn.classList.remove('hidden');
       dom.visionKeyHintBox.classList.add('hidden');
@@ -1513,8 +1556,8 @@
 
         dom.visionSpinner.classList.add('hidden');
         dom.cancelVisionBtn.classList.add('hidden');
-        dom.visionStatusLabel.textContent = 'تمت قراءة البطاقة بنجاح عبر Vision AI';
-        dom.visionStatusLabel.className = 'font-extrabold text-emerald-700';
+        dom.visionStatusLabel.textContent = 'تمت قراءة البطاقة بنجاح!';
+        dom.visionStatusLabel.className = 'font-extrabold text-[#00A082]';
 
         if (parsed.productName && !dom.productName.value.trim()) dom.productName.value = parsed.productName.trim();
         if (parsed.category && VALID_CATEGORIES.includes(parsed.category.trim())) dom.categorySelect.value = parsed.category.trim();
@@ -1544,11 +1587,11 @@
         if (candidates.length > 0) {
           dom.visionCandidatesBox.classList.remove('hidden');
           dom.visionCandidatesBox.innerHTML =
-            '<span class="text-[11px] font-bold text-slate-500">أثمنة أخرى في البطاقة:</span>' +
+            '<span class="text-[11px] font-bold text-neutral-500">أثمنة أخرى في البطاقة:</span>' +
             candidates
               .map(
                 (val) =>
-                  `<button type="button" data-candidate-price="${Number(val).toFixed(2)}" class="px-2.5 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold android-ripple">${Number(val).toFixed(2)}</button>`
+                  `<button type="button" data-candidate-price="${Number(val).toFixed(2)}" class="px-3 py-1 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244] text-[#1D1D1D] text-xs font-black android-ripple">${Number(val).toFixed(2)}</button>`
               )
               .join('');
         } else {
@@ -1564,7 +1607,7 @@
           return;
         }
         dom.visionStatusLabel.textContent = 'تعذر التحليل التلقائي؛ يمكنك إدخال الثمن يدوياً.';
-        dom.visionStatusLabel.className = 'font-extrabold text-rose-700';
+        dom.visionStatusLabel.className = 'font-extrabold text-[#E84C3D]';
         dom.visionKeyHintBox.classList.remove('hidden');
         const serverErrMsg = err?.message ? ` (${err.message})` : '';
         dom.visionErrorDetailText.textContent = getStoredGeminiApiKey()
@@ -1627,9 +1670,18 @@
       const activeCat = dom.categoryFilterSelect.value || '';
       dom.categoryQuickPills.querySelectorAll('[data-pill-category]').forEach((btn) => {
         const isSelected = (btn.dataset.pillCategory || '') === activeCat;
-        btn.className = isSelected
-          ? 'shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-600 text-white android-ripple'
-          : 'shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple';
+        const circle = btn.querySelector('.bubble-circle');
+        const label = btn.querySelector('.bubble-label');
+        if (circle) {
+          circle.className = isSelected
+            ? 'bubble-circle w-12 h-12 rounded-full bg-[#FFC244] text-[#1D1D1D] shadow-md ring-2 ring-[#FFC244]/40 flex items-center justify-center text-lg'
+            : 'bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg';
+        }
+        if (label) {
+          label.className = isSelected
+            ? 'bubble-label text-[10px] font-black text-[#1D1D1D] text-center leading-tight'
+            : 'bubble-label text-[10px] font-bold text-neutral-500 text-center leading-tight';
+        }
       });
     }
 
@@ -1664,7 +1716,7 @@
         dom.storesPopupList.innerHTML = allOrderedStores
           .map(
             (store) =>
-              `<button type="button" data-popup-store="${escapeHtml(store)}" class="w-full text-right text-xs font-extrabold px-3.5 py-2.5 rounded-2xl bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200/80 hover:border-emerald-200 android-ripple transition">${escapeHtml(store)}</button>`
+              `<button type="button" data-popup-store="${escapeHtml(store)}" class="w-full text-right text-xs font-extrabold px-4 py-3 rounded-full bg-[#F7F7F7] hover:bg-[#FFF5DB] text-[#1D1D1D] android-ripple transition">${escapeHtml(store)}</button>`
           )
           .join('');
       }
@@ -1720,31 +1772,31 @@
         })
         .join(' ');
 
-      const strokeColor = pctChange > 0 ? '#e11d48' : pctChange < 0 ? '#059669' : '#64748b';
+      const strokeColor = pctChange > 0 ? '#E84C3D' : pctChange < 0 ? '#00A082' : '#737373';
       const badgeHtml =
         pctChange > 0
-          ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">▲ +${pctChange}%</span>`
+          ? `<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#FDECEC] text-[#E84C3D]">▲ +${pctChange}%</span>`
           : pctChange < 0
-          ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">▼ ${pctChange}%</span>`
-          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">ثابت 0%</span>`;
+          ? `<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#E6F6F3] text-[#00A082]">▼ ${pctChange}%</span>`
+          : `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white text-neutral-600">ثابت 0%</span>`;
 
       return `
-        <div class="mb-2.5 px-3 py-2 rounded-2xl bg-slate-50/90 border border-slate-200/70 flex items-center justify-between gap-2 flex-wrap">
+        <div class="mb-2.5 px-3.5 py-2 rounded-2xl bg-[#F7F7F7] flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2">
             <svg width="${width}" height="${height}" class="overflow-visible shrink-0" aria-label="منحنى تطور الثمن">
-              <polyline fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
+              <polyline fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
             </svg>
             ${badgeHtml}
           </div>
-          <span class="text-[10px] font-extrabold text-slate-600">
-            أقل ثمن تاريخي: <strong class="text-emerald-700">${formatPrice(minHist)} ${escapeHtml(currency)}</strong>
+          <span class="text-[10px] font-extrabold text-neutral-600">
+            أقل ثمن تاريخي: <strong class="text-[#00A082]">${formatPrice(minHist)} ${escapeHtml(currency)}</strong>
           </span>
         </div>
       `;
     }
 
     /* =========================================================================
-     * 5. قائمة المشتريات (بسيطة، واضحة، ومناسبة للتسوق العائلي الفوري)
+     * 5. قائمة المشتريات (أسلوب Glovo السريع والعائلي)
      * ========================================================================= */
 
     function addQuickManualShoppingItem(rawName, rawQty = 1) {
@@ -1763,7 +1815,6 @@
         return;
       }
 
-      // البحث تلقائياً عن أرخص سعر مسجل لهذا المنتج في قاعدة بياناتك
       const matchingRecords = records
         .filter((r) => (r.productName || '').trim().toLowerCase() === cleanName.toLowerCase())
         .sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
@@ -1788,7 +1839,7 @@
 
       saveShoppingListToStorage();
       renderAll();
-      showToast(`تمت إضافة "${cleanName}" لقائمة المشتريات`, 'success');
+      showToast(`تمت إضافة "${cleanName}" للسلة`, 'success');
     }
 
     function addRecordToShoppingList(recordId) {
@@ -1831,7 +1882,7 @@
 
       saveShoppingListToStorage();
       renderAll();
-      showToast(`تمت إضافة "${rec.productName}" إلى قائمة المشتريات`, 'success');
+      showToast(`تمت إضافة "${rec.productName}" إلى السلة`, 'success');
     }
 
     function renderShoppingItemCard(item) {
@@ -1842,10 +1893,10 @@
       return `
         <div
           data-toggle-shop-card="${escapeHtml(item.id)}"
-          class="cursor-pointer select-none android-card p-3.5 sm:p-4 flex items-center justify-between gap-3 transition-all ${
+          class="cursor-pointer select-none glovo-card p-3.5 sm:p-4 flex items-center justify-between gap-3 transition-all ${
             item.checked
-              ? 'opacity-60 bg-slate-50/90 border-slate-200/60'
-              : 'bg-white hover:border-emerald-300 border-slate-200/90 shadow-xs'
+              ? 'opacity-55 bg-[#F7F7F7]'
+              : 'bg-white hover:border-[#FFC244]'
           }"
         >
           <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -1855,28 +1906,28 @@
               aria-label="تأشير الشراء"
               class="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 android-ripple transition-colors ${
                 item.checked
-                  ? 'bg-emerald-600 border-emerald-600 text-white'
-                  : 'border-emerald-500 bg-white hover:bg-emerald-50'
+                  ? 'bg-[#00A082] border-[#00A082] text-white'
+                  : 'border-[#FFC244] bg-white hover:bg-[#FFF5DB]'
               }"
             >
               ${item.checked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
             </button>
 
-            ${item.thumbnail ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" class="w-11 h-11 rounded-2xl object-cover border border-slate-200 shrink-0 bg-slate-100" />` : ''}
+            ${item.thumbnail ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" class="w-11 h-11 rounded-2xl object-cover border border-neutral-100 shrink-0 bg-[#F7F7F7]" />` : ''}
 
             <div class="min-w-0 flex-1">
-              <h4 class="font-black text-sm sm:text-base text-slate-900 leading-snug ${item.checked ? 'line-through text-slate-400' : ''}">
+              <h4 class="font-black text-sm sm:text-base text-[#1D1D1D] leading-snug ${item.checked ? 'line-through text-neutral-400' : ''}">
                 ${escapeHtml(item.productName)}
               </h4>
               <div class="flex items-center gap-2 flex-wrap mt-0.5">
                 ${
                   item.storeName
-                    ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800">🏪 ${escapeHtml(item.storeName)}</span>`
+                    ? `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FFF5DB] text-[#1D1D1D]">🏪 ${escapeHtml(item.storeName)}</span>`
                     : ''
                 }
                 ${
                   unitPrice > 0
-                    ? `<span class="text-xs font-black text-slate-600">${formatPrice(lineTotal)} ${escapeHtml(item.currency || 'د.م.')}</span>`
+                    ? `<span class="text-xs font-black text-[#E84C3D]">${formatPrice(lineTotal)} ${escapeHtml(item.currency || 'د.م.')}</span>`
                     : ''
                 }
               </div>
@@ -1884,13 +1935,13 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0" data-no-card-toggle="true">
-            <div class="flex items-center bg-slate-100 rounded-full p-0.5">
-              <button type="button" data-qty-minus-id="${escapeHtml(item.id)}" aria-label="إنقاص الكمية" class="w-7 h-7 rounded-full bg-white text-slate-800 font-black text-sm shadow-2xs flex items-center justify-center android-ripple">-</button>
-              <span class="text-xs sm:text-sm font-black text-slate-900 min-w-[24px] text-center">${qty}</span>
-              <button type="button" data-qty-plus-id="${escapeHtml(item.id)}" aria-label="زيادة الكمية" class="w-7 h-7 rounded-full bg-emerald-600 text-white font-black text-sm shadow-2xs flex items-center justify-center android-ripple">+</button>
+            <div class="flex items-center bg-[#F7F7F7] rounded-full p-0.5">
+              <button type="button" data-qty-minus-id="${escapeHtml(item.id)}" aria-label="إنقاص الكمية" class="w-7 h-7 rounded-full bg-white text-[#1D1D1D] font-black text-sm shadow-2xs flex items-center justify-center android-ripple">-</button>
+              <span class="text-xs sm:text-sm font-black text-[#1D1D1D] min-w-[24px] text-center">${qty}</span>
+              <button type="button" data-qty-plus-id="${escapeHtml(item.id)}" aria-label="زيادة الكمية" class="w-7 h-7 rounded-full bg-[#00A082] text-white font-black text-sm shadow-2xs flex items-center justify-center android-ripple">+</button>
             </div>
 
-            <button type="button" data-remove-shop-id="${escapeHtml(item.id)}" title="حذف" class="p-2 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 android-ripple">
+            <button type="button" data-remove-shop-id="${escapeHtml(item.id)}" title="حذف" class="p-2 rounded-full text-neutral-400 hover:text-[#E84C3D] hover:bg-[#FDECEC] android-ripple">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -1911,7 +1962,6 @@
       const totalCount = shoppingList.length;
       const donePercent = totalCount > 0 ? Math.round((checkedItems.length / totalCount) * 100) : 0;
 
-      // اقتراحات سريعة لأشهر المنتجات المسجلة غير الموجودة حالياً في السلة (أسلوب Bring!)
       const activeNamesSet = new Set(remainingItems.map((i) => (i.productName || '').trim().toLowerCase()));
       const quickSuggestions = [...new Set(records.map((r) => (r.productName || '').trim()).filter(Boolean))]
         .filter((name) => !activeNamesSet.has(name.toLowerCase()))
@@ -1920,45 +1970,45 @@
       const quickSuggestionsHtml =
         quickSuggestions.length > 0
           ? `<div class="flex items-center gap-1.5 overflow-x-auto pt-2.5 pb-0.5">
-              <span class="text-[10px] font-extrabold text-slate-400 shrink-0">سريع:</span>
+              <span class="text-[10px] font-extrabold text-neutral-400 shrink-0">سريع:</span>
               ${quickSuggestions
                 .map(
                   (name) =>
-                    `<button type="button" data-quick-chip-name="${escapeHtml(name)}" class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 android-ripple">+ ${escapeHtml(name)}</button>`
+                    `<button type="button" data-quick-chip-name="${escapeHtml(name)}" class="shrink-0 text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244] text-[#1D1D1D] android-ripple">+ ${escapeHtml(name)}</button>`
                 )
                 .join('')}
             </div>`
           : '';
 
       const quickAddFormHtml = `
-        <div class="android-card p-4 bg-white border-emerald-200/80">
+        <div class="glovo-card p-4 bg-white">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <div>
-              <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
-                <span>🛒 سلة التسوق</span>
+              <h3 class="text-base sm:text-lg font-black text-[#1D1D1D] flex items-center gap-2">
+                <span>🛒 سلة المشتريات</span>
                 ${
                   cloudSyncUnsubscribe
-                    ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">☁️ متزامنة</span>`
+                    ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#E6F6F3] text-[#00A082]">☁️ متزامنة</span>`
                     : ''
                 }
               </h3>
               ${
                 totalCount > 0
-                  ? `<p class="text-[11px] font-bold text-slate-500 mt-0.5">تم اقتناء ${checkedItems.length} من أصل ${totalCount}</p>`
+                  ? `<p class="text-[11px] font-bold text-neutral-500 mt-0.5">تم اقتناء ${checkedItems.length} من أصل ${totalCount}</p>`
                   : ''
               }
             </div>
             ${
               remainingItems.length > 0
-                ? `<span class="text-xs font-black px-3 py-1 rounded-full bg-emerald-600 text-white shadow-xs">${remainingItems.length} للشراء</span>`
+                ? `<span class="text-xs font-black px-3 py-1 rounded-full bg-[#E84C3D] text-white shadow-xs">${remainingItems.length} للشراء</span>`
                 : ''
             }
           </div>
 
           ${
             totalCount > 0
-              ? `<div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mb-3">
-                  <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${donePercent}%"></div>
+              ? `<div class="w-full h-2 rounded-full bg-[#F7F7F7] overflow-hidden mb-3">
+                  <div class="h-full bg-[#00A082] transition-all duration-300" style="width: ${donePercent}%"></div>
                 </div>`
               : ''
           }
@@ -1969,11 +2019,11 @@
               id="quickShoppingNameInput"
               list="productsDatalist"
               placeholder="أضف منتجاً للقائمة (خبز، حليب، بيض...)"
-              class="flex-1 min-w-0 px-4 py-3 rounded-2xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm font-bold bg-slate-50 focus:bg-white transition"
+              class="flex-1 min-w-0 px-4 py-3 rounded-full border border-neutral-200 focus:border-[#FFC244] outline-none text-xs sm:text-sm font-bold bg-[#F7F7F7] focus:bg-white transition"
             />
             <button
               type="submit"
-              class="shrink-0 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-sm android-ripple"
+              class="shrink-0 px-5 py-3 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white font-black text-xs sm:text-sm shadow-sm android-ripple"
             >
               + إضافة
             </button>
@@ -1985,26 +2035,24 @@
       if (shoppingList.length === 0) {
         dom.shoppingListView.innerHTML = `
           ${quickAddFormHtml}
-          <div class="android-card p-8 text-center">
-            <div class="w-14 h-14 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-              </svg>
+          <div class="glovo-card p-8 text-center">
+            <div class="w-14 h-14 rounded-full bg-[#FFF5DB] text-[#E84C3D] flex items-center justify-center mx-auto mb-3 text-2xl">
+              🛍️
             </div>
-            <h3 class="text-base font-black text-slate-800 mb-1">القائمة فارغة حالياً</h3>
-            <p class="text-xs text-slate-500">اكتب اسم المنتج في الخانة أعلاه أو اضغط على الاقتراحات السريعة ليظهر فوراً في هاتفك وهاتف العائلة.</p>
+            <h3 class="text-base font-black text-[#1D1D1D] mb-1">القائمة فارغة حالياً</h3>
+            <p class="text-xs text-neutral-500">اكتب اسم المنتج في الخانة أعلاه أو اضغط على الاقتراحات السريعة ليظهر فوراً في هاتفك وهاتف العائلة.</p>
           </div>
         `;
         return;
       }
 
       const summaryFooterHtml = `
-        <div class="android-card p-3.5 bg-slate-50/90 border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
-          <div class="text-xs text-slate-600">
+        <div class="glovo-card p-3.5 bg-[#FFF5DB]/60 flex items-center justify-between gap-2 flex-wrap">
+          <div class="text-xs text-[#1D1D1D]">
             ${
               totalRemaining > 0
-                ? `المجموع التقديري: <strong class="text-emerald-700 text-sm">${formatPrice(totalRemaining)} ${escapeHtml(currency)}</strong>`
-                : `<span class="font-bold text-emerald-700">✓ تم اقتناء جميع مشتريات القائمة!</span>`
+                ? `المجموع التقديري: <strong class="text-[#E84C3D] text-sm">${formatPrice(totalRemaining)} ${escapeHtml(currency)}</strong>`
+                : `<span class="font-black text-[#00A082]">✓ تم اقتناء جميع مشتريات القائمة!</span>`
             }
           </div>
 
@@ -2012,10 +2060,10 @@
             <button
               type="button"
               id="toggleStoreSplitBtn"
-              class="text-[11px] font-extrabold px-3 py-1.5 rounded-full border android-ripple ${
+              class="text-[11px] font-extrabold px-3.5 py-1.5 rounded-full android-ripple ${
                 groupShoppingByStore
-                  ? 'bg-emerald-600 text-white border-emerald-600'
-                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                  ? 'bg-[#FFC244] text-[#1D1D1D]'
+                  : 'bg-white text-[#1D1D1D] shadow-2xs'
               }"
             >
               ${groupShoppingByStore ? 'عرض موحد' : 'حسب المتجر'}
@@ -2025,7 +2073,7 @@
                 ? `<button
                     type="button"
                     id="clearCheckedShoppingBtn"
-                    class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 android-ripple"
+                    class="text-[11px] font-extrabold px-3.5 py-1.5 rounded-full bg-[#FDECEC] text-[#E84C3D] android-ripple"
                   >
                     مسح المشتراة (${checkedItems.length})
                   </button>`
@@ -2036,7 +2084,7 @@
                 ? `<button
                     type="button"
                     id="checkoutReceiptBtn"
-                    class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white android-ripple"
+                    class="text-[11px] font-black px-4 py-1.5 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white shadow-xs android-ripple"
                   >
                     🧾 حفظ كفاتورة
                   </button>`
@@ -2059,9 +2107,9 @@
             const storeSubtotal = storeItems.reduce((s, it) => s + getItemTotal(it), 0);
             return `
               <div class="space-y-2">
-                <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-slate-900 text-white">
+                <div class="flex items-center justify-between px-4 py-2.5 rounded-full bg-[#1D1D1D] text-white">
                   <span class="text-xs font-black">🏪 ${escapeHtml(storeName)} (${storeItems.length})</span>
-                  ${storeSubtotal > 0 ? `<span class="text-xs font-black text-emerald-300">${formatPrice(storeSubtotal)} ${escapeHtml(currency)}</span>` : ''}
+                  ${storeSubtotal > 0 ? `<span class="text-xs font-black text-[#FFC244]">${formatPrice(storeSubtotal)} ${escapeHtml(currency)}</span>` : ''}
                 </div>
                 ${storeItems.map(renderShoppingItemCard).join('')}
               </div>
@@ -2073,7 +2121,7 @@
         const checkedSectionHtml =
           checkedItems.length > 0
             ? `<details class="pt-1" open>
-                <summary class="cursor-pointer text-xs font-extrabold text-slate-400 px-1 py-1.5 select-none">تم شراؤها (${checkedItems.length})</summary>
+                <summary class="cursor-pointer text-xs font-extrabold text-neutral-400 px-1 py-1.5 select-none">تم شراؤها (${checkedItems.length})</summary>
                 <div class="space-y-2 mt-1.5">${checkedItems.map(renderShoppingItemCard).join('')}</div>
               </details>`
             : '';
@@ -2082,7 +2130,7 @@
 
       dom.shoppingListView.innerHTML = `
         ${quickAddFormHtml}
-        <div class="space-y-2">${listContentHtml}</div>
+        <div class="space-y-2.5">${listContentHtml}</div>
         ${summaryFooterHtml}
       `;
     }
@@ -2090,14 +2138,12 @@
     function renderComparisonView(filtered) {
       if (filtered.length === 0) {
         dom.comparisonView.innerHTML = `
-          <div class="android-card p-8 text-center">
-            <div class="w-14 h-14 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
+          <div class="glovo-card p-8 text-center">
+            <div class="w-14 h-14 rounded-full bg-[#FFF5DB] text-[#E84C3D] flex items-center justify-center mx-auto mb-3 text-2xl">
+              🏷️
             </div>
-            <h3 class="text-base font-black text-slate-800 mb-1">لا توجد أسعار مسجلة في هذا التصنيف</h3>
-            <p class="text-xs text-slate-500">صوّر بطاقة الثمن في المتجر أو أضف سعراً يدوياً لبدء المقارنة.</p>
+            <h3 class="text-base font-black text-[#1D1D1D] mb-1">لا توجد أسعار مسجلة في هذا التصنيف</h3>
+            <p class="text-xs text-neutral-500">صوّر بطاقة الثمن في المتجر أو أضف سعراً يدوياً لبدء المقارنة.</p>
           </div>
         `;
         return;
@@ -2130,7 +2176,6 @@
           const displayName = sortedByPrice[0].productName;
           const category = sortedByPrice[0].category || 'أخرى';
           const currency = sortedByPrice[0].currency || 'د.م.';
-          const historyTrackerHtml = buildPriceHistoryTrackerHtml(items, currency);
 
           const rowsHtml = sortedByPrice
             .map((item, idx) => {
@@ -2145,45 +2190,45 @@
               );
 
               return `
-                <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl ${isCheapest ? 'bg-emerald-50/90 border border-emerald-200' : 'bg-slate-50/90 border border-slate-200/70'}">
+                <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl ${isCheapest ? 'bg-[#E6F6F3] border border-[#00A082]/25' : 'bg-[#F7F7F7]'}">
                   <div class="flex items-center gap-2.5 min-w-0">
                     ${
                       item.thumbnail
-                        ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" data-lightbox-src="${item.thumbnail}" data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}" data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 cursor-pointer bg-white" />`
-                        : `<div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 shrink-0 text-xs font-black">#${idx + 1}</div>`
+                        ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" data-lightbox-src="${item.thumbnail}" data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}" data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}" class="w-12 h-12 rounded-2xl object-cover shrink-0 cursor-pointer bg-white shadow-2xs" />`
+                        : `<div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-neutral-400 shrink-0 text-xs font-black shadow-2xs">#${idx + 1}</div>`
                     }
                     <div class="min-w-0">
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(item.storeName)}</span>
-                        ${isCheapest ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white">${allHaveUnit ? 'الأرخص للوحدة' : 'الأرخص'}</span>` : ''}
-                        ${isMostExpensive ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">الأغلى</span>' : ''}
+                        <span class="font-black text-xs sm:text-sm text-[#1D1D1D] truncate">${escapeHtml(item.storeName)}</span>
+                        ${isCheapest ? `<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#00A082] text-white">${allHaveUnit ? 'الأرخص للوحدة' : 'الأرخص'}</span>` : ''}
+                        ${isMostExpensive ? '<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#FDECEC] text-[#E84C3D]">الأغلى</span>' : ''}
                       </div>
                       ${
                         unitCalc
-                          ? `<p class="text-[11px] font-extrabold text-sky-700 mt-0.5">${escapeHtml(unitCalc.rawLabel)} • ${formatPrice(unitCalc.unitPrice)} ${escapeHtml(item.currency || 'د.م.')}/${escapeHtml(unitCalc.baseLabel)}</p>`
+                          ? `<p class="text-[11px] font-extrabold text-[#00A082] mt-0.5">${escapeHtml(unitCalc.rawLabel)} • ${formatPrice(unitCalc.unitPrice)} ${escapeHtml(item.currency || 'د.م.')}/${escapeHtml(unitCalc.baseLabel)}</p>`
                           : ''
                       }
-                      <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatArabicDateTime(item.recordedAt))}</p>
-                      ${item.notes ? `<p class="text-[11px] text-slate-600 mt-0.5 truncate">${escapeHtml(item.notes)}</p>` : ''}
+                      <p class="text-[11px] text-neutral-500 mt-0.5">${escapeHtml(formatArabicDateTime(item.recordedAt))}</p>
+                      ${item.notes ? `<p class="text-[11px] text-neutral-600 mt-0.5 truncate">${escapeHtml(item.notes)}</p>` : ''}
                     </div>
                   </div>
 
                   <div class="flex items-center gap-2 shrink-0">
-                    <span class="block text-sm sm:text-base font-black ${isCheapest ? 'text-emerald-700' : 'text-slate-900'}">
+                    <span class="block text-sm sm:text-base font-black ${isCheapest ? 'text-[#00A082]' : 'text-[#1D1D1D]'}">
                       ${formatPrice(item.price)} <span class="text-xs font-bold">${escapeHtml(item.currency || 'د.م.')}</span>
                     </span>
-                    <button type="button" data-add-to-shop-id="${escapeHtml(item.id)}" title="${inShoppingList ? 'مضاف لقائمة المشتريات' : 'أضف لقائمة المشتريات'}" class="p-2 rounded-xl border android-ripple ${inShoppingList ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white hover:bg-emerald-50 border-slate-200 text-emerald-700'}">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                        ${inShoppingList ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />' : '<path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />'}
+                    <button type="button" data-add-to-shop-id="${escapeHtml(item.id)}" title="${inShoppingList ? 'مضاف للسلة' : 'أضف للسلة'}" class="w-9 h-9 rounded-full flex items-center justify-center android-ripple shadow-2xs ${inShoppingList ? 'bg-[#00A082] text-white' : 'bg-[#FFC244] hover:bg-amber-400 text-[#1D1D1D]'}">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        ${inShoppingList ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />' : '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />'}
                       </svg>
                     </button>
                     <div class="flex flex-col gap-1">
-                      <button type="button" data-edit-id="${escapeHtml(item.id)}" title="تعديل" class="p-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 android-ripple">
+                      <button type="button" data-edit-id="${escapeHtml(item.id)}" title="تعديل" class="p-1.5 rounded-full bg-white hover:bg-neutral-100 text-neutral-600 android-ripple shadow-2xs">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                         </svg>
                       </button>
-                      <button type="button" data-delete-id="${escapeHtml(item.id)}" title="حذف" class="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-rose-600 android-ripple">
+                      <button type="button" data-delete-id="${escapeHtml(item.id)}" title="حذف" class="p-1.5 rounded-full bg-white hover:bg-[#FDECEC] text-[#E84C3D] android-ripple shadow-2xs">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
@@ -2196,21 +2241,21 @@
             .join('');
 
           return `
-            <article class="android-card p-4">
+            <article class="glovo-card p-4">
               <div class="flex items-start justify-between gap-2 mb-2.5">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-base font-black text-slate-900 truncate">${escapeHtml(displayName)}</h3>
-                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(category)}</span>
+                    <h3 class="text-base font-black text-[#1D1D1D] truncate">${escapeHtml(displayName)}</h3>
+                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#F7F7F7] text-neutral-700">${escapeHtml(category)}</span>
                   </div>
                   <div class="flex items-center gap-2 mt-0.5 flex-wrap">
-                    <span class="text-[11px] font-bold text-slate-500">${items.length} ${items.length === 1 ? 'متجر' : 'متاجر'}</span>
+                    <span class="text-[11px] font-bold text-neutral-500">${items.length} ${items.length === 1 ? 'متجر' : 'متاجر'}</span>
                   </div>
                 </div>
                 ${
                   diff > 0
-                    ? `<span class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                        توفير حتى ${formatPrice(diff)} ${escapeHtml(currency)}
+                    ? `<span class="shrink-0 text-[11px] font-black px-3 py-1 rounded-full bg-[#FFC244] text-[#1D1D1D]">
+                        توفير ${formatPrice(diff)} ${escapeHtml(currency)}
                       </span>`
                     : ''
                 }
@@ -2225,9 +2270,6 @@
       dom.comparisonView.innerHTML = groupsHtml;
     }
 
-    /**
-     * تحويل قائمة المشتريات (أو العناصر المؤشر عليها) إلى فاتورة مصاريف محفوظة
-     */
     function checkoutShoppingListToReceipt() {
       if (shoppingList.length === 0) return;
       const checkedItems = shoppingList.filter((i) => i.checked);
@@ -2278,22 +2320,17 @@
       }
     }
 
-    /**
-     * عرض إحصائيات المصاريف حسب الفئة والمتجر ومقارنة الشهر الحالي بالماضي + سجل الفواتير
-     */
     function renderExpensesAnalyticsView() {
       if (!dom.expensesView) return;
 
       if (receipts.length === 0) {
         dom.expensesView.innerHTML = `
-          <div class="android-card p-8 text-center">
-            <div class="w-14 h-14 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
-              </svg>
+          <div class="glovo-card p-8 text-center">
+            <div class="w-14 h-14 rounded-full bg-[#FFF5DB] text-[#E84C3D] flex items-center justify-center mx-auto mb-3 text-2xl">
+              🧾
             </div>
-            <h3 class="text-base font-black text-slate-800 mb-1">لا توجد فواتير مصاريف مسجلة بعد</h3>
-            <p class="text-xs text-slate-500">أضف منتجات إلى <strong>السلة</strong> ثم اضغط على زر <strong>"🧾 إتمام الشراء (فاتورة)"</strong> لتتبع مصاريفك الشهرية وإحصائياتك.</p>
+            <h3 class="text-base font-black text-[#1D1D1D] mb-1">لا توجد فواتير مصاريف مسجلة بعد</h3>
+            <p class="text-xs text-neutral-500">أضف منتجات إلى <strong>السلة</strong> ثم اضغط على زر <strong>"🧾 حفظ كفاتورة"</strong> لتتبع مصاريفك الشهرية وإحصائياتك.</p>
           </div>
         `;
         return;
@@ -2348,9 +2385,9 @@
       const monthDiffHtml =
         prevMonthTotal > 0
           ? monthDiff > 0
-            ? `<span class="text-[10px] font-bold text-rose-600">▲ +${formatPrice(monthDiff)} مقارنة بالشهر الماضي</span>`
-            : `<span class="text-[10px] font-bold text-emerald-700">▼ أقل بـ ${formatPrice(Math.abs(monthDiff))} من الشهر الماضي</span>`
-          : `<span class="text-[10px] text-slate-400">الشهر الحالي</span>`;
+            ? `<span class="text-[10px] font-bold text-[#E84C3D]">▲ +${formatPrice(monthDiff)} مقارنة بالشهر الماضي</span>`
+            : `<span class="text-[10px] font-bold text-[#00A082]">▼ أقل بـ ${formatPrice(Math.abs(monthDiff))} من الشهر الماضي</span>`
+          : `<span class="text-[10px] text-neutral-400">الشهر الحالي</span>`;
 
       const categoriesBarsHtml = topCategories
         .map(([cat, amount]) => {
@@ -2358,11 +2395,11 @@
           return `
             <div>
               <div class="flex items-center justify-between text-xs mb-1">
-                <span class="font-extrabold text-slate-800">${escapeHtml(cat)}</span>
-                <span class="font-black text-slate-700">${formatPrice(amount)} ${escapeHtml(currency)} (${pct}%)</span>
+                <span class="font-extrabold text-[#1D1D1D]">${escapeHtml(cat)}</span>
+                <span class="font-black text-neutral-700">${formatPrice(amount)} ${escapeHtml(currency)} (${pct}%)</span>
               </div>
-              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                <div class="h-full bg-emerald-600 rounded-full" style="width: ${pct}%"></div>
+              <div class="w-full h-2 rounded-full bg-[#F7F7F7] overflow-hidden">
+                <div class="h-full bg-[#00A082] rounded-full" style="width: ${pct}%"></div>
               </div>
             </div>
           `;
@@ -2372,9 +2409,9 @@
       const storesChipsHtml = topStores
         .map(
           ([st, amount]) => `
-            <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <span class="text-xs font-extrabold text-slate-800 truncate">🏪 ${escapeHtml(st)}</span>
-              <span class="text-xs font-black text-emerald-700 shrink-0">${formatPrice(amount)} ${escapeHtml(currency)}</span>
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#F7F7F7]">
+              <span class="text-xs font-extrabold text-[#1D1D1D] truncate">🏪 ${escapeHtml(st)}</span>
+              <span class="text-xs font-black text-[#00A082] shrink-0">${formatPrice(amount)} ${escapeHtml(currency)}</span>
             </div>
           `
         )
@@ -2383,29 +2420,29 @@
       const receiptsListHtml = receipts
         .map(
           (rcpt) => `
-            <div class="android-card p-3.5 flex items-center justify-between gap-3">
+            <div class="glovo-card p-3.5 flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-black text-xs sm:text-sm text-slate-900">🧾 ${escapeHtml(rcpt.storeLabel)}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${rcpt.itemsCount || 1} منتجات</span>
+                  <span class="font-black text-xs sm:text-sm text-[#1D1D1D]">🧾 ${escapeHtml(rcpt.storeLabel)}</span>
+                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#F7F7F7] text-neutral-600">${rcpt.itemsCount || 1} منتجات</span>
                   ${
                     rcpt.totalSaved > 0
-                      ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">توفير ${formatPrice(rcpt.totalSaved)}</span>`
+                      ? `<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#FFC244] text-[#1D1D1D]">توفير ${formatPrice(rcpt.totalSaved)}</span>`
                       : ''
                   }
                 </div>
-                <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatArabicDateTime(rcpt.createdAt))}</p>
-                <p class="text-[11px] text-slate-600 mt-1 truncate">
+                <p class="text-[11px] text-neutral-500 mt-0.5">${escapeHtml(formatArabicDateTime(rcpt.createdAt))}</p>
+                <p class="text-[11px] text-neutral-600 mt-1 truncate">
                   ${(rcpt.items || []).map((i) => `${escapeHtml(i.productName)} (×${i.quantity})`).join(' • ')}
                 </p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm font-black text-emerald-700">${formatPrice(rcpt.totalAmount)} ${escapeHtml(rcpt.currency || currency)}</span>
+                <span class="text-sm font-black text-[#E84C3D]">${formatPrice(rcpt.totalAmount)} ${escapeHtml(rcpt.currency || currency)}</span>
                 <button
                   type="button"
                   data-delete-receipt-id="${escapeHtml(rcpt.id)}"
                   title="حذف الفاتورة"
-                  class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 android-ripple"
+                  class="p-2 rounded-full bg-[#FDECEC] hover:bg-red-100 text-[#E84C3D] android-ripple"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -2419,30 +2456,30 @@
 
       dom.expensesView.innerHTML = `
         <div class="grid grid-cols-2 gap-3">
-          <div class="android-card p-4 bg-gradient-to-br from-emerald-50 to-white border-emerald-200">
-            <span class="text-[11px] font-bold text-slate-500">مصاريف هذا الشهر</span>
-            <p class="text-lg sm:text-xl font-black text-slate-900 mt-1">${formatPrice(thisMonthTotal)} <span class="text-xs">${escapeHtml(currency)}</span></p>
+          <div class="glovo-card p-4 bg-[#FDECEC]/60">
+            <span class="text-[11px] font-bold text-neutral-600">مصاريف هذا الشهر</span>
+            <p class="text-lg sm:text-xl font-black text-[#E84C3D] mt-1">${formatPrice(thisMonthTotal)} <span class="text-xs">${escapeHtml(currency)}</span></p>
             <div class="mt-1">${monthDiffHtml}</div>
           </div>
-          <div class="android-card p-4 bg-gradient-to-br from-amber-50 to-white border-amber-200">
-            <span class="text-[11px] font-bold text-slate-500">إجمالي التوفير المحقق</span>
-            <p class="text-lg sm:text-xl font-black text-amber-800 mt-1">${formatPrice(allTimeSaved)} <span class="text-xs">${escapeHtml(currency)}</span></p>
-            <p class="text-[10px] text-slate-500 mt-1">عبر اختيار المتجر الأرخص</p>
+          <div class="glovo-card p-4 bg-[#FFF5DB]">
+            <span class="text-[11px] font-bold text-neutral-700">إجمالي التوفير المحقق</span>
+            <p class="text-lg sm:text-xl font-black text-[#1D1D1D] mt-1">${formatPrice(allTimeSaved)} <span class="text-xs">${escapeHtml(currency)}</span></p>
+            <p class="text-[10px] text-neutral-600 mt-1">عبر اختيار المتجر الأرخص</p>
           </div>
         </div>
 
-        <div class="android-card p-4 space-y-3">
-          <h3 class="text-sm font-black text-slate-900">توزيع المصاريف حسب الفئة</h3>
+        <div class="glovo-card p-4 space-y-3">
+          <h3 class="text-sm font-black text-[#1D1D1D]">توزيع المصاريف حسب الفئة</h3>
           <div class="space-y-2.5">${categoriesBarsHtml}</div>
         </div>
 
-        <div class="android-card p-4 space-y-2.5">
-          <h3 class="text-sm font-black text-slate-900">أكثر المتاجر إنفاقاً</h3>
+        <div class="glovo-card p-4 space-y-2.5">
+          <h3 class="text-sm font-black text-[#1D1D1D]">أكثر المتاجر إنفاقاً</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${storesChipsHtml}</div>
         </div>
 
         <div class="space-y-2.5">
-          <h3 class="text-sm font-black text-slate-900 px-1">سجل الفواتير المحفوظة (${receipts.length})</h3>
+          <h3 class="text-sm font-black text-[#1D1D1D] px-1">سجل الفواتير المحفوظة (${receipts.length})</h3>
           ${receiptsListHtml}
         </div>
       `;
@@ -2455,8 +2492,8 @@
     function renderHistoryView(filtered) {
       if (filtered.length === 0) {
         dom.historyView.innerHTML = `
-          <div class="android-card p-8 text-center">
-            <p class="text-sm font-bold text-slate-600">لا توجد تسجيلات مطابقة لبحثك.</p>
+          <div class="glovo-card p-8 text-center">
+            <p class="text-sm font-bold text-neutral-600">لا توجد تسجيلات مطابقة لبحثك.</p>
           </div>
         `;
         return;
@@ -2467,33 +2504,33 @@
       dom.historyView.innerHTML = sortedByDate
         .map(
           (item) => `
-            <div class="android-card p-3.5 flex items-center justify-between gap-3">
+            <div class="glovo-card p-3.5 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 ${
                   item.thumbnail
-                    ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" data-lightbox-src="${item.thumbnail}" data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}" data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}" class="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0 cursor-pointer bg-slate-100" />`
-                    : `<div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 font-black text-xs">ثمن</div>`
+                    ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" data-lightbox-src="${item.thumbnail}" data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}" data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}" class="w-14 h-14 rounded-2xl object-cover shrink-0 cursor-pointer bg-[#F7F7F7]" />`
+                    : `<div class="w-14 h-14 rounded-2xl bg-[#FFF5DB] text-[#1D1D1D] flex items-center justify-center shrink-0 font-black text-xs">ثمن</div>`
                 }
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <h4 class="font-black text-sm text-slate-900 truncate">${escapeHtml(item.productName)}</h4>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(item.category || 'أخرى')}</span>
+                    <h4 class="font-black text-sm text-[#1D1D1D] truncate">${escapeHtml(item.productName)}</h4>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F7F7] text-neutral-600">${escapeHtml(item.category || 'أخرى')}</span>
                   </div>
-                  <p class="text-xs font-extrabold text-emerald-700 truncate">${escapeHtml(item.storeName)}</p>
-                  <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatArabicDateTime(item.recordedAt))}</p>
+                  <p class="text-xs font-extrabold text-[#00A082] truncate">${escapeHtml(item.storeName)}</p>
+                  <p class="text-[11px] text-neutral-500 mt-0.5">${escapeHtml(formatArabicDateTime(item.recordedAt))}</p>
                 </div>
               </div>
 
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm sm:text-base font-black text-slate-900">
+                <span class="text-sm sm:text-base font-black text-[#1D1D1D]">
                   ${formatPrice(item.price)} <span class="text-xs">${escapeHtml(item.currency || 'د.م.')}</span>
                 </span>
-                <button type="button" data-edit-id="${escapeHtml(item.id)}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple" title="تعديل">
+                <button type="button" data-edit-id="${escapeHtml(item.id)}" class="p-2 rounded-full bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple" title="تعديل">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                   </svg>
                 </button>
-                <button type="button" data-delete-id="${escapeHtml(item.id)}" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 android-ripple" title="حذف">
+                <button type="button" data-delete-id="${escapeHtml(item.id)}" class="p-2 rounded-full bg-[#FDECEC] hover:bg-red-100 text-[#E84C3D] android-ripple" title="حذف">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
@@ -2584,8 +2621,8 @@
 
     function switchDesktopTab(tab) {
       activeDesktopTab = tab;
-      const activeCls = 'flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-emerald-600 text-white shadow-xs android-ripple flex items-center justify-center gap-2';
-      const inactiveCls = 'flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2';
+      const activeCls = 'flex-1 py-2.5 px-4 rounded-full text-xs font-black bg-[#00A082] text-white shadow-xs android-ripple flex items-center justify-center gap-2';
+      const inactiveCls = 'flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple flex items-center justify-center gap-2';
 
       dom.comparisonView.classList.toggle('hidden', tab !== 'compare');
       dom.shoppingListView.classList.toggle('hidden', tab !== 'shopping');
@@ -2597,7 +2634,6 @@
       dom.tabHistoryBtn.className = tab === 'history' ? activeCls : inactiveCls;
       if (dom.tabExpensesBtn) dom.tabExpensesBtn.className = tab === 'expenses' ? activeCls : inactiveCls;
 
-      // إخفاء شريط البحث والفئات في سطح المكتب عند فتح قائمة المشتريات لتبقى نظيفة
       if (dom.searchAndFilterCard) {
         const hideFilters = tab === 'shopping';
         dom.searchAndFilterCard.firstElementChild?.classList.toggle('hidden', hideFilters);
@@ -2633,20 +2669,23 @@
       document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
         const isCurrent = btn.dataset.mobileNav === nav;
         const pill = btn.querySelector('.nav-pill');
+        const svg = btn.querySelector('svg');
         if (isCurrent) {
-          btn.classList.remove('text-slate-500', 'font-bold');
-          btn.classList.add('text-emerald-700', 'font-extrabold');
+          btn.classList.remove('text-neutral-400', 'font-bold');
+          btn.classList.add('text-[#1D1D1D]', 'font-black');
           if (pill) {
             pill.classList.remove('bg-transparent');
-            pill.classList.add('bg-emerald-100');
+            pill.classList.add('bg-[#FFC244]');
           }
+          if (svg) svg.classList.add('text-[#E84C3D]');
         } else {
-          btn.classList.add('text-slate-500', 'font-bold');
-          btn.classList.remove('text-emerald-700', 'font-extrabold');
+          btn.classList.add('text-neutral-400', 'font-bold');
+          btn.classList.remove('text-[#1D1D1D]', 'font-black');
           if (pill) {
             pill.classList.add('bg-transparent');
-            pill.classList.remove('bg-emerald-100');
+            pill.classList.remove('bg-[#FFC244]');
           }
+          if (svg) svg.classList.remove('text-[#E84C3D]');
         }
       });
 
@@ -2659,7 +2698,6 @@
         return;
       }
 
-      // إخفاء البطاقات الثلاث العلوية وشريط البحث والفئات تلقائياً عند فتح قائمة المشتريات على الهاتف
       const isShoppingMobile = nav === 'shopping';
       if (dom.topStatsSection) dom.topStatsSection.classList.toggle('hidden', isShoppingMobile);
       if (dom.searchAndFilterCard) dom.searchAndFilterCard.classList.toggle('hidden', isShoppingMobile);
@@ -2797,8 +2835,8 @@
         const selectedStore = dom.storeFilterSelect.value;
         dom.activeStoreFilterBadge.textContent = selectedStore || 'المتاجر';
         dom.toggleExtraFiltersBtn.className = selectedStore
-          ? 'shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-full border border-emerald-600 bg-emerald-600 text-white text-xs font-extrabold android-ripple'
-          : 'shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 text-slate-700 text-xs font-extrabold android-ripple';
+          ? 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#FFC244] text-[#1D1D1D] text-xs font-black android-ripple'
+          : 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244]/50 text-[#1D1D1D] text-xs font-black android-ripple';
         renderAll();
       });
       dom.categoryFilterSelect.addEventListener('change', renderAll);
@@ -2810,7 +2848,6 @@
         }
       });
 
-      // التبويبات والتنقل
       dom.tabCompareBtn.addEventListener('click', () => switchDesktopTab('compare'));
       dom.tabShoppingBtn.addEventListener('click', () => switchDesktopTab('shopping'));
       dom.tabHistoryBtn.addEventListener('click', () => switchDesktopTab('history'));
@@ -2831,7 +2868,7 @@
       const navLabels = {
         add: 'تسجيل ثمن',
         compare: 'المقارنة',
-        shopping: 'المشتريات',
+        shopping: 'السلة',
         history: 'السجل',
         expenses: 'المصاريف',
       };
@@ -2932,7 +2969,6 @@
         dom.cameraInput.click();
       });
 
-      // تفويض النقرات على البطاقات والأزرار الديناميكية
       document.addEventListener('submit', (e) => {
         if (e.target && e.target.id === 'quickShoppingAddForm') {
           e.preventDefault();
@@ -3098,7 +3134,7 @@
           showToast('تعذر حفظ المفتاح في المتصفح.', 'error');
         }
       });
-      // تصدير واسترجاع النسخة الاحتياطية (Backup & Restore JSON)
+
       dom.backupExportBtn.addEventListener('click', () => {
         const backupPayload = {
           app: 'RasedAlThaman',
@@ -3162,7 +3198,7 @@
       if (dom.downloadStandalonePwaBtn) {
         dom.downloadStandalonePwaBtn.addEventListener('click', () => {
           const svgIcon = encodeURIComponent(
-            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="220" font-family="sans-serif" font-weight="bold" fill="#ffffff">د.م</text></svg>`
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#FFC244"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="220" font-family="sans-serif" font-weight="bold" fill="#1D1D1D">د.م</text></svg>`
           );
           const manifestObj = {
             name: 'راصد الثمن — مقارنة الأسعار وإدارة المشتريات',
@@ -3171,8 +3207,8 @@
             scope: './',
             display: 'standalone',
             orientation: 'portrait',
-            background_color: '#f3f6f9',
-            theme_color: '#059669',
+            background_color: '#ffffff',
+            theme_color: '#FFC244',
             lang: 'ar',
             dir: 'rtl',
             icons: [
@@ -3184,7 +3220,7 @@
               },
             ],
           };
-          const swCode = `const CACHE_NAME = 'rased-al-thaman-v5';
+          const swCode = `const CACHE_NAME = 'rased-al-thaman-glovo-v1';
 const ASSETS = ['./', './index.html', './manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {}));
@@ -3218,7 +3254,7 @@ self.addEventListener('fetch', (e) => {
       const linkEl = document.getElementById('pwaManifestLink');
       if (!linkEl) return;
       const svgIcon = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="220" font-family="sans-serif" font-weight="bold" fill="#ffffff">د.م</text></svg>`
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#FFC244"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="220" font-family="sans-serif" font-weight="bold" fill="#1D1D1D">د.م</text></svg>`
       );
       const manifestData = {
         name: 'راصد الثمن',
@@ -3226,8 +3262,8 @@ self.addEventListener('fetch', (e) => {
         start_url: location.href,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f3f6f9',
-        theme_color: '#059669',
+        background_color: '#ffffff',
+        theme_color: '#FFC244',
         icons: [{ src: `data:image/svg+xml,${svgIcon}`, sizes: '512x512', type: 'image/svg+xml' }],
       };
       const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
