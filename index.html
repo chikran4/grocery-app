@@ -126,7 +126,7 @@
   </div>
 
   <!-- الشريط العلوي (نظيف: اسم التطبيق + زر مفتاح AI فقط) -->
-  <header class="sticky top-0 z-30 bg-emerald-600 text-white shadow-md shadow-emerald-900/10">
+  <header class="sticky top-0 z-30 bg-emerald-600 text-white shadow-md shadow-emerald-900/10 pt-[env(safe-area-inset-top)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 text-white flex items-center justify-center shrink-0">
@@ -269,20 +269,13 @@
           <input type="file" id="backupImportInput" accept="application/json,.json" class="hidden" />
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- نافذة معاينة الصورة المصغرة بالحجم الكامل -->
-  <div id="imageLightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="relative max-w-md w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
-      <img id="lightboxImage" src="" alt="معاينة الصورة" class="w-full max-h-[70vh] object-contain bg-slate-100" />
-      <div class="p-4 flex items-center justify-between gap-3 bg-white">
-        <div class="min-w-0">
-          <h4 id="lightboxTitle" class="font-extrabold text-sm text-slate-900 truncate"></h4>
-          <p id="lightboxSubtitle" class="text-xs text-slate-500 truncate"></p>
-        </div>
-        <button type="button" id="closeLightboxBtn" class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold android-ripple shrink-0">
-          إغلاق
+      <!-- إخفاء شريط رابط المتصفح وملفات PWA المستقلة -->
+      <div class="pt-4 mt-4 border-t border-slate-200">
+        <h4 class="text-xs font-black text-slate-800 mb-1">📱 تشغيل بملء الشاشة (بدون رابط المتصفح)</h4>
+        <p class="text-[11px] text-slate-500 mb-2.5">حمّل ملفات <code class="font-mono">manifest.json</code> و <code class="font-mono">sw.js</code> لرفعها على GitHub مع <code class="font-mono">index.html</code> ليختفي شريط المتصفح تماماً.</p>
+        <button type="button" id="downloadStandalonePwaBtn" class="w-full py-2.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs android-ripple">
+          تحميل manifest.json و sw.js
         </button>
       </div>
     </div>
@@ -299,6 +292,26 @@
         </button>
         <button type="button" id="confirmAcceptBtn" class="px-5 py-2.5 rounded-full text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm android-ripple">
           تأكيد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة الصورة المصغرة بالحجم الكامل (Lightbox) -->
+  <div id="imageLightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="relative max-w-md w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
+      <img id="lightboxImage" src="" alt="معاينة الصورة" class="w-full max-h-[70vh] object-contain bg-slate-100" />
+      <div class="p-4 flex items-center justify-between gap-3 bg-white">
+        <div class="min-w-0">
+          <h4 id="lightboxTitle" class="font-extrabold text-sm text-slate-900 truncate"></h4>
+          <p id="lightboxSubtitle" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <button
+          type="button"
+          id="closeLightboxBtn"
+          class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold android-ripple shrink-0"
+        >
+          إغلاق
         </button>
       </div>
     </div>
@@ -938,6 +951,7 @@
       disconnectCloudSyncBtn: document.getElementById('disconnectCloudSyncBtn'),
       backupExportBtn: document.getElementById('backupExportBtn'),
       backupImportInput: document.getElementById('backupImportInput'),
+      downloadStandalonePwaBtn: document.getElementById('downloadStandalonePwaBtn'),
       imageLightboxModal: document.getElementById('imageLightboxModal'),
       lightboxImage: document.getElementById('lightboxImage'),
       lightboxTitle: document.getElementById('lightboxTitle'),
@@ -1600,12 +1614,6 @@
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     }
 
-    function getPreviousMonthKey() {
-      const now = new Date();
-      const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      return `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`;
-    }
-
     function getMonthSpentTotal(monthKey) {
       return receipts
         .filter((r) => (r.createdAt || r.date || '').startsWith(monthKey))
@@ -1642,11 +1650,13 @@
     }
 
     function refreshFilterAndDatalistOptions() {
-      const uniqueProducts = [...new Set(records.map((r) => r.productName.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
-      const recordedStores = [...new Set(records.map((r) => r.storeName.trim()).filter(Boolean))];
+      const uniqueProducts = [...new Set(records.map((r) => (r.productName || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+      const recordedStores = [...new Set(records.map((r) => (r.storeName || '').trim()).filter(Boolean))];
       const allOrderedStores = [...recordedStores, ...MOROCCO_GROCERY_STORES.filter((s) => !recordedStores.includes(s))];
 
-      dom.productsDatalist.innerHTML = uniqueProducts.map((p) => `<option value="${escapeHtml(p)}"></option>`).join('');
+      if (dom.productsDatalist) {
+        dom.productsDatalist.innerHTML = uniqueProducts.map((p) => `<option value="${escapeHtml(p)}"></option>`).join('');
+      }
 
       if (dom.storesPopupList) {
         dom.storesPopupList.innerHTML = allOrderedStores
@@ -1657,18 +1667,20 @@
           .join('');
       }
 
-      const previousFilter = dom.storeFilterSelect.value;
-      dom.storeFilterSelect.innerHTML =
-        '<option value="">كل المتاجر</option>' +
-        recordedStores
-          .sort((a, b) => a.localeCompare(b, 'ar'))
-          .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
-          .join('');
-      if (recordedStores.includes(previousFilter)) dom.storeFilterSelect.value = previousFilter;
+      if (dom.storeFilterSelect) {
+        const previousFilter = dom.storeFilterSelect.value;
+        dom.storeFilterSelect.innerHTML =
+          '<option value="">كل المتاجر</option>' +
+          recordedStores
+            .sort((a, b) => a.localeCompare(b, 'ar'))
+            .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
+            .join('');
+        if (recordedStores.includes(previousFilter)) dom.storeFilterSelect.value = previousFilter;
+      }
 
-      const uniqueKeys = new Set(records.map((r) => `n:${r.productName.trim().toLowerCase()}`));
-      dom.statProductsCount.textContent = uniqueKeys.size;
-      dom.statStoresCount.textContent = recordedStores.length;
+      const uniqueKeys = new Set(records.map((r) => `n:${(r.productName || '').trim().toLowerCase()}`));
+      if (dom.statProductsCount) dom.statProductsCount.textContent = uniqueKeys.size;
+      if (dom.statStoresCount) dom.statStoresCount.textContent = recordedStores.length;
 
       const thisMonthSpent = getMonthSpentTotal(getCurrentMonthKey());
       if (dom.statMonthSpent) dom.statMonthSpent.textContent = formatPrice(thisMonthSpent);
@@ -1676,15 +1688,12 @@
       const uncheckedCount = shoppingList.filter((i) => !i.checked).length;
       if (dom.shoppingTabCount) dom.shoppingTabCount.textContent = uncheckedCount;
       if (dom.mobileShoppingCount) dom.mobileShoppingCount.textContent = uncheckedCount;
-      dom.historyTabCount.textContent = records.length;
-      dom.mobileHistoryCount.textContent = records.length;
+      if (dom.historyTabCount) dom.historyTabCount.textContent = records.length;
+      if (dom.mobileHistoryCount) dom.mobileHistoryCount.textContent = records.length;
       if (dom.expensesTabCount) dom.expensesTabCount.textContent = receipts.length;
       if (dom.mobileExpensesCount) dom.mobileExpensesCount.textContent = receipts.length;
     }
 
-    /**
-     * رسم منحنى تطور الثمن عبر الزمن (Sparkline) ونسبة التغير وأقل ثمن تاريخي
-     */
     function buildPriceHistoryTrackerHtml(items, currency) {
       if (!items || items.length < 2) return '';
       const chronological = [...items].sort(
@@ -1729,6 +1738,302 @@
             أقل ثمن تاريخي: <strong class="text-emerald-700">${formatPrice(minHist)} ${escapeHtml(currency)}</strong>
           </span>
         </div>
+      `;
+    }
+
+    /* =========================================================================
+     * 5. قائمة المشتريات (بسيطة، واضحة، ومناسبة للتسوق العائلي الفوري)
+     * ========================================================================= */
+
+    function addQuickManualShoppingItem(rawName, rawQty = 1) {
+      const cleanName = (rawName || '').trim();
+      if (!cleanName) return;
+
+      const qty = Math.max(1, Number(rawQty) || 1);
+      const existingItem = shoppingList.find(
+        (s) => (s.productName || '').trim().toLowerCase() === cleanName.toLowerCase() && !s.checked
+      );
+      if (existingItem) {
+        existingItem.quantity = (Number(existingItem.quantity) || 1) + qty;
+        saveShoppingListToStorage();
+        renderAll();
+        showToast(`تمت زيادة "${cleanName}" إلى ${existingItem.quantity}`, 'success');
+        return;
+      }
+
+      // البحث تلقائياً عن أرخص سعر مسجل لهذا المنتج في قاعدة بياناتك
+      const matchingRecords = records
+        .filter((r) => (r.productName || '').trim().toLowerCase() === cleanName.toLowerCase())
+        .sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+
+      const bestRec = matchingRecords[0] || null;
+      const maxPrice = matchingRecords.length > 0 ? Math.max(...matchingRecords.map((r) => Number(r.price) || 0)) : 0;
+      const unitSaving = bestRec ? Math.max(0, maxPrice - (Number(bestRec.price) || 0)) : 0;
+
+      shoppingList.unshift({
+        id: `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        recordId: bestRec?.id || '',
+        productName: bestRec ? bestRec.productName : cleanName,
+        storeName: bestRec ? bestRec.storeName : '',
+        category: bestRec ? bestRec.category || 'أخرى' : 'أخرى',
+        price: bestRec ? Number(bestRec.price) || 0 : 0,
+        unitSaving: Number(unitSaving.toFixed(2)),
+        quantity: qty,
+        currency: bestRec?.currency || 'د.م.',
+        thumbnail: bestRec?.thumbnail || '',
+        checked: false,
+      });
+
+      saveShoppingListToStorage();
+      renderAll();
+      showToast(`تمت إضافة "${cleanName}" لقائمة المشتريات`, 'success');
+    }
+
+    function addRecordToShoppingList(recordId) {
+      const rec = records.find((r) => r.id === recordId);
+      if (!rec) return;
+
+      const existingItem = shoppingList.find(
+        (s) =>
+          (s.productName || '').trim().toLowerCase() === (rec.productName || '').trim().toLowerCase() &&
+          (s.storeName || '').trim().toLowerCase() === (rec.storeName || '').trim().toLowerCase()
+      );
+      if (existingItem) {
+        existingItem.quantity = (Number(existingItem.quantity) || 1) + 1;
+        existingItem.checked = false;
+        saveShoppingListToStorage();
+        renderAll();
+        showToast(`تمت زيادة كمية "${rec.productName}" إلى ${existingItem.quantity}`, 'success');
+        return;
+      }
+
+      const sameProductPrices = records
+        .filter((r) => (r.productName || '').trim().toLowerCase() === (rec.productName || '').trim().toLowerCase())
+        .map((r) => Number(r.price) || 0);
+      const maxOtherPrice = sameProductPrices.length > 0 ? Math.max(...sameProductPrices) : Number(rec.price) || 0;
+      const unitSaving = Math.max(0, maxOtherPrice - (Number(rec.price) || 0));
+
+      shoppingList.unshift({
+        id: `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        recordId: rec.id,
+        productName: rec.productName,
+        storeName: rec.storeName,
+        category: rec.category || 'أخرى',
+        price: Number(rec.price) || 0,
+        unitSaving: Number(unitSaving.toFixed(2)),
+        quantity: 1,
+        currency: rec.currency || 'د.م.',
+        thumbnail: rec.thumbnail || '',
+        checked: false,
+      });
+
+      saveShoppingListToStorage();
+      renderAll();
+      showToast(`تمت إضافة "${rec.productName}" إلى قائمة المشتريات`, 'success');
+    }
+
+    function renderShoppingItemCard(item) {
+      const qty = Math.max(1, Number(item.quantity) || 1);
+      const unitPrice = Number(item.price) || 0;
+      const lineTotal = unitPrice * qty;
+
+      return `
+        <div class="android-card p-3.5 sm:p-4 flex items-center justify-between gap-3 transition ${item.checked ? 'opacity-60 bg-slate-50 border-slate-200/60' : 'bg-white border-slate-200'}">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <button
+              type="button"
+              data-toggle-shop-id="${escapeHtml(item.id)}"
+              aria-label="تأشير الشراء"
+              class="w-8 h-8 rounded-2xl border-2 flex items-center justify-center shrink-0 android-ripple ${item.checked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-emerald-500/70 bg-emerald-50/40 hover:bg-emerald-50'}"
+            >
+              ${item.checked ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+            </button>
+
+            ${item.thumbnail ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" class="w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0 bg-slate-100" />` : ''}
+
+            <div class="min-w-0 flex-1">
+              <h4 class="font-black text-sm sm:text-base text-slate-900 leading-snug ${item.checked ? 'line-through text-slate-500' : ''}">
+                ${escapeHtml(item.productName)}
+              </h4>
+              <div class="flex items-center gap-2 flex-wrap mt-1">
+                ${
+                  item.storeName
+                    ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800">🏪 ${escapeHtml(item.storeName)}</span>`
+                    : `<span class="text-[11px] font-bold text-slate-400">أي متجر</span>`
+                }
+                ${
+                  unitPrice > 0
+                    ? `<span class="text-xs font-black text-slate-700">${formatPrice(lineTotal)} ${escapeHtml(item.currency || 'د.م.')}</span>`
+                    : ''
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center bg-slate-100 rounded-full p-1">
+              <button type="button" data-qty-minus-id="${escapeHtml(item.id)}" aria-label="إنقاص الكمية" class="w-7 h-7 rounded-full bg-white text-slate-800 font-black text-sm shadow-2xs flex items-center justify-center android-ripple">-</button>
+              <span class="text-xs sm:text-sm font-black text-slate-900 min-w-[26px] text-center">${qty}</span>
+              <button type="button" data-qty-plus-id="${escapeHtml(item.id)}" aria-label="زيادة الكمية" class="w-7 h-7 rounded-full bg-emerald-600 text-white font-black text-sm shadow-2xs flex items-center justify-center android-ripple">+</button>
+            </div>
+
+            <button type="button" data-remove-shop-id="${escapeHtml(item.id)}" title="حذف" class="p-2 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 android-ripple">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShoppingListView() {
+      if (!dom.shoppingListView) return;
+
+      const remainingItems = shoppingList.filter((i) => !i.checked);
+      const checkedItems = shoppingList.filter((i) => i.checked);
+      const getItemTotal = (it) => (Number(it.price) || 0) * Math.max(1, Number(it.quantity) || 1);
+      const totalRemaining = remainingItems.reduce((sum, it) => sum + getItemTotal(it), 0);
+      const currency = shoppingList[0]?.currency || 'د.م.';
+
+      const quickAddFormHtml = `
+        <div class="android-card p-3.5 sm:p-4 bg-white border-emerald-200/80">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-1.5">
+              <span>🛒 قائمة المشتريات المطلوبة</span>
+              ${
+                cloudSyncUnsubscribe
+                  ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">☁️ متزامنة مع العائلة</span>`
+                  : ''
+              }
+            </h3>
+            ${
+              remainingItems.length > 0
+                ? `<span class="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800">${remainingItems.length} المتبقي</span>`
+                : ''
+            }
+          </div>
+
+          <form id="quickShoppingAddForm" class="flex items-center gap-2">
+            <input
+              type="text"
+              id="quickShoppingNameInput"
+              list="productsDatalist"
+              placeholder="اكتب ما تحتاج شراءه (حليب، خبز، زيت...)"
+              class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm font-bold bg-slate-50 focus:bg-white"
+            />
+            <button
+              type="submit"
+              class="shrink-0 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-sm android-ripple flex items-center gap-1"
+            >
+              <span>+ إضافة</span>
+            </button>
+          </form>
+        </div>
+      `;
+
+      if (shoppingList.length === 0) {
+        dom.shoppingListView.innerHTML = `
+          ${quickAddFormHtml}
+          <div class="android-card p-8 text-center">
+            <div class="w-14 h-14 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="text-base font-black text-slate-800 mb-1">القائمة فارغة حالياً</h3>
+            <p class="text-xs text-slate-500">اكتب اسم المنتج في الخانة أعلاه ليظهر فوراً في هاتفك وهاتف العائلة.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const summaryFooterHtml = `
+        <div class="android-card p-3.5 bg-slate-50/90 border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
+          <div class="text-xs text-slate-600">
+            ${
+              totalRemaining > 0
+                ? `المجموع التقديري للمتبقي: <strong class="text-emerald-700 text-sm">${formatPrice(totalRemaining)} ${escapeHtml(currency)}</strong>`
+                : `<span class="font-bold text-emerald-700">✓ تم اقتناء جميع مشتريات القائمة!</span>`
+            }
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              id="toggleStoreSplitBtn"
+              class="text-[11px] font-extrabold px-3 py-1.5 rounded-full border android-ripple ${
+                groupShoppingByStore
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+              }"
+            >
+              ${groupShoppingByStore ? 'عرض موحد' : 'تجميع حسب المتجر'}
+            </button>
+            ${
+              checkedItems.length > 0
+                ? `<button
+                    type="button"
+                    id="clearCheckedShoppingBtn"
+                    class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 android-ripple"
+                  >
+                    مسح المشتراة (${checkedItems.length})
+                  </button>`
+                : ''
+            }
+            ${
+              totalRemaining > 0 || checkedItems.some((c) => Number(c.price) > 0)
+                ? `<button
+                    type="button"
+                    id="checkoutReceiptBtn"
+                    class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white android-ripple"
+                  >
+                    🧾 حفظ كفاتورة
+                  </button>`
+                : ''
+            }
+          </div>
+        </div>
+      `;
+
+      let listContentHtml = '';
+      if (groupShoppingByStore) {
+        const byStoreMap = new Map();
+        [...remainingItems, ...checkedItems].forEach((item) => {
+          const st = (item.storeName || 'أي متجر').trim();
+          if (!byStoreMap.has(st)) byStoreMap.set(st, []);
+          byStoreMap.get(st).push(item);
+        });
+        listContentHtml = Array.from(byStoreMap.entries())
+          .map(([storeName, storeItems]) => {
+            const storeSubtotal = storeItems.reduce((s, it) => s + getItemTotal(it), 0);
+            return `
+              <div class="space-y-2">
+                <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-slate-900 text-white">
+                  <span class="text-xs font-black">🏪 ${escapeHtml(storeName)} (${storeItems.length})</span>
+                  ${storeSubtotal > 0 ? `<span class="text-xs font-black text-emerald-300">${formatPrice(storeSubtotal)} ${escapeHtml(currency)}</span>` : ''}
+                </div>
+                ${storeItems.map(renderShoppingItemCard).join('')}
+              </div>
+            `;
+          })
+          .join('');
+      } else {
+        const remainingHtml = remainingItems.map(renderShoppingItemCard).join('');
+        const checkedSectionHtml =
+          checkedItems.length > 0
+            ? `<div class="pt-2">
+                <p class="text-[11px] font-extrabold text-slate-400 px-1 mb-2">تم شراؤها (${checkedItems.length})</p>
+                <div class="space-y-2">${checkedItems.map(renderShoppingItemCard).join('')}</div>
+              </div>`
+            : '';
+        listContentHtml = `${remainingHtml}${checkedSectionHtml}`;
+      }
+
+      dom.shoppingListView.innerHTML = `
+        ${quickAddFormHtml}
+        <div class="space-y-2.5">${listContentHtml}</div>
+        ${summaryFooterHtml}
       `;
     }
 
@@ -1868,259 +2173,6 @@
         .join('');
 
       dom.comparisonView.innerHTML = groupsHtml;
-    }
-
-    /* =========================================================================
-     * 5. قائمة المشتريات + الميزانية الشهرية + تقسيم المتاجر + تحويل لفاتورة
-     * ========================================================================= */
-
-    function addRecordToShoppingList(recordId) {
-      const rec = records.find((r) => r.id === recordId);
-      if (!rec) return;
-
-      const existingItem = shoppingList.find(
-        (s) =>
-          (s.productName || '').trim().toLowerCase() === (rec.productName || '').trim().toLowerCase() &&
-          (s.storeName || '').trim().toLowerCase() === (rec.storeName || '').trim().toLowerCase()
-      );
-      if (existingItem) {
-        existingItem.quantity = (Number(existingItem.quantity) || 1) + 1;
-        existingItem.checked = false;
-        saveShoppingListToStorage();
-        renderAll();
-        showToast(`تمت زيادة كمية "${rec.productName}" إلى ${existingItem.quantity}`, 'success');
-        return;
-      }
-
-      const sameProductPrices = records
-        .filter((r) => (r.productName || '').trim().toLowerCase() === (rec.productName || '').trim().toLowerCase())
-        .map((r) => Number(r.price) || 0);
-      const maxOtherPrice = sameProductPrices.length > 0 ? Math.max(...sameProductPrices) : Number(rec.price) || 0;
-      const unitSaving = Math.max(0, maxOtherPrice - (Number(rec.price) || 0));
-
-      shoppingList.unshift({
-        id: `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        recordId: rec.id,
-        productName: rec.productName,
-        storeName: rec.storeName,
-        category: rec.category || 'أخرى',
-        price: Number(rec.price) || 0,
-        unitSaving: Number(unitSaving.toFixed(2)),
-        quantity: 1,
-        currency: rec.currency || 'د.م.',
-        thumbnail: rec.thumbnail || '',
-        checked: false,
-      });
-
-      saveShoppingListToStorage();
-      renderAll();
-      showToast(`تمت إضافة "${rec.productName}" إلى قائمة المشتريات`, 'success');
-    }
-
-    function renderShoppingItemCard(item) {
-      const qty = Math.max(1, Number(item.quantity) || 1);
-      const lineTotal = (Number(item.price) || 0) * qty;
-      const lineSaving = (Number(item.unitSaving) || 0) * qty;
-
-      return `
-        <div class="android-card p-3.5 flex items-center justify-between gap-2.5 transition ${item.checked ? 'opacity-65 bg-slate-50' : 'bg-white'}">
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <button type="button" data-toggle-shop-id="${escapeHtml(item.id)}" aria-label="تأشير الشراء" class="w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 android-ripple ${item.checked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white hover:border-emerald-500'}">
-              ${item.checked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
-            </button>
-            ${item.thumbnail ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100" />` : ''}
-            <div class="min-w-0 flex-1">
-              <h4 class="font-black text-xs sm:text-sm text-slate-900 truncate ${item.checked ? 'line-through text-slate-500' : ''}">${escapeHtml(item.productName)}</h4>
-              <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
-                <span class="text-[11px] font-extrabold text-emerald-700 truncate">${escapeHtml(item.storeName)}</span>
-                ${lineSaving > 0 ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">توفير ${formatPrice(lineSaving)}</span>` : ''}
-              </div>
-              <div class="flex items-center gap-1.5 mt-1.5">
-                <button type="button" data-qty-minus-id="${escapeHtml(item.id)}" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs flex items-center justify-center android-ripple">-</button>
-                <span class="text-xs font-black text-slate-800 min-w-[20px] text-center">${qty}</span>
-                <button type="button" data-qty-plus-id="${escapeHtml(item.id)}" class="w-6 h-6 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center android-ripple">+</button>
-                <span class="text-[10px] text-slate-400 mr-1">(${formatPrice(item.price)} للواحدة)</span>
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs sm:text-sm font-black ${item.checked ? 'text-slate-400 line-through' : 'text-slate-900'}">${formatPrice(lineTotal)} <span class="text-[11px]">${escapeHtml(item.currency || 'د.م.')}</span></span>
-            <button type="button" data-remove-shop-id="${escapeHtml(item.id)}" title="إزالة من القائمة" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 android-ripple">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderShoppingListView() {
-      if (!dom.shoppingListView) return;
-
-      if (shoppingList.length === 0) {
-        dom.shoppingListView.innerHTML = `
-          <div class="android-card p-8 text-center">
-            <div class="w-14 h-14 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-              </svg>
-            </div>
-            <h3 class="text-base font-black text-slate-800 mb-1">قائمة المشتريات فارغة</h3>
-            <p class="text-xs text-slate-500">اذهب إلى <strong>المقارنة</strong> واضغط على أيقونة السلة بجانب أي منتج لإضافته إلى قائمة التسوق.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const remainingItems = shoppingList.filter((i) => !i.checked);
-      const checkedItems = shoppingList.filter((i) => i.checked);
-      const getItemTotal = (it) => (Number(it.price) || 0) * Math.max(1, Number(it.quantity) || 1);
-      const getItemSaving = (it) => (Number(it.unitSaving) || 0) * Math.max(1, Number(it.quantity) || 1);
-
-      const totalRemaining = remainingItems.reduce((sum, it) => sum + getItemTotal(it), 0);
-      const totalSpent = checkedItems.reduce((sum, it) => sum + getItemTotal(it), 0);
-      const grandTotal = totalRemaining + totalSpent;
-      const totalSaved = shoppingList.reduce((sum, it) => sum + getItemSaving(it), 0);
-      const currency = shoppingList[0]?.currency || 'د.م.';
-
-      // احتساب المصاريف المسجلة في فواتير هذا الشهر مع السلة الحالية ضمن الميزانية الشهرية
-      const now = new Date();
-      const currentMonthReceiptsTotal = receipts
-        .filter((r) => {
-          const d = new Date(r.createdAt);
-          return !isNaN(d.getTime()) && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-        })
-        .reduce((sum, r) => sum + (Number(r.totalAmount) || 0), 0);
-
-      const effectiveMonthlySpend = currentMonthReceiptsTotal + grandTotal;
-
-      // شريط الميزانية الشهرية الذكي (Monthly Grocery Budget Bar)
-      const budgetPercent = monthlyBudget > 0 ? Math.min(100, Math.round((effectiveMonthlySpend / monthlyBudget) * 100)) : 0;
-      const budgetOver = monthlyBudget > 0 && effectiveMonthlySpend > monthlyBudget;
-      const budgetBarColor = budgetOver
-        ? 'bg-rose-600'
-        : budgetPercent >= 80
-        ? 'bg-amber-500'
-        : 'bg-emerald-600';
-
-      const budgetSectionHtml = `
-        <div class="mt-3 pt-3 border-t border-emerald-200/70">
-          <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-            <span class="text-[11px] font-extrabold text-slate-700">
-              ${
-                monthlyBudget > 0
-                  ? budgetOver
-                    ? `تجاوزت ميزانية الشهر بـ ${formatPrice(effectiveMonthlySpend - monthlyBudget)} ${escapeHtml(currency)}`
-                    : `المتبقي من ميزانية الشهر: ${formatPrice(monthlyBudget - effectiveMonthlySpend)} ${escapeHtml(currency)}`
-                  : 'حدد ميزانية التقدية الشهرية لمتابعة مصاريفك:'
-              }
-            </span>
-            <div class="flex items-center gap-1.5">
-              <input
-                type="number"
-                id="shoppingBudgetInput"
-                inputmode="decimal"
-                min="0"
-                step="10"
-                value="${monthlyBudget > 0 ? monthlyBudget : ''}"
-                placeholder="الميزانية..."
-                class="w-24 px-2.5 py-1 rounded-xl border border-slate-300 text-xs font-black text-slate-800 bg-white outline-none focus:border-emerald-500"
-              />
-              <button
-                type="button"
-                id="saveShoppingBudgetBtn"
-                class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold android-ripple"
-              >تحديد</button>
-            </div>
-          </div>
-          ${
-            monthlyBudget > 0
-              ? `<div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-                  <div class="h-full ${budgetBarColor} transition-all duration-300" style="width: ${budgetPercent}%"></div>
-                </div>
-                <p class="text-[10px] text-slate-500 mt-1">
-                  فواتير هذا الشهر (${formatPrice(currentMonthReceiptsTotal)}) + السلة الحالية (${formatPrice(grandTotal)}) = <strong>${formatPrice(effectiveMonthlySpend)} ${escapeHtml(currency)}</strong>
-                </p>`
-              : ''
-          }
-        </div>
-      `;
-
-      let listContentHtml = '';
-      if (groupShoppingByStore) {
-        const byStoreMap = new Map();
-        [...remainingItems, ...checkedItems].forEach((item) => {
-          const st = (item.storeName || 'متجر غير محدد').trim();
-          if (!byStoreMap.has(st)) byStoreMap.set(st, []);
-          byStoreMap.get(st).push(item);
-        });
-        listContentHtml = Array.from(byStoreMap.entries())
-          .map(([storeName, storeItems]) => {
-            const storeSubtotal = storeItems.reduce((s, it) => s + getItemTotal(it), 0);
-            return `
-              <div class="space-y-2">
-                <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-slate-900 text-white">
-                  <span class="text-xs font-black">🏪 ${escapeHtml(storeName)} (${storeItems.length})</span>
-                  <span class="text-xs font-black text-emerald-300">المجموع: ${formatPrice(storeSubtotal)} ${escapeHtml(currency)}</span>
-                </div>
-                ${storeItems.map(renderShoppingItemCard).join('')}
-              </div>
-            `;
-          })
-          .join('');
-      } else {
-        listContentHtml = [...remainingItems, ...checkedItems].map(renderShoppingItemCard).join('');
-      }
-
-      dom.shoppingListView.innerHTML = `
-        <div class="android-card p-4 bg-gradient-to-l from-emerald-50 to-white border-emerald-200">
-          <div class="flex items-start justify-between gap-2 flex-wrap">
-            <div>
-              <h3 class="text-sm sm:text-base font-black text-slate-900">قائمة التسوق (${remainingItems.length} متبقي من ${shoppingList.length})</h3>
-              <div class="flex items-center gap-3 flex-wrap mt-1">
-                <p class="text-xs text-slate-600">المتبقي: <strong class="text-emerald-700 text-sm">${formatPrice(totalRemaining)} ${escapeHtml(currency)}</strong></p>
-                ${totalSpent > 0 ? `<p class="text-xs text-slate-600">المؤشّر عليه: <strong class="text-slate-900">${formatPrice(totalSpent)} ${escapeHtml(currency)}</strong></p>` : ''}
-                ${totalSaved > 0 ? `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">💰 وفّرت: ${formatPrice(totalSaved)} ${escapeHtml(currency)}</span>` : ''}
-              </div>
-            </div>
-
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button
-                type="button"
-                id="checkoutReceiptBtn"
-                class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-xs android-ripple"
-              >
-                🧾 إتمام الشراء (فاتورة)
-              </button>
-              <button
-                type="button"
-                id="toggleStoreSplitBtn"
-                class="text-xs font-extrabold px-3 py-1.5 rounded-full border android-ripple ${
-                  groupShoppingByStore
-                    ? 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                }"
-              >
-                ${groupShoppingByStore ? 'عرض موحد' : 'تقسيم حسب المتجر'}
-              </button>
-              ${
-                checkedItems.length > 0
-                  ? `<button
-                      type="button"
-                      id="clearCheckedShoppingBtn"
-                      class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 android-ripple"
-                    >
-                      حذف المشتراة (${checkedItems.length})
-                    </button>`
-                  : ''
-              }
-            </div>
-          </div>
-          ${budgetSectionHtml}
-        </div>
-        <div class="space-y-2.5">${listContentHtml}</div>
-      `;
     }
 
     /**
@@ -2815,6 +2867,16 @@
       });
 
       // تفويض النقرات على البطاقات والأزرار الديناميكية
+      document.addEventListener('submit', (e) => {
+        if (e.target && e.target.id === 'quickShoppingAddForm') {
+          e.preventDefault();
+          const input = document.getElementById('quickShoppingNameInput');
+          if (input && input.value.trim()) {
+            addQuickManualShoppingItem(input.value, 1);
+          }
+        }
+      });
+
       document.addEventListener('click', (e) => {
         const addShopBtn = e.target.closest('[data-add-to-shop-id]');
         if (addShopBtn) {
@@ -3015,9 +3077,84 @@
         closeConfirmModal();
         if (typeof cb === 'function') cb();
       });
+
+      if (dom.downloadStandalonePwaBtn) {
+        dom.downloadStandalonePwaBtn.addEventListener('click', () => {
+          const svgIcon = encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="220" font-family="sans-serif" font-weight="bold" fill="#ffffff">د.م</text></svg>`
+          );
+          const manifestObj = {
+            name: 'راصد الثمن — مقارنة الأسعار وإدارة المشتريات',
+            short_name: 'راصد الثمن',
+            start_url: './',
+            scope: './',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#f3f6f9',
+            theme_color: '#059669',
+            lang: 'ar',
+            dir: 'rtl',
+            icons: [
+              {
+                src: `data:image/svg+xml,${svgIcon}`,
+                sizes: '512x512',
+                type: 'image/svg+xml',
+                purpose: 'any maskable',
+              },
+            ],
+          };
+          const swCode = `const CACHE_NAME = 'rased-al-thaman-v5';
+const ASSETS = ['./', './index.html', './manifest.json'];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {}));
+  self.skipWaiting();
+});
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+});`;
+
+          const dl = (name, text, type) => {
+            const b = new Blob([text], { type });
+            const u = URL.createObjectURL(b);
+            const a = document.createElement('a');
+            a.href = u;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(u);
+          };
+          dl('manifest.json', JSON.stringify(manifestObj, null, 2), 'application/manifest+json');
+          setTimeout(() => dl('sw.js', swCode, 'application/javascript'), 300);
+          showToast('تم تحميل manifest.json و sw.js! ارفعهما في GitHub بجانب index.html.', 'success');
+        });
+      }
+    }
+
+    function ensureInlineManifestFallback() {
+      const linkEl = document.getElementById('pwaManifestLink');
+      if (!linkEl) return;
+      const svgIcon = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="220" font-family="sans-serif" font-weight="bold" fill="#ffffff">د.م</text></svg>`
+      );
+      const manifestData = {
+        name: 'راصد الثمن',
+        short_name: 'راصد الثمن',
+        start_url: location.href,
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#f3f6f9',
+        theme_color: '#059669',
+        icons: [{ src: `data:image/svg+xml,${svgIcon}`, sizes: '512x512', type: 'image/svg+xml' }],
+      };
+      const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+      linkEl.setAttribute('href', URL.createObjectURL(blob));
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      ensureInlineManifestFallback();
       dom.recordedAtInput.value = getNowLocalDateTimeValue();
       loadAllFromStorage();
       updateApiKeyStatusUI();
