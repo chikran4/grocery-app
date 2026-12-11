@@ -9,11 +9,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="application-name" content="راصد الثمن" />
   <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
-  <title>راصد الثمن — تطبيق مقارنة أسعار المشتريات</title>
-  <!-- خط Cairo العربي العصري لدعم الواجهة العربية بوضوح -->
+  <title>راصد الثمن — مقارنة الأسعار وإدارة المشتريات</title>
+
+  <!-- خط Cairo العربي العصري -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
   <!-- تحميل Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -37,6 +39,7 @@
       },
     };
   </script>
+
   <style>
     * {
       -webkit-tap-highlight-color: transparent;
@@ -48,7 +51,6 @@
       padding-bottom: env(safe-area-inset-bottom);
       overscroll-behavior-y: contain;
     }
-    /* تأثيرات Material You للبطاقات والأزرار */
     .android-card {
       background: #ffffff;
       border-radius: 24px;
@@ -61,7 +63,6 @@
     .android-ripple:active {
       transform: scale(0.97);
     }
-    /* شريط تمرير ناعم وأنيق */
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -70,69 +71,30 @@
       background: #cbd5e1;
       border-radius: 9999px;
     }
-    /* حركات ظهور ناعمة للنوافذ المنبثقة */
     @keyframes slideUpSheet {
-      from {
-        transform: translateY(100%);
-        opacity: 0.6;
-      }
-      to {
-        transform: translateY(0);
-        opacity: 1;
-      }
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
     }
     .animate-sheet-up {
       animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    /* تأثيرات انتقال واضحة وملموسة عند السحب والتبديل بين القوائم */
     @keyframes tabSlideFromLeft {
-      0% {
-        opacity: 0.15;
-        transform: translateX(-85px) scale(0.95);
-      }
-      70% {
-        opacity: 1;
-        transform: translateX(6px) scale(1.005);
-      }
-      100% {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-      }
+      0% { opacity: 0.15; transform: translateX(-80px) scale(0.96); }
+      75% { opacity: 1; transform: translateX(5px) scale(1.003); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
     }
     @keyframes tabSlideFromRight {
-      0% {
-        opacity: 0.15;
-        transform: translateX(85px) scale(0.95);
-      }
-      70% {
-        opacity: 1;
-        transform: translateX(-6px) scale(1.005);
-      }
-      100% {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-      }
+      0% { opacity: 0.15; transform: translateX(80px) scale(0.96); }
+      75% { opacity: 1; transform: translateX(-5px) scale(1.003); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
     }
     @keyframes tabFadeIn {
-      0% {
-        opacity: 0.2;
-        transform: translateY(18px) scale(0.97);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      0% { opacity: 0.2; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .animate-slide-from-left {
-      animation: tabSlideFromLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .animate-slide-from-right {
-      animation: tabSlideFromRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .animate-tab-fade {
-      animation: tabFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    /* مؤشر جانبي يظهر أثناء السحب بالإصبع */
+    .animate-slide-from-left { animation: tabSlideFromLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-slide-from-right { animation: tabSlideFromRight 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-tab-fade { animation: tabFadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .swipe-edge-indicator {
       position: fixed;
       top: 50%;
@@ -150,7 +112,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#f3f6f9] text-slate-900 pb-24 lg:pb-8 overflow-x-hidden">
 
-  <!-- مؤشرات بصرية تظهر أثناء السحب يميناً أو يساراً على الهاتف -->
+  <!-- مؤشرات السحب الأفقي على الهاتف -->
   <div id="swipeIndicatorNext" class="swipe-edge-indicator right-3 bg-emerald-600 text-white px-3.5 py-2 rounded-full shadow-xl text-xs font-black flex items-center gap-1.5">
     <span>←</span>
     <span id="swipeNextLabel">التالي</span>
@@ -160,7 +122,7 @@
     <span>→</span>
   </div>
 
-  <!-- شريط التطبيق العلوي بنمط Android Material Top App Bar -->
+  <!-- الشريط العلوي (نظيف: اسم التطبيق + زر مفتاح AI فقط) -->
   <header class="sticky top-0 z-30 bg-emerald-600 text-white shadow-md shadow-emerald-900/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -171,32 +133,29 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight truncate">راصد الثمن</h1>
-          <p class="text-[11px] text-emerald-100 truncate">مقارنة أسعار المتاجر • Android</p>
+          <p class="text-[11px] text-emerald-100 truncate">مقارنة الأسعار وإدارة المشتريات</p>
         </div>
       </div>
 
-      <!-- أزرار الشريط العلوي -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button
-          type="button"
-          id="openApiKeyModalBtn"
-          title="إعداد مفتاح Gemini API للتحليل البصري"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 android-ripple"
-        >
-          <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-          </svg>
-          <span id="apiKeyBtnLabel">مفتاح AI</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        id="openApiKeyModalBtn"
+        title="إعداد مفتاح Gemini API والنسخ الاحتياطي"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 android-ripple shrink-0"
+      >
+        <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+        </svg>
+        <span id="apiKeyBtnLabel">مفتاح AI</span>
+      </button>
     </div>
   </header>
 
-  <!-- حاوية الإشعارات المنبثقة بنمط Android Snackbar -->
+  <!-- حاوية الإشعارات المنبثقة -->
   <div id="toastContainer" class="fixed bottom-24 lg:bottom-6 left-4 right-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- نافذة منبثقة لاختيار أشهر متاجر البقالة في المغرب (Popup) -->
+  <!-- نافذة منبثقة لأشهر متاجر البقالة في المغرب (Popup) -->
   <div id="storesPopupModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-sheet-up max-h-[82vh] flex flex-col">
       <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-3 sm:hidden"></div>
@@ -205,12 +164,7 @@
           <h3 class="text-base sm:text-lg font-black text-slate-900">أشهر متاجر البقالة في المغرب</h3>
           <p class="text-xs text-slate-500">اختر المتجر لتعبئته تلقائياً</p>
         </div>
-        <button
-          type="button"
-          id="closeStoresPopupBtn"
-          class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple"
-          aria-label="إغلاق"
-        >
+        <button type="button" id="closeStoresPopupBtn" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple" aria-label="إغلاق">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -220,7 +174,7 @@
     </div>
   </div>
 
-  <!-- نافذة إعداد مفتاح Gemini API (للتشغيل على الاستضافة أو APK) -->
+  <!-- نافذة إعداد مفتاح Gemini API والنسخ الاحتياطي الشامل -->
   <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl animate-sheet-up">
       <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden"></div>
@@ -231,16 +185,12 @@
           </svg>
         </div>
         <div>
-          <h3 class="text-base sm:text-lg font-black text-slate-900">إعداد مفتاح Gemini Vision AI</h3>
-          <p class="text-xs text-slate-500">ضروري لقراءة الصور تلقائياً عند نشر التطبيق أو تحويله لـ APK</p>
+          <h3 class="text-base sm:text-lg font-black text-slate-900">مفتاح Gemini AI وحماية البيانات</h3>
+          <p class="text-xs text-slate-500">إعداد الذكاء الاصطناعي والنسخ الاحتياطي لهاتفك</p>
         </div>
       </div>
 
-      <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-2xl border border-slate-200 mb-3">
-        احصل على مفتاح مجاني من <strong>Google AI Studio</strong> ثم الصقه هنا. يُحفظ المفتاح محلياً على هاتفك فقط.
-      </p>
-
-      <div class="mb-4">
+      <div class="mb-3">
         <label for="geminiApiKeyInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">مفتاح Gemini API Key</label>
         <input
           type="password"
@@ -252,41 +202,26 @@
       </div>
 
       <div class="flex items-center gap-2 mb-5">
-        <button
-          type="button"
-          id="saveApiKeyBtn"
-          class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm android-ripple"
-        >
+        <button type="button" id="saveApiKeyBtn" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm android-ripple">
           حفظ المفتاح
         </button>
-        <button
-          type="button"
-          id="closeApiKeyModalBtn"
-          class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm android-ripple"
-        >
+        <button type="button" id="closeApiKeyModalBtn" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm android-ripple">
           إغلاق
         </button>
       </div>
 
-      <!-- قسم النسخ الاحتياطي واسترجاع البيانات (Backup & Restore) -->
+      <!-- النسخ الاحتياطي الشامل (Backup & Restore) -->
       <div class="pt-4 border-t border-slate-200">
-        <h4 class="text-xs font-black text-slate-800 mb-1">النسخ الاحتياطي واسترجاع البيانات</h4>
-        <p class="text-[11px] text-slate-500 mb-3">احفظ نسخة من أسعارك وقائمة مشترياتك أو استرجعها في هاتف آخر.</p>
+        <h4 class="text-xs font-black text-slate-800 mb-1">حماية البيانات والنسخ الاحتياطي (Backup)</h4>
+        <p class="text-[11px] text-slate-500 mb-3">احفظ نسخة كاملة من الأسعار، قائمة المشتريات، الفواتير، والميزانية أو استرجعها في أي هاتف.</p>
         <div class="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            id="backupExportBtn"
-            class="py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs android-ripple flex items-center justify-center gap-1.5"
-          >
+          <button type="button" id="backupExportBtn" class="py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs android-ripple flex items-center justify-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             <span>حفظ نسخة</span>
           </button>
-          <label
-            for="backupImportInput"
-            class="cursor-pointer py-2.5 px-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs android-ripple flex items-center justify-center gap-1.5"
-          >
+          <label for="backupImportInput" class="cursor-pointer py-2.5 px-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs android-ripple flex items-center justify-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
@@ -298,7 +233,7 @@
     </div>
   </div>
 
-  <!-- نافذة معاينة الصورة المصغرة بالحجم الكامل (Lightbox) -->
+  <!-- نافذة معاينة الصورة المصغرة بالحجم الكامل -->
   <div id="imageLightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="relative max-w-md w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
       <img id="lightboxImage" src="" alt="معاينة الصورة" class="w-full max-h-[70vh] object-contain bg-slate-100" />
@@ -307,45 +242,33 @@
           <h4 id="lightboxTitle" class="font-extrabold text-sm text-slate-900 truncate"></h4>
           <p id="lightboxSubtitle" class="text-xs text-slate-500 truncate"></p>
         </div>
-        <button
-          type="button"
-          id="closeLightboxBtn"
-          class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold android-ripple shrink-0"
-        >
+        <button type="button" id="closeLightboxBtn" class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold android-ripple shrink-0">
           إغلاق
         </button>
       </div>
     </div>
   </div>
 
-  <!-- نافذة التأكيد المخصصة (Android Dialog) -->
+  <!-- نافذة التأكيد المخصصة -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
       <h3 id="confirmTitle" class="text-lg font-extrabold text-slate-900 mb-2">تأكيد الإجراء</h3>
       <p id="confirmMessage" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
       <div class="flex items-center justify-end gap-2.5">
-        <button
-          type="button"
-          id="confirmCancelBtn"
-          class="px-4 py-2.5 rounded-full text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 android-ripple"
-        >
+        <button type="button" id="confirmCancelBtn" class="px-4 py-2.5 rounded-full text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 android-ripple">
           إلغاء
         </button>
-        <button
-          type="button"
-          id="confirmAcceptBtn"
-          class="px-5 py-2.5 rounded-full text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm android-ripple"
-        >
-          تأكيد الحذف
+        <button type="button" id="confirmAcceptBtn" class="px-5 py-2.5 rounded-full text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm android-ripple">
+          تأكيد
         </button>
       </div>
     </div>
   </div>
 
-  <!-- المحتوى الرئيسي للتطبيق -->
+  <!-- المحتوى الرئيسي -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6">
 
-    <!-- شريط الملخص السريع بنمط بطاقات أندرويد القابلة للتمرير أفقياً -->
+    <!-- بطاقات الملخص السريع -->
     <section class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-5">
       <div class="android-card p-3 sm:p-4 flex flex-col justify-between">
         <span class="text-[11px] font-bold text-slate-500">المنتجات المسجلة</span>
@@ -364,17 +287,17 @@
       </div>
 
       <div class="android-card p-3 sm:p-4 flex flex-col justify-between">
-        <span class="text-[11px] font-bold text-slate-500">إجمالي التسجيلات</span>
+        <span class="text-[11px] font-bold text-slate-500">مصاريف هذا الشهر</span>
         <div class="flex items-baseline justify-between mt-1">
-          <span id="headerTotalCount" class="text-lg sm:text-2xl font-black text-emerald-600">0</span>
-          <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">سعر</span>
+          <span id="statMonthSpent" class="text-base sm:text-xl font-black text-emerald-600 truncate">0.00</span>
+          <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">د.م.</span>
         </div>
       </div>
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
 
-      <!-- قسم إضافة منتج ومسح الثمن (يظهر كـ Tab رئيسي على الهاتف أو عمود جانبي على الشاشات الكبيرة) -->
+      <!-- العمود الأيمن: نموذج تسجيل الثمن -->
       <section id="addSectionPanel" class="lg:col-span-5 android-card p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4">
           <div>
@@ -383,11 +306,7 @@
             </span>
             <h2 id="formTitle" class="text-lg sm:text-xl font-black text-slate-900">إضافة ثمن منتج</h2>
           </div>
-          <button
-            type="button"
-            id="resetFormBtn"
-            class="text-xs font-extrabold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-full android-ripple"
-          >
+          <button type="button" id="resetFormBtn" class="text-xs font-extrabold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-full android-ripple">
             جديد
           </button>
         </div>
@@ -395,7 +314,7 @@
         <form id="priceForm" class="space-y-4">
           <input type="hidden" id="editingId" value="" />
 
-          <!-- بطاقة الكاميرا الذكية (Vision AI) -->
+          <!-- الكاميرا الذكية Vision AI -->
           <div class="bg-gradient-to-br from-emerald-50/90 to-teal-50/70 border border-emerald-200/90 rounded-3xl p-4">
             <div class="flex items-center justify-between gap-2 mb-3">
               <div>
@@ -403,17 +322,13 @@
                   <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                   <span>قراءة الثمن بالذكاء الاصطناعي (Vision AI)</span>
                 </p>
-                <p class="text-[11px] text-emerald-800/80">التقط صورة لبطاقة الرف ليقرأ الثمن والاسم ويحفظ صورة مصغرة</p>
+                <p class="text-[11px] text-emerald-800/80">التقط صورة لبطاقة الرف ليقرأ الثمن والوزن والاسم تلقائياً</p>
               </div>
               <span id="imageSizeBadge" class="hidden text-[10px] font-extrabold bg-white text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0"></span>
             </div>
 
-            <!-- أزرار كبيرة مريحة للإبهام على أندرويد -->
             <div class="grid grid-cols-2 gap-2.5">
-              <label
-                for="cameraInput"
-                class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-emerald-600/20 android-ripple"
-              >
+              <label for="cameraInput" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-emerald-600/20 android-ripple">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -422,10 +337,7 @@
               </label>
               <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
 
-              <label
-                for="galleryInput"
-                class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-extrabold android-ripple"
-              >
+              <label for="galleryInput" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-extrabold android-ripple">
                 <svg class="w-5 h-5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
@@ -437,28 +349,15 @@
             <!-- معاينة الصورة المصغرة -->
             <div id="imagePreviewWrapper" class="hidden relative mt-3 rounded-2xl overflow-hidden bg-white border border-emerald-200 p-2.5">
               <div class="flex items-center gap-3">
-                <img
-                  id="imagePreview"
-                  src=""
-                  alt="معاينة الصورة المصغرة"
-                  class="w-20 h-20 object-cover rounded-2xl border border-slate-200 shrink-0 bg-slate-100"
-                />
+                <img id="imagePreview" src="" alt="معاينة الصورة المصغرة" class="w-20 h-20 object-cover rounded-2xl border border-slate-200 shrink-0 bg-slate-100" />
                 <div class="min-w-0 flex-1">
                   <p class="text-xs font-extrabold text-slate-800 mb-0.5">الصورة المصغرة المحفوظة</p>
                   <p id="imageDimensionsText" class="text-[11px] text-slate-500 mb-2"></p>
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      id="reAnalyzeVisionBtn"
-                      class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 android-ripple"
-                    >
+                    <button type="button" id="reAnalyzeVisionBtn" class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 android-ripple">
                       إعادة التحليل
                     </button>
-                    <button
-                      type="button"
-                      id="removeImageBtn"
-                      class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 android-ripple"
-                    >
+                    <button type="button" id="removeImageBtn" class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 android-ripple">
                       حذف
                     </button>
                   </div>
@@ -466,36 +365,26 @@
               </div>
             </div>
 
-            <!-- حالة التحليل البصري Vision AI -->
+            <!-- حالة التحليل البصري -->
             <div id="visionStatusBox" class="hidden mt-3 rounded-2xl bg-white border border-emerald-200 p-3 text-xs shadow-xs">
               <div class="flex items-center justify-between gap-2">
                 <span id="visionStatusLabel" class="font-extrabold text-emerald-700">جاري تحليل الصورة بالذكاء الاصطناعي...</span>
                 <div class="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    id="cancelVisionBtn"
-                    class="hidden px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold android-ripple"
-                  >
+                  <button type="button" id="cancelVisionBtn" class="hidden px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold android-ripple">
                     إلغاء
                   </button>
                   <span id="visionSpinner" class="w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></span>
                 </div>
               </div>
               <div id="visionKeyHintBox" class="hidden mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span id="visionErrorDetailText" class="text-[11px] text-slate-600">تحتاج لإدخال مفتاح Gemini API المجاني للتشغيل خارج المحرر:</span>
-                <button
-                  type="button"
-                  id="inlineConfigureApiKeyBtn"
-                  class="shrink-0 px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold android-ripple"
-                >
+                <span id="visionErrorDetailText" class="text-[11px] text-slate-600">تحتاج لإدخال مفتاح Gemini API المجاني:</span>
+                <button type="button" id="inlineConfigureApiKeyBtn" class="shrink-0 px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold android-ripple">
                   إضافة المفتاح
                 </button>
               </div>
               <div id="visionResultDetails" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 space-y-2">
                 <p id="visionSummaryText" class="text-xs font-semibold text-slate-700 bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-100"></p>
-                <div id="visionCandidatesBox" class="hidden flex flex-wrap items-center gap-1.5">
-                  <span class="text-[11px] font-bold text-slate-500">أثمنة مقترحة:</span>
-                </div>
+                <div id="visionCandidatesBox" class="hidden flex flex-wrap items-center gap-1.5"></div>
               </div>
             </div>
           </div>
@@ -505,11 +394,7 @@
             <label for="categorySelect" class="block text-xs font-extrabold text-slate-700 mb-1.5">
               نوع المنتج (الفئة) <span class="text-rose-500">*</span>
             </label>
-            <select
-              id="categorySelect"
-              required
-              class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm font-extrabold text-slate-800 bg-white transition"
-            >
+            <select id="categorySelect" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm font-extrabold text-slate-800 bg-white transition">
               <option value="حليب ومشتقاته">🥛 حليب ومشتقاته (حليب، ياغورت، جبن، زبدة)</option>
               <option value="عصائر ومشروبات">🧃 عصائر ومشروبات (عصير، ماء، مشروبات غازية)</option>
               <option value="صابون ومواد التنظيف">🧴 صابون ومواد التنظيف (صابون آلة الغسيل، جافيل، منظفات)</option>
@@ -532,23 +417,19 @@
               id="productName"
               list="productsDatalist"
               required
-              placeholder="مثال: زيت الزيتون 1 لتر، حليب، قهوة..."
+              placeholder="مثال: زيت الزيتون، حليب، صابون الغسيل..."
               class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-semibold transition bg-white"
             />
             <datalist id="productsDatalist"></datalist>
           </div>
 
-          <!-- اسم المتجر + زر فتح القائمة المنبثقة لأشهر متاجر المغرب -->
+          <!-- اسم المتجر + زر القائمة المنبثقة -->
           <div>
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <label for="storeName" class="block text-xs font-extrabold text-slate-700">
                 اسم المتجر <span class="text-rose-500">*</span>
               </label>
-              <button
-                type="button"
-                id="openStoresPopupBtn"
-                class="inline-flex items-center gap-1 text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 android-ripple"
-              >
+              <button type="button" id="openStoresPopupBtn" class="inline-flex items-center gap-1 text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 android-ripple">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
@@ -581,11 +462,7 @@
                   placeholder="0.00"
                   class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-base font-black text-emerald-700 transition bg-white"
                 />
-                <select
-                  id="currencySelect"
-                  aria-label="العملة"
-                  class="mr-2 px-3 py-3 rounded-2xl border border-slate-300 bg-slate-50 text-xs font-black text-slate-800 focus:border-emerald-500 outline-none"
-                >
+                <select id="currencySelect" aria-label="العملة" class="mr-2 px-3 py-3 rounded-2xl border border-slate-300 bg-slate-50 text-xs font-black text-slate-800 focus:border-emerald-500 outline-none">
                   <option value="د.م." selected>د.م.</option>
                   <option value="ر.س">ر.س</option>
                   <option value="ج.م">ج.م</option>
@@ -601,16 +478,11 @@
               <label for="recordedAtInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
                 التاريخ والوقت
               </label>
-              <input
-                type="datetime-local"
-                id="recordedAtInput"
-                required
-                class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs font-bold text-slate-700 transition bg-white"
-              />
+              <input type="datetime-local" id="recordedAtInput" required class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs font-bold text-slate-700 transition bg-white" />
             </div>
           </div>
 
-          <!-- حاسبة الوزن / الحجم لحساب الثمن الحقيقي للوحدة (Unit Price) -->
+          <!-- حاسبة الثمن بالوحدة / الوزن الحقيقي (Unit Price Calculator) -->
           <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3">
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <label for="unitAmountInput" class="text-xs font-extrabold text-slate-700">
@@ -628,11 +500,7 @@
                 placeholder="مثال: 1 أو 500..."
                 class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none text-xs sm:text-sm font-bold bg-white"
               />
-              <select
-                id="unitTypeSelect"
-                aria-label="وحدة القياس"
-                class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 focus:border-emerald-500 outline-none"
-              >
+              <select id="unitTypeSelect" aria-label="وحدة القياس" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 focus:border-emerald-500 outline-none">
                 <option value="">بدون وحدة</option>
                 <option value="L">لتر (L)</option>
                 <option value="ml">مل (ml)</option>
@@ -646,22 +514,13 @@
           <!-- ملاحظة اختيارية -->
           <div>
             <label for="notesInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">
-              ملاحظة (عرض خاص، وزن، إلخ)
+              ملاحظة (عرض خاص، ماركة، إلخ)
             </label>
-            <input
-              type="text"
-              id="notesInput"
-              placeholder="مثال: تخفيض نهاية الأسبوع، عبوة 500غ..."
-              class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm transition bg-white"
-            />
+            <input type="text" id="notesInput" placeholder="مثال: تخفيض الجمعة، عبوة عائلية..." class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm transition bg-white" />
           </div>
 
-          <!-- زر الحفظ الرئيسي -->
-          <button
-            type="submit"
-            id="submitBtn"
-            class="w-full py-3.5 px-5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base shadow-lg shadow-emerald-600/25 android-ripple flex items-center justify-center gap-2"
-          >
+          <!-- زر الحفظ -->
+          <button type="submit" id="submitBtn" class="w-full py-3.5 px-5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base shadow-lg shadow-emerald-600/25 android-ripple flex items-center justify-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
@@ -670,10 +529,10 @@
         </form>
       </section>
 
-      <!-- قسم مقارنة الأسعار بين المتاجر + قائمة المشتريات + السجل الكامل -->
+      <!-- العمود الأيسر: المقارنة، قائمة المشتريات، المصاريف والفواتير، السجل -->
       <section id="resultsSectionPanel" class="lg:col-span-7 space-y-4">
 
-        <!-- بطاقة البحث والتصفية -->
+        <!-- بطاقة البحث والتصفية والتبويبات -->
         <div class="android-card p-3.5 sm:p-5">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
             <div class="sm:col-span-5 relative">
@@ -689,11 +548,7 @@
             </div>
 
             <div class="sm:col-span-4">
-              <select
-                id="categoryFilterSelect"
-                aria-label="تصفية حسب نوع المنتج"
-                class="w-full px-3.5 py-2.5 rounded-full border border-slate-300 focus:border-emerald-500 outline-none text-xs sm:text-sm font-extrabold text-slate-700 bg-slate-50 focus:bg-white transition"
-              >
+              <select id="categoryFilterSelect" aria-label="تصفية حسب نوع المنتج" class="w-full px-3.5 py-2.5 rounded-full border border-slate-300 focus:border-emerald-500 outline-none text-xs sm:text-sm font-extrabold text-slate-700 bg-slate-50 focus:bg-white transition">
                 <option value="">كل الأنواع (الفئات)</option>
                 <option value="حليب ومشتقاته">🥛 حليب ومشتقاته</option>
                 <option value="عصائر ومشروبات">🧃 عصائر ومشروبات</option>
@@ -708,35 +563,30 @@
             </div>
 
             <div class="sm:col-span-3">
-              <select
-                id="storeFilterSelect"
-                aria-label="تصفية حسب المتجر"
-                class="w-full px-3.5 py-2.5 rounded-full border border-slate-300 focus:border-emerald-500 outline-none text-xs sm:text-sm font-extrabold text-slate-700 bg-slate-50 focus:bg-white transition"
-              >
+              <select id="storeFilterSelect" aria-label="تصفية حسب المتجر" class="w-full px-3.5 py-2.5 rounded-full border border-slate-300 focus:border-emerald-500 outline-none text-xs sm:text-sm font-extrabold text-slate-700 bg-slate-50 focus:bg-white transition">
                 <option value="">كل المتاجر</option>
               </select>
             </div>
           </div>
 
-          <!-- شريط أزرار سريعة لفرز المنتجات حسب النوع -->
-          <div id="categoryQuickPills" class="flex items-center gap-1.5 overflow-x-auto pt-3 mt-3 border-t border-slate-100 pb-1">
-            <button type="button" data-cat-pill="" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-600 text-white android-ripple">الكل</button>
-            <button type="button" data-cat-pill="حليب ومشتقاته" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🥛 حليب</button>
-            <button type="button" data-cat-pill="عصائر ومشروبات" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧃 عصائر</button>
-            <button type="button" data-cat-pill="صابون ومواد التنظيف" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧴 صابون وتنظيف</button>
-            <button type="button" data-cat-pill="مواد غذائية أساسية" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🛒 مواد غذائية</button>
-            <button type="button" data-cat-pill="قهوة وشاي وفطور" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">☕ قهوة وشاي</button>
-            <button type="button" data-cat-pill="عناية شخصية ونظافة" class="cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧼 عناية شخصية</button>
+          <!-- أزرار تصفية سريعة حسب الفئة -->
+          <div id="categoryQuickPills" class="flex items-center gap-1.5 overflow-x-auto pt-3 pb-1">
+            <button type="button" data-pill-category="" class="shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-600 text-white android-ripple">الكل</button>
+            <button type="button" data-pill-category="حليب ومشتقاته" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🥛 حليب</button>
+            <button type="button" data-pill-category="عصائر ومشروبات" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧃 عصائر</button>
+            <button type="button" data-pill-category="صابون ومواد التنظيف" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧴 صابون</button>
+            <button type="button" data-pill-category="مواد غذائية أساسية" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🛒 مواد غذائية</button>
+            <button type="button" data-pill-category="قهوة وشاي وفطور" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">☕ قهوة وشاي</button>
           </div>
 
-          <!-- تبويبات التبديل السريع للشاشات الكبيرة -->
+          <!-- تبويبات الشاشات الكبيرة -->
           <div class="hidden lg:flex items-center gap-2 mt-3 pt-3 border-t border-slate-100">
             <button
               type="button"
               id="tabCompareBtn"
               class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-emerald-600 text-white shadow-xs android-ripple flex items-center justify-center gap-2"
             >
-              <span>مقارنة الأسعار بالمنتج</span>
+              <span>المقارنة</span>
             </button>
 
             <button
@@ -744,7 +594,7 @@
               id="tabShoppingBtn"
               class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
             >
-              <span>قائمة المشتريات (<span id="shoppingTabCount">0</span>)</span>
+              <span>المشتريات (<span id="shoppingTabCount">0</span>)</span>
             </button>
 
             <button
@@ -752,7 +602,15 @@
               id="tabHistoryBtn"
               class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
             >
-              <span>السجل الزمني (<span id="historyTabCount">0</span>)</span>
+              <span>السجل (<span id="historyTabCount">0</span>)</span>
+            </button>
+
+            <button
+              type="button"
+              id="tabExpensesBtn"
+              class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
+            >
+              <span>المصاريف (<span id="expensesTabCount">0</span>)</span>
             </button>
           </div>
         </div>
@@ -765,6 +623,9 @@
 
         <!-- قسم سجل التسجيلات الزمني الكامل -->
         <div id="historyView" class="hidden space-y-3"></div>
+
+        <!-- قسم إحصائيات المصاريف والفواتير -->
+        <div id="expensesView" class="hidden space-y-3.5"></div>
 
       </section>
     </div>
@@ -786,18 +647,18 @@
 
   <!-- شريط التنقل السفلي الخاص بهواتف أندرويد (Android Material 3 Navigation Bar) -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] pb-[env(safe-area-inset-bottom)]">
-    <div class="grid grid-cols-4 h-16 max-w-md mx-auto px-1">
+    <div class="grid grid-cols-5 h-16 max-w-md mx-auto px-1">
       <button
         type="button"
         data-mobile-nav="add"
         class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-emerald-700 font-extrabold"
       >
-        <span class="nav-pill px-3.5 py-1 rounded-full bg-emerald-100 transition-colors">
+        <span class="nav-pill px-2.5 py-1 rounded-full bg-emerald-100 transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
         </span>
-        <span class="text-[10px]">تسجيل ثمن</span>
+        <span class="text-[10px]">تسجيل</span>
       </button>
 
       <button
@@ -805,7 +666,7 @@
         data-mobile-nav="compare"
         class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-bold"
       >
-        <span class="nav-pill px-3.5 py-1 rounded-full bg-transparent transition-colors">
+        <span class="nav-pill px-2.5 py-1 rounded-full bg-transparent transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
@@ -818,12 +679,12 @@
         data-mobile-nav="shopping"
         class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-bold"
       >
-        <span class="nav-pill px-3.5 py-1 rounded-full bg-transparent transition-colors">
+        <span class="nav-pill px-2.5 py-1 rounded-full bg-transparent transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
         </span>
-        <span class="text-[10px]">المشتريات (<span id="mobileShoppingCount">0</span>)</span>
+        <span class="text-[10px]">السلة (<span id="mobileShoppingCount">0</span>)</span>
       </button>
 
       <button
@@ -831,20 +692,33 @@
         data-mobile-nav="history"
         class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-bold"
       >
-        <span class="nav-pill px-3.5 py-1 rounded-full bg-transparent transition-colors">
+        <span class="nav-pill px-2.5 py-1 rounded-full bg-transparent transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </span>
         <span class="text-[10px]">السجل (<span id="mobileHistoryCount">0</span>)</span>
       </button>
+
+      <button
+        type="button"
+        data-mobile-nav="expenses"
+        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-bold"
+      >
+        <span class="nav-pill px-2.5 py-1 rounded-full bg-transparent transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+          </svg>
+        </span>
+        <span class="text-[10px]">المصاريف (<span id="mobileExpensesCount">0</span>)</span>
+      </button>
     </div>
   </nav>
 
-  <!-- تذييل الصفحة -->
+  <!-- التذييل -->
   <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span>جميع البيانات والصور المصغرة محفوظة محلياً على جهازك لسرعة التصفح والخصوصية.</span>
+      <span>جميع البيانات والصور المصغرة والفواتير محفوظة محلياً على جهازك.</span>
       <span id="storageUsageBadge" class="font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">مساحة التخزين: 0 KB</span>
     </div>
   </footer>
@@ -852,12 +726,13 @@
   <script>
     /**
      * =========================================================================
-     * تطبيق راصد الثمن — إصدار أندرويد (PWA + Material You UI + Vision AI)
+     * تطبيق راصد الثمن — مقارنة الأسعار + حاسبة الوحدات + تتبع التضخم + المصاريف
      * =========================================================================
      */
 
     const STORAGE_KEY = 'rased_al_thaman_records_v1';
     const SHOPPING_LIST_KEY = 'rased_al_thaman_shopping_list_v1';
+    const RECEIPTS_STORAGE_KEY = 'rased_al_thaman_receipts_v1';
     const BUDGET_STORAGE_KEY = 'rased_al_thaman_budget_v1';
     const API_KEY_STORAGE_KEY = 'rased_al_thaman_gemini_key_v1';
     const THUMBNAIL_MAX_SIZE = 320;
@@ -895,8 +770,10 @@
       'السوق الأسبوعي / المركزي',
     ];
 
+    // حالة التطبيق
     let records = [];
     let shoppingList = [];
+    let receipts = [];
     let monthlyBudget = 0;
     let groupShoppingByStore = false;
     let currentThumbnailDataUrl = '';
@@ -907,6 +784,7 @@
     let activeMobileNav = 'add';
     let pendingConfirmCallback = null;
 
+    // عناصر الواجهة
     const dom = {
       priceForm: document.getElementById('priceForm'),
       editingId: document.getElementById('editingId'),
@@ -958,15 +836,19 @@
       tabHistoryBtn: document.getElementById('tabHistoryBtn'),
       historyTabCount: document.getElementById('historyTabCount'),
       mobileHistoryCount: document.getElementById('mobileHistoryCount'),
+      tabExpensesBtn: document.getElementById('tabExpensesBtn'),
+      expensesTabCount: document.getElementById('expensesTabCount'),
+      mobileExpensesCount: document.getElementById('mobileExpensesCount'),
       comparisonView: document.getElementById('comparisonView'),
       shoppingListView: document.getElementById('shoppingListView'),
       historyView: document.getElementById('historyView'),
+      expensesView: document.getElementById('expensesView'),
       addSectionPanel: document.getElementById('addSectionPanel'),
       resultsSectionPanel: document.getElementById('resultsSectionPanel'),
       androidQuickCameraFab: document.getElementById('androidQuickCameraFab'),
       statProductsCount: document.getElementById('statProductsCount'),
       statStoresCount: document.getElementById('statStoresCount'),
-      headerTotalCount: document.getElementById('headerTotalCount'),
+      statMonthSpent: document.getElementById('statMonthSpent'),
       storageUsageBadge: document.getElementById('storageUsageBadge'),
       openApiKeyModalBtn: document.getElementById('openApiKeyModalBtn'),
       apiKeyStatusDot: document.getElementById('apiKeyStatusDot'),
@@ -989,6 +871,10 @@
       confirmAcceptBtn: document.getElementById('confirmAcceptBtn'),
       toastContainer: document.getElementById('toastContainer'),
     };
+
+    /* =========================================================================
+     * 1. دوال مساعدة للتنسيق والتاريخ والتخزين
+     * ========================================================================= */
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
@@ -1023,91 +909,9 @@
       }
     }
 
-    function loadRecordsFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        records = Array.isArray(parsed) ? parsed : [];
-      } catch (err) {
-        console.error('خطأ في قراءة السجلات:', err);
-        records = [];
-      }
-      try {
-        const rawShopping = localStorage.getItem(SHOPPING_LIST_KEY);
-        const parsedShopping = rawShopping ? JSON.parse(rawShopping) : [];
-        shoppingList = Array.isArray(parsedShopping) ? parsedShopping : [];
-      } catch (err) {
-        console.error('خطأ في قراءة قائمة المشتريات:', err);
-        shoppingList = [];
-      }
-      try {
-        monthlyBudget = parseFloat(localStorage.getItem(BUDGET_STORAGE_KEY) || '0') || 0;
-      } catch {
-        monthlyBudget = 0;
-      }
-      updateStorageBadge();
-    }
-
-    function saveShoppingListToStorage() {
-      try {
-        localStorage.setItem(SHOPPING_LIST_KEY, JSON.stringify(shoppingList));
-      } catch (err) {
-        console.error('خطأ في حفظ قائمة المشتريات:', err);
-      }
-    }
-
-    function saveBudgetToStorage(val) {
-      monthlyBudget = Math.max(0, Number(val) || 0);
-      try {
-        localStorage.setItem(BUDGET_STORAGE_KEY, String(monthlyBudget));
-      } catch {}
-    }
-
-    /**
-     * حساب الثمن المعياري للوحدة (1 لتر / 1 كغ / 1 حبة) للمقارنة العادلة بين الأحجام
-     */
-    function computeNormalizedUnitPrice(price, unitAmount, unitType) {
-      const p = Number(price);
-      const amt = Number(unitAmount);
-      if (!p || p <= 0 || !amt || amt <= 0 || !unitType) return null;
-
-      if (unitType === 'L') {
-        return { unitPrice: p / amt, baseLabel: 'لتر', rawLabel: `${amt} لتر` };
-      }
-      if (unitType === 'ml') {
-        return { unitPrice: p / (amt / 1000), baseLabel: 'لتر', rawLabel: `${amt} مل` };
-      }
-      if (unitType === 'kg') {
-        return { unitPrice: p / amt, baseLabel: 'كغ', rawLabel: `${amt} كغ` };
-      }
-      if (unitType === 'g') {
-        return { unitPrice: p / (amt / 1000), baseLabel: 'كغ', rawLabel: `${amt} غ` };
-      }
-      if (unitType === 'pcs') {
-        return { unitPrice: p / amt, baseLabel: 'حبة', rawLabel: `${amt} حبة` };
-      }
-      return null;
-    }
-
-    function updateUnitPriceLivePreview() {
-      if (!dom.unitPriceLivePreview) return;
-      const calc = computeNormalizedUnitPrice(
-        dom.priceInput.value,
-        dom.unitAmountInput.value,
-        dom.unitTypeSelect.value
-      );
-      if (calc) {
-        const cur = dom.currencySelect.value || 'د.م.';
-        dom.unitPriceLivePreview.textContent = `= ${formatPrice(calc.unitPrice)} ${cur} / ${calc.baseLabel}`;
-      } else {
-        dom.unitPriceLivePreview.textContent = '';
-      }
-    }
-
     function formatPrice(value) {
       const num = Number(value);
-      if (isNaN(num)) return '0.00';
-      return num.toFixed(2);
+      return isNaN(num) ? '0.00' : num.toFixed(2);
     }
 
     function estimateDataUrlBytes(dataUrl) {
@@ -1123,9 +927,6 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
-    /**
-     * نظام الإشعارات المنبثقة (Snackbar) ونافذة التأكيد المخصصة
-     */
     function showToast(message, type = 'info') {
       const toast = document.createElement('div');
       const styles = {
@@ -1157,25 +958,71 @@
       pendingConfirmCallback = null;
     }
 
-    /**
-     * إدارة التخزين المحلي (localStorage) للبيانات ومفتاح Gemini API
-     */
+    function loadAllFromStorage() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        records = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        records = [];
+      }
+      try {
+        const parsedShop = JSON.parse(localStorage.getItem(SHOPPING_LIST_KEY) || '[]');
+        shoppingList = Array.isArray(parsedShop) ? parsedShop : [];
+      } catch {
+        shoppingList = [];
+      }
+      try {
+        const parsedReceipts = JSON.parse(localStorage.getItem(RECEIPTS_STORAGE_KEY) || '[]');
+        receipts = Array.isArray(parsedReceipts) ? parsedReceipts : [];
+      } catch {
+        receipts = [];
+      }
+      try {
+        monthlyBudget = parseFloat(localStorage.getItem(BUDGET_STORAGE_KEY) || '0') || 0;
+      } catch {
+        monthlyBudget = 0;
+      }
+      updateStorageBadge();
+    }
+
     function saveRecordsToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
         updateStorageBadge();
         return true;
-      } catch (err) {
-        console.error('خطأ في حفظ السجلات:', err);
-        showToast('تعذر الحفظ: مساحة التخزين ممتلئة، احذف بعض الصور القديمة.', 'error');
+      } catch {
+        showToast('تعذر الحفظ: مساحة التخزين ممتلئة.', 'error');
         return false;
       }
     }
 
+    function saveShoppingListToStorage() {
+      try {
+        localStorage.setItem(SHOPPING_LIST_KEY, JSON.stringify(shoppingList));
+      } catch {}
+    }
+
+    function saveReceiptsToStorage() {
+      try {
+        localStorage.setItem(RECEIPTS_STORAGE_KEY, JSON.stringify(receipts));
+        updateStorageBadge();
+      } catch {}
+    }
+
+    function saveBudgetToStorage(val) {
+      monthlyBudget = Math.max(0, Number(val) || 0);
+      try {
+        localStorage.setItem(BUDGET_STORAGE_KEY, String(monthlyBudget));
+      } catch {}
+    }
+
     function updateStorageBadge() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || '';
-        const bytes = new Blob([raw]).size;
+        const totalStr =
+          (localStorage.getItem(STORAGE_KEY) || '') +
+          (localStorage.getItem(RECEIPTS_STORAGE_KEY) || '') +
+          (localStorage.getItem(SHOPPING_LIST_KEY) || '');
+        const bytes = new Blob([totalStr]).size;
         dom.storageUsageBadge.textContent = `مساحة التخزين: ${formatBytes(bytes)}`;
       } catch {
         dom.storageUsageBadge.textContent = 'مساحة التخزين: متاحة';
@@ -1193,28 +1040,52 @@
     function updateApiKeyStatusUI() {
       const key = getStoredGeminiApiKey();
       if (key) {
-        dom.apiKeyStatusDot.classList.remove('bg-amber-300');
-        dom.apiKeyStatusDot.classList.add('bg-emerald-300');
+        dom.apiKeyStatusDot.classList.replace('bg-amber-300', 'bg-emerald-300');
         dom.apiKeyBtnLabel.textContent = 'AI جاهز';
       } else {
-        dom.apiKeyStatusDot.classList.remove('bg-emerald-300');
-        dom.apiKeyStatusDot.classList.add('bg-amber-300');
+        dom.apiKeyStatusDot.classList.replace('bg-emerald-300', 'bg-amber-300');
         dom.apiKeyBtnLabel.textContent = 'مفتاح AI';
       }
     }
 
-    /**
-     * ضغط الصورة إلى نسختين:
-     * 1) صورة مصغرة خفيفة جداً للتخزين في المتصفح (THUMBNAIL_MAX_SIZE)
-     * 2) نسخة متوسطة الدقة لإرسالها بسرعة إلى Vision AI (ANALYSIS_MAX_SIZE)
-     */
+    /* =========================================================================
+     * 2. حاسبة الثمن بالوحدة / الوزن الحقيقي (Unit Price Calculator)
+     * ========================================================================= */
+
+    function computeNormalizedUnitPrice(price, unitAmount, unitType) {
+      const p = Number(price);
+      const amt = Number(unitAmount);
+      if (!p || p <= 0 || !amt || amt <= 0 || !unitType) return null;
+
+      if (unitType === 'L') return { unitPrice: p / amt, baseLabel: 'لتر', rawLabel: `${amt} لتر` };
+      if (unitType === 'ml') return { unitPrice: p / (amt / 1000), baseLabel: 'لتر', rawLabel: `${amt} مل` };
+      if (unitType === 'kg') return { unitPrice: p / amt, baseLabel: 'كغ', rawLabel: `${amt} كغ` };
+      if (unitType === 'g') return { unitPrice: p / (amt / 1000), baseLabel: 'كغ', rawLabel: `${amt} غ` };
+      if (unitType === 'pcs') return { unitPrice: p / amt, baseLabel: 'حبة', rawLabel: `${amt} حبة` };
+      return null;
+    }
+
+    function updateUnitPriceLivePreview() {
+      if (!dom.unitPriceLivePreview) return;
+      const calc = computeNormalizedUnitPrice(dom.priceInput.value, dom.unitAmountInput.value, dom.unitTypeSelect.value);
+      if (calc) {
+        const cur = dom.currencySelect.value || 'د.م.';
+        dom.unitPriceLivePreview.textContent = `= ${formatPrice(calc.unitPrice)} ${cur} / ${calc.baseLabel}`;
+      } else {
+        dom.unitPriceLivePreview.textContent = '';
+      }
+    }
+
+    /* =========================================================================
+     * 3. ضغط الصور والتحليل البصري (Vision AI)
+     * ========================================================================= */
+
     function processSelectedImageFile(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            // 1. إنشاء الصورة المصغرة للتخزين
             const thumbCanvas = document.createElement('canvas');
             let tW = img.width;
             let tH = img.height;
@@ -1227,11 +1098,9 @@
             }
             thumbCanvas.width = tW;
             thumbCanvas.height = tH;
-            const thumbCtx = thumbCanvas.getContext('2d');
-            thumbCtx.drawImage(img, 0, 0, tW, tH);
+            thumbCanvas.getContext('2d').drawImage(img, 0, 0, tW, tH);
             const thumbnailDataUrl = thumbCanvas.toDataURL('image/jpeg', THUMBNAIL_QUALITY);
 
-            // 2. إنشاء نسخة التحليل البصري السريعة
             const analysisCanvas = document.createElement('canvas');
             let aW = img.width;
             let aH = img.height;
@@ -1244,10 +1113,8 @@
             }
             analysisCanvas.width = aW;
             analysisCanvas.height = aH;
-            const analysisCtx = analysisCanvas.getContext('2d');
-            analysisCtx.drawImage(img, 0, 0, aW, aH);
-            const analysisDataUrl = analysisCanvas.toDataURL('image/jpeg', 0.8);
-            const analysisBase64 = analysisDataUrl.split(',')[1] || '';
+            analysisCanvas.getContext('2d').drawImage(img, 0, 0, aW, aH);
+            const analysisBase64 = (analysisCanvas.toDataURL('image/jpeg', 0.8).split(',')[1]) || '';
 
             resolve({
               thumbnailDataUrl,
@@ -1266,19 +1133,11 @@
       });
     }
 
-    /**
-     * استدعاء Gemini Vision AI مع التبديل التلقائي بين النماذج ومهلة زمنية 16 ثانية
-     */
     async function fetchGeminiWithFallback(payload, signal) {
-      const userApiKey = getStoredGeminiApiKey();
-      const apiKey = userApiKey || '';
-      const models = [
-        'gemini-2.5-flash',
-        'gemini-2.5-flash-lite',
-        'gemini-3-flash-preview',
-      ];
-
+      const apiKey = getStoredGeminiApiKey();
+      const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview'];
       let lastError = null;
+
       for (const model of models) {
         try {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1288,17 +1147,13 @@
             body: JSON.stringify(payload),
             signal,
           });
-
           if (!response.ok) {
             const errData = await response.json().catch(() => ({}));
             const msg = errData?.error?.message || `HTTP ${response.status}`;
             lastError = new Error(msg);
-            if (response.status === 400 && msg.toLowerCase().includes('api key')) {
-              throw lastError;
-            }
+            if (response.status === 400 && msg.toLowerCase().includes('api key')) throw lastError;
             continue;
           }
-
           return await response.json();
         } catch (err) {
           if (err.name === 'AbortError') throw err;
@@ -1310,10 +1165,7 @@
 
     async function analyzePriceImageWithVisionAI(base64Data, mimeType = 'image/jpeg') {
       if (!base64Data) return;
-
-      if (visionAbortController) {
-        visionAbortController.abort();
-      }
+      if (visionAbortController) visionAbortController.abort();
       visionAbortController = new AbortController();
       const timeoutId = setTimeout(() => {
         if (visionAbortController) visionAbortController.abort();
@@ -1329,15 +1181,15 @@
 
       const prompt = `أنت مساعد ذكي لقراءة بطاقات الأسعار والمنتجات في متاجر البقالة والأسواق الممتازة.
 حلل هذه الصورة واستخرج بدقة:
-1. اسم المنتج باللغة العربية (أو الاسم التجاري الواضح مع الوزن/الحجم إن وجد).
+1. اسم المنتج باللغة العربية (أو الاسم التجاري الواضح).
 2. تصنيف المنتج بدقة ضمن واحدة فقط من هذه الفئات: ${VALID_CATEGORIES.join(' | ')}.
-3. الثمن الرئيسي للمنتج كرقم عشري فقط (تجاهل ثمن الكيلو الفرعي إذا كان هناك ثمن للعبوة، وخذ ثمن التخفيض إذا كان هو الساري).
-4. أي أثمنة أخرى ظاهرة على البطاقة (مثل الثمن قبل التخفيض أو ثمن الكيلو) كقائمة أرقام.
-5. العملة (افتراضياً "د.م." للمغرب إذا كانت DH أو MAD أو غير محددة).
+3. الثمن الرئيسي للمنتج كرقم عشري فقط (خذ ثمن التخفيض إذا كان هو الساري).
+4. أي أثمنة أخرى ظاهرة على البطاقة كقائمة أرقام.
+5. العملة (افتراضياً "د.م." للمغرب).
 6. الوزن أو الحجم كرقم (مثلاً 1 أو 500 أو 12) ووحدة القياس إن وجدت ضمن: L | ml | kg | g | pcs.
-7. ملاحظة مختصرة (مثلاً: عرض خاص، ثمن الكيلو، إلخ).
+7. ملاحظة مختصرة.
 
-أجب حصراً بصيغة JSON صالحة بدون أي نص إضافي:
+أجب حصراً بصيغة JSON صالحة:
 {
   "productName": "string",
   "category": "string",
@@ -1350,23 +1202,8 @@
 }`;
 
       const payload = {
-        contents: [
-          {
-            parts: [
-              { text: prompt },
-              {
-                inlineData: {
-                  mimeType,
-                  data: base64Data,
-                },
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: 'application/json',
-        },
+        contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType, data: base64Data } }] }],
+        generationConfig: { temperature: 0.1, responseMimeType: 'application/json' },
       };
 
       try {
@@ -1374,20 +1211,15 @@
         clearTimeout(timeoutId);
 
         const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const cleanedJson = rawText.replace(/```json|```/gi, '').trim();
-        const parsed = JSON.parse(cleanedJson);
+        const parsed = JSON.parse(rawText.replace(/```json|```/gi, '').trim());
 
         dom.visionSpinner.classList.add('hidden');
         dom.cancelVisionBtn.classList.add('hidden');
         dom.visionStatusLabel.textContent = 'تمت قراءة البطاقة بنجاح عبر Vision AI';
         dom.visionStatusLabel.className = 'font-extrabold text-emerald-700';
 
-        if (parsed.productName && !dom.productName.value.trim()) {
-          dom.productName.value = parsed.productName.trim();
-        }
-        if (parsed.category && VALID_CATEGORIES.includes(parsed.category.trim())) {
-          dom.categorySelect.value = parsed.category.trim();
-        }
+        if (parsed.productName && !dom.productName.value.trim()) dom.productName.value = parsed.productName.trim();
+        if (parsed.category && VALID_CATEGORIES.includes(parsed.category.trim())) dom.categorySelect.value = parsed.category.trim();
         if (parsed.price !== null && parsed.price !== undefined && !isNaN(Number(parsed.price))) {
           dom.priceInput.value = Number(parsed.price).toFixed(2);
         }
@@ -1398,17 +1230,13 @@
           dom.unitTypeSelect.value = parsed.unitType;
         }
         updateUnitPriceLivePreview();
+
         if (parsed.currency) {
           const validOptions = Array.from(dom.currencySelect.options).map((o) => o.value);
-          if (validOptions.includes(parsed.currency)) {
-            dom.currencySelect.value = parsed.currency;
-          }
+          if (validOptions.includes(parsed.currency)) dom.currencySelect.value = parsed.currency;
         }
-        if (parsed.notes && !dom.notesInput.value.trim()) {
-          dom.notesInput.value = parsed.notes.trim();
-        }
+        if (parsed.notes && !dom.notesInput.value.trim()) dom.notesInput.value = parsed.notes.trim();
 
-        // عرض ملخص التحليل والأثمنة المرشحة
         dom.visionResultDetails.classList.remove('hidden');
         dom.visionSummaryText.textContent = `المنتج: ${parsed.productName || 'غير محدد'} (${dom.categorySelect.value}) | الثمن: ${parsed.price ?? 'غير واضح'} ${parsed.currency || 'د.م.'}`;
 
@@ -1421,15 +1249,8 @@
             '<span class="text-[11px] font-bold text-slate-500">أثمنة أخرى في البطاقة:</span>' +
             candidates
               .map(
-                (val) => `
-                  <button
-                    type="button"
-                    data-candidate-price="${Number(val).toFixed(2)}"
-                    class="px-2.5 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold android-ripple"
-                  >
-                    ${Number(val).toFixed(2)}
-                  </button>
-                `
+                (val) =>
+                  `<button type="button" data-candidate-price="${Number(val).toFixed(2)}" class="px-2.5 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold android-ripple">${Number(val).toFixed(2)}</button>`
               )
               .join('');
         } else {
@@ -1439,13 +1260,11 @@
         clearTimeout(timeoutId);
         dom.visionSpinner.classList.add('hidden');
         dom.cancelVisionBtn.classList.add('hidden');
-
         if (err.name === 'AbortError') {
           dom.visionStatusLabel.textContent = 'انتهت مهلة التحليل أو تم إلغاؤه. يمكنك إدخال الثمن يدوياً.';
           dom.visionStatusLabel.className = 'font-extrabold text-amber-700';
           return;
         }
-
         dom.visionStatusLabel.textContent = 'تعذر التحليل التلقائي؛ يمكنك إدخال الثمن يدوياً.';
         dom.visionStatusLabel.className = 'font-extrabold text-rose-700';
         dom.visionKeyHintBox.classList.remove('hidden');
@@ -1473,16 +1292,13 @@
         dom.imageDimensionsText.textContent = `${processed.thumbWidth}×${processed.thumbHeight} بكسل • ${formatBytes(processed.thumbBytes)}`;
 
         await analyzePriceImageWithVisionAI(currentAnalysisBase64, currentAnalysisMimeType);
-      } catch (err) {
-        console.error(err);
+      } catch {
         showToast('تعذر معالجة الصورة المختارة.', 'error');
       }
     }
 
     function clearSelectedImage() {
-      if (visionAbortController) {
-        visionAbortController.abort();
-      }
+      if (visionAbortController) visionAbortController.abort();
       currentThumbnailDataUrl = '';
       currentAnalysisBase64 = '';
       dom.cameraInput.value = '';
@@ -1493,92 +1309,145 @@
       dom.visionStatusBox.classList.add('hidden');
     }
 
-    /**
-     * تحديث قوائم الإكمال التلقائي وتصفية المتاجر والإحصائيات
-     */
-    function refreshFilterAndDatalistOptions() {
-      const uniqueProducts = [...new Set(records.map((r) => r.productName.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
-      const recordedStores = [...new Set(records.map((r) => r.storeName.trim()).filter(Boolean))];
-      // دمج المتاجر المسجلة سابقاً مع قائمة متاجر المغرب المرتبة حسب الشهرة بدون تكرار
-      const allOrderedStores = [
-        ...recordedStores,
-        ...MOROCCO_GROCERY_STORES.filter((s) => !recordedStores.includes(s)),
-      ];
+    /* =========================================================================
+     * 4. تحديث الفلاتر ومنحنى تطور الثمن عبر الزمن (Price History & Sparkline)
+     * ========================================================================= */
 
-      dom.productsDatalist.innerHTML = uniqueProducts.map((p) => `<option value="${escapeHtml(p)}"></option>`).join('');
-
-      // تعبئة القائمة المنبثقة (Popup) بأشهر متاجر المغرب + المتاجر المسجلة سابقاً
-      if (dom.storesPopupList) {
-        dom.storesPopupList.innerHTML = allOrderedStores
-          .map(
-            (store) => `
-              <button
-                type="button"
-                data-popup-store="${escapeHtml(store)}"
-                class="w-full text-right text-xs font-extrabold px-3.5 py-2.5 rounded-2xl bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200/80 hover:border-emerald-200 android-ripple transition"
-              >
-                ${escapeHtml(store)}
-              </button>
-            `
-          )
-          .join('');
-      }
-
-      const previousFilter = dom.storeFilterSelect.value;
-      dom.storeFilterSelect.innerHTML = '<option value="">كل المتاجر</option>' + recordedStores
-        .sort((a, b) => a.localeCompare(b, 'ar'))
-        .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
-        .join('');
-
-      if (recordedStores.includes(previousFilter)) {
-        dom.storeFilterSelect.value = previousFilter;
-      }
-
-      // حساب عدد مجموعات المنتجات الفريدة
-      const uniqueKeys = new Set(
-        records.map((r) => `n:${r.productName.trim().toLowerCase()}`)
-      );
-
-      dom.statProductsCount.textContent = uniqueKeys.size;
-      dom.statStoresCount.textContent = recordedStores.length;
-      dom.headerTotalCount.textContent = records.length;
-      const uncheckedCount = shoppingList.filter((i) => !i.checked).length;
-      if (dom.shoppingTabCount) dom.shoppingTabCount.textContent = uncheckedCount;
-      if (dom.mobileShoppingCount) dom.mobileShoppingCount.textContent = uncheckedCount;
-      dom.historyTabCount.textContent = records.length;
-      dom.mobileHistoryCount.textContent = records.length;
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     }
 
-    /**
-     * عرض بطاقات مقارنة الأسعار والسجل الزمني
-     */
+    function getPreviousMonthKey() {
+      const now = new Date();
+      const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      return `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getMonthSpentTotal(monthKey) {
+      return receipts
+        .filter((r) => (r.createdAt || r.date || '').startsWith(monthKey))
+        .reduce((sum, r) => sum + (Number(r.totalAmount ?? r.total) || 0), 0);
+    }
+
+    function syncCategoryPillsUI() {
+      if (!dom.categoryQuickPills) return;
+      const activeCat = dom.categoryFilterSelect.value || '';
+      dom.categoryQuickPills.querySelectorAll('[data-pill-category]').forEach((btn) => {
+        const isSelected = (btn.dataset.pillCategory || '') === activeCat;
+        btn.className = isSelected
+          ? 'shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-600 text-white android-ripple'
+          : 'shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple';
+      });
+    }
+
     function getFilteredRecords() {
       const q = (dom.searchInput.value || '').trim().toLowerCase();
       const storeFilter = (dom.storeFilterSelect.value || '').trim();
       const categoryFilter = (dom.categoryFilterSelect.value || '').trim();
 
       return records.filter((rec) => {
-        const recCategory = rec.category || 'أخرى';
-        if (storeFilter && rec.storeName.trim() !== storeFilter) return false;
-        if (categoryFilter && recCategory !== categoryFilter) return false;
+        if (storeFilter && (rec.storeName || '').trim() !== storeFilter) return false;
+        if (categoryFilter && (rec.category || 'أخرى') !== categoryFilter) return false;
         if (!q) return true;
         return (
           (rec.productName || '').toLowerCase().includes(q) ||
           (rec.storeName || '').toLowerCase().includes(q) ||
-          recCategory.toLowerCase().includes(q) ||
+          (rec.category || '').toLowerCase().includes(q) ||
           (rec.notes || '').toLowerCase().includes(q)
         );
       });
     }
 
-    function syncCategoryPillsUI() {
-      const currentCat = dom.categoryFilterSelect.value || '';
-      document.querySelectorAll('.cat-pill').forEach((pill) => {
-        const isSelected = (pill.dataset.catPill || '') === currentCat;
-        pill.className = isSelected
-          ? 'cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-600 text-white android-ripple'
-          : 'cat-pill shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple';
-      });
+    function refreshFilterAndDatalistOptions() {
+      const uniqueProducts = [...new Set(records.map((r) => r.productName.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+      const recordedStores = [...new Set(records.map((r) => r.storeName.trim()).filter(Boolean))];
+      const allOrderedStores = [...recordedStores, ...MOROCCO_GROCERY_STORES.filter((s) => !recordedStores.includes(s))];
+
+      dom.productsDatalist.innerHTML = uniqueProducts.map((p) => `<option value="${escapeHtml(p)}"></option>`).join('');
+
+      if (dom.storesPopupList) {
+        dom.storesPopupList.innerHTML = allOrderedStores
+          .map(
+            (store) =>
+              `<button type="button" data-popup-store="${escapeHtml(store)}" class="w-full text-right text-xs font-extrabold px-3.5 py-2.5 rounded-2xl bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200/80 hover:border-emerald-200 android-ripple transition">${escapeHtml(store)}</button>`
+          )
+          .join('');
+      }
+
+      const previousFilter = dom.storeFilterSelect.value;
+      dom.storeFilterSelect.innerHTML =
+        '<option value="">كل المتاجر</option>' +
+        recordedStores
+          .sort((a, b) => a.localeCompare(b, 'ar'))
+          .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
+          .join('');
+      if (recordedStores.includes(previousFilter)) dom.storeFilterSelect.value = previousFilter;
+
+      const uniqueKeys = new Set(records.map((r) => `n:${r.productName.trim().toLowerCase()}`));
+      dom.statProductsCount.textContent = uniqueKeys.size;
+      dom.statStoresCount.textContent = recordedStores.length;
+
+      const thisMonthSpent = getMonthSpentTotal(getCurrentMonthKey());
+      if (dom.statMonthSpent) dom.statMonthSpent.textContent = formatPrice(thisMonthSpent);
+
+      const uncheckedCount = shoppingList.filter((i) => !i.checked).length;
+      if (dom.shoppingTabCount) dom.shoppingTabCount.textContent = uncheckedCount;
+      if (dom.mobileShoppingCount) dom.mobileShoppingCount.textContent = uncheckedCount;
+      dom.historyTabCount.textContent = records.length;
+      dom.mobileHistoryCount.textContent = records.length;
+      if (dom.expensesTabCount) dom.expensesTabCount.textContent = receipts.length;
+      if (dom.mobileExpensesCount) dom.mobileExpensesCount.textContent = receipts.length;
+    }
+
+    /**
+     * رسم منحنى تطور الثمن عبر الزمن (Sparkline) ونسبة التغير وأقل ثمن تاريخي
+     */
+    function buildPriceHistoryTrackerHtml(items, currency) {
+      if (!items || items.length < 2) return '';
+      const chronological = [...items].sort(
+        (a, b) => (new Date(a.recordedAt).getTime() || 0) - (new Date(b.recordedAt).getTime() || 0)
+      );
+      const prices = chronological.map((it) => Number(it.price) || 0);
+      const minHist = Math.min(...prices);
+      const maxHist = Math.max(...prices);
+      const firstPrice = prices[0];
+      const lastPrice = prices[prices.length - 1];
+      const pctChange = firstPrice > 0 ? Math.round(((lastPrice - firstPrice) / firstPrice) * 100) : 0;
+
+      const width = 92;
+      const height = 26;
+      const pad = 3;
+      const range = maxHist - minHist || 1;
+      const points = prices
+        .map((p, i) => {
+          const x = pad + (i / (prices.length - 1)) * (width - pad * 2);
+          const y = height - pad - ((p - minHist) / range) * (height - pad * 2);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        })
+        .join(' ');
+
+      const strokeColor = pctChange > 0 ? '#e11d48' : pctChange < 0 ? '#059669' : '#64748b';
+      const badgeHtml =
+        pctChange > 0
+          ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">▲ +${pctChange}%</span>`
+          : pctChange < 0
+          ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">▼ ${pctChange}%</span>`
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">ثابت 0%</span>`;
+
+      return `
+        <div class="mb-2.5 px-3 py-2 rounded-2xl bg-slate-50/90 border border-slate-200/70 flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <svg width="${width}" height="${height}" class="overflow-visible shrink-0" aria-label="منحنى تطور الثمن">
+              <polyline fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
+            </svg>
+            ${badgeHtml}
+          </div>
+          <span class="text-[10px] font-extrabold text-slate-600">
+            أقل ثمن تاريخي: <strong class="text-emerald-700">${formatPrice(minHist)} ${escapeHtml(currency)}</strong>
+          </span>
+        </div>
+      `;
     }
 
     function renderComparisonView(filtered) {
@@ -1597,51 +1466,38 @@
         return;
       }
 
-      // تجميع السجلات حسب اسم المنتج
       const groupsMap = new Map();
       filtered.forEach((rec) => {
         const key = `name:${(rec.productName || '').trim().toLowerCase()}`;
-        if (!groupsMap.has(key)) {
-          groupsMap.set(key, []);
-        }
+        if (!groupsMap.has(key)) groupsMap.set(key, []);
         groupsMap.get(key).push(rec);
       });
 
       const groupsHtml = Array.from(groupsMap.values())
-        .sort((a, b) => {
-          const minPriceA = Math.min(...a.map((x) => Number(x.price) || 0));
-          const minPriceB = Math.min(...b.map((x) => Number(x.price) || 0));
-          return minPriceA - minPriceB;
-        })
+        .sort((a, b) => Math.min(...a.map((x) => Number(x.price) || 0)) - Math.min(...b.map((x) => Number(x.price) || 0)))
         .map((items) => {
-          // ترتيب العناصر داخل المنتج: إذا توفرت وحدة القياس للجميع نقارن بالثمن المعياري (للكيلو/اللتر)، وإلا بالثمن المباشر
           const allHaveUnit = items.length > 1 && items.every((it) => computeNormalizedUnitPrice(it.price, it.unitAmount, it.unitType) !== null);
           const sortedByPrice = [...items].sort((a, b) => {
             if (allHaveUnit) {
-              const uA = computeNormalizedUnitPrice(a.price, a.unitAmount, a.unitType).unitPrice;
-              const uB = computeNormalizedUnitPrice(b.price, b.unitAmount, b.unitType).unitPrice;
-              return uA - uB;
+              return computeNormalizedUnitPrice(a.price, a.unitAmount, a.unitType).unitPrice - computeNormalizedUnitPrice(b.price, b.unitAmount, b.unitType).unitPrice;
             }
             return Number(a.price) - Number(b.price);
           });
 
-          const getEffectiveMetric = (it) =>
-            allHaveUnit
-              ? computeNormalizedUnitPrice(it.price, it.unitAmount, it.unitType).unitPrice
-              : Number(it.price);
-
-          const minMetric = getEffectiveMetric(sortedByPrice[0]);
-          const maxMetric = getEffectiveMetric(sortedByPrice[sortedByPrice.length - 1]);
+          const getMetric = (it) => (allHaveUnit ? computeNormalizedUnitPrice(it.price, it.unitAmount, it.unitType).unitPrice : Number(it.price));
+          const minMetric = getMetric(sortedByPrice[0]);
+          const maxMetric = getMetric(sortedByPrice[sortedByPrice.length - 1]);
           const minPrice = Number(sortedByPrice[0].price);
           const maxPrice = Number(sortedByPrice[sortedByPrice.length - 1].price);
           const diff = maxPrice - minPrice;
           const displayName = sortedByPrice[0].productName;
           const category = sortedByPrice[0].category || 'أخرى';
           const currency = sortedByPrice[0].currency || 'د.م.';
+          const historyTrackerHtml = buildPriceHistoryTrackerHtml(items, currency);
 
           const rowsHtml = sortedByPrice
             .map((item, idx) => {
-              const itemMetric = getEffectiveMetric(item);
+              const itemMetric = getMetric(item);
               const isCheapest = Math.abs(itemMetric - minMetric) < 0.001 && sortedByPrice.length > 1;
               const isMostExpensive = Math.abs(itemMetric - maxMetric) < 0.001 && sortedByPrice.length > 1 && maxMetric > minMetric;
               const unitCalc = computeNormalizedUnitPrice(item.price, item.unitAmount, item.unitType);
@@ -1650,19 +1506,13 @@
                   (s.productName || '').trim().toLowerCase() === (item.productName || '').trim().toLowerCase() &&
                   (s.storeName || '').trim().toLowerCase() === (item.storeName || '').trim().toLowerCase()
               );
+
               return `
                 <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl ${isCheapest ? 'bg-emerald-50/90 border border-emerald-200' : 'bg-slate-50/90 border border-slate-200/70'}">
                   <div class="flex items-center gap-2.5 min-w-0">
                     ${
                       item.thumbnail
-                        ? `<img
-                            src="${item.thumbnail}"
-                            alt="${escapeHtml(item.productName)}"
-                            data-lightbox-src="${item.thumbnail}"
-                            data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}"
-                            data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}"
-                            class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 cursor-pointer bg-white"
-                          />`
+                        ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" data-lightbox-src="${item.thumbnail}" data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}" data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 cursor-pointer bg-white" />`
                         : `<div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 shrink-0 text-xs font-black">#${idx + 1}</div>`
                     }
                     <div class="min-w-0">
@@ -1682,46 +1532,21 @@
                   </div>
 
                   <div class="flex items-center gap-2 shrink-0">
-                    <div class="text-left">
-                      <span class="block text-sm sm:text-base font-black ${isCheapest ? 'text-emerald-700' : 'text-slate-900'}">
-                        ${formatPrice(item.price)} <span class="text-xs font-bold">${escapeHtml(item.currency || 'د.م.')}</span>
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      data-add-to-shop-id="${escapeHtml(item.id)}"
-                      title="${inShoppingList ? 'مضاف لقائمة المشتريات' : 'أضف لقائمة المشتريات'}"
-                      class="p-2 rounded-xl border android-ripple ${
-                        inShoppingList
-                          ? 'bg-emerald-600 border-emerald-600 text-white'
-                          : 'bg-white hover:bg-emerald-50 border-slate-200 text-emerald-700'
-                      }"
-                    >
+                    <span class="block text-sm sm:text-base font-black ${isCheapest ? 'text-emerald-700' : 'text-slate-900'}">
+                      ${formatPrice(item.price)} <span class="text-xs font-bold">${escapeHtml(item.currency || 'د.م.')}</span>
+                    </span>
+                    <button type="button" data-add-to-shop-id="${escapeHtml(item.id)}" title="${inShoppingList ? 'مضاف لقائمة المشتريات' : 'أضف لقائمة المشتريات'}" class="p-2 rounded-xl border android-ripple ${inShoppingList ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white hover:bg-emerald-50 border-slate-200 text-emerald-700'}">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                        ${
-                          inShoppingList
-                            ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />'
-                            : '<path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />'
-                        }
+                        ${inShoppingList ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />' : '<path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />'}
                       </svg>
                     </button>
                     <div class="flex flex-col gap-1">
-                      <button
-                        type="button"
-                        data-edit-id="${escapeHtml(item.id)}"
-                        title="تعديل"
-                        class="p-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 android-ripple"
-                      >
+                      <button type="button" data-edit-id="${escapeHtml(item.id)}" title="تعديل" class="p-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 android-ripple">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                         </svg>
                       </button>
-                      <button
-                        type="button"
-                        data-delete-id="${escapeHtml(item.id)}"
-                        title="حذف"
-                        class="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-rose-600 android-ripple"
-                      >
+                      <button type="button" data-delete-id="${escapeHtml(item.id)}" title="حذف" class="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-rose-600 android-ripple">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
@@ -1735,7 +1560,7 @@
 
           return `
             <article class="android-card p-4">
-              <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="flex items-start justify-between gap-2 mb-2.5">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <h3 class="text-base font-black text-slate-900 truncate">${escapeHtml(displayName)}</h3>
@@ -1753,6 +1578,7 @@
                     : ''
                 }
               </div>
+              ${buildPriceHistoryTrackerHtml(items, currency)}
               <div class="space-y-2">${rowsHtml}</div>
             </article>
           `;
@@ -1761,6 +1587,10 @@
 
       dom.comparisonView.innerHTML = groupsHtml;
     }
+
+    /* =========================================================================
+     * 5. قائمة المشتريات + الميزانية الشهرية + تقسيم المتاجر + تحويل لفاتورة
+     * ========================================================================= */
 
     function addRecordToShoppingList(recordId) {
       const rec = records.find((r) => r.id === recordId);
@@ -1780,7 +1610,6 @@
         return;
       }
 
-      // حساب التوفير مقارنة بأغلى سعر مسجل لنفس المنتج في المتاجر الأخرى
       const sameProductPrices = records
         .filter((r) => (r.productName || '').trim().toLowerCase() === (rec.productName || '').trim().toLowerCase())
         .map((r) => Number(r.price) || 0);
@@ -1812,71 +1641,29 @@
       const lineSaving = (Number(item.unitSaving) || 0) * qty;
 
       return `
-        <div class="android-card p-3.5 flex items-center justify-between gap-2.5 transition ${item.checked ? 'opacity-60 bg-slate-50' : 'bg-white'}">
+        <div class="android-card p-3.5 flex items-center justify-between gap-2.5 transition ${item.checked ? 'opacity-65 bg-slate-50' : 'bg-white'}">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <button
-              type="button"
-              data-toggle-shop-id="${escapeHtml(item.id)}"
-              aria-label="تأشير الشراء"
-              class="w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 android-ripple ${
-                item.checked
-                  ? 'bg-emerald-600 border-emerald-600 text-white'
-                  : 'border-slate-300 bg-white hover:border-emerald-500'
-              }"
-            >
-              ${
-                item.checked
-                  ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
-                  : ''
-              }
+            <button type="button" data-toggle-shop-id="${escapeHtml(item.id)}" aria-label="تأشير الشراء" class="w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 android-ripple ${item.checked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white hover:border-emerald-500'}">
+              ${item.checked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
             </button>
-
-            ${
-              item.thumbnail
-                ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100" />`
-                : ''
-            }
-
+            ${item.thumbnail ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100" />` : ''}
             <div class="min-w-0 flex-1">
-              <h4 class="font-black text-xs sm:text-sm text-slate-900 truncate ${item.checked ? 'line-through text-slate-500' : ''}">
-                ${escapeHtml(item.productName)}
-              </h4>
+              <h4 class="font-black text-xs sm:text-sm text-slate-900 truncate ${item.checked ? 'line-through text-slate-500' : ''}">${escapeHtml(item.productName)}</h4>
               <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
                 <span class="text-[11px] font-extrabold text-emerald-700 truncate">${escapeHtml(item.storeName)}</span>
-                ${
-                  lineSaving > 0
-                    ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">توفير ${formatPrice(lineSaving)}</span>`
-                    : ''
-                }
+                ${lineSaving > 0 ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">توفير ${formatPrice(lineSaving)}</span>` : ''}
               </div>
-              <!-- أزرار التحكم في الكمية (+ / -) -->
               <div class="flex items-center gap-1.5 mt-1.5">
-                <button
-                  type="button"
-                  data-qty-minus-id="${escapeHtml(item.id)}"
-                  class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs flex items-center justify-center android-ripple"
-                >-</button>
+                <button type="button" data-qty-minus-id="${escapeHtml(item.id)}" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs flex items-center justify-center android-ripple">-</button>
                 <span class="text-xs font-black text-slate-800 min-w-[20px] text-center">${qty}</span>
-                <button
-                  type="button"
-                  data-qty-plus-id="${escapeHtml(item.id)}"
-                  class="w-6 h-6 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center android-ripple"
-                >+</button>
+                <button type="button" data-qty-plus-id="${escapeHtml(item.id)}" class="w-6 h-6 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center android-ripple">+</button>
                 <span class="text-[10px] text-slate-400 mr-1">(${formatPrice(item.price)} للواحدة)</span>
               </div>
             </div>
           </div>
-
           <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs sm:text-sm font-black ${item.checked ? 'text-slate-400 line-through' : 'text-slate-900'}">
-              ${formatPrice(lineTotal)} <span class="text-[11px]">${escapeHtml(item.currency || 'د.م.')}</span>
-            </span>
-            <button
-              type="button"
-              data-remove-shop-id="${escapeHtml(item.id)}"
-              title="إزالة من القائمة"
-              class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 android-ripple"
-            >
+            <span class="text-xs sm:text-sm font-black ${item.checked ? 'text-slate-400 line-through' : 'text-slate-900'}">${formatPrice(lineTotal)} <span class="text-[11px]">${escapeHtml(item.currency || 'د.م.')}</span></span>
+            <button type="button" data-remove-shop-id="${escapeHtml(item.id)}" title="إزالة من القائمة" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 android-ripple">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -1915,9 +1702,20 @@
       const totalSaved = shoppingList.reduce((sum, it) => sum + getItemSaving(it), 0);
       const currency = shoppingList[0]?.currency || 'د.م.';
 
-      // شريط الميزانية الذكي (Money Manager Budget Bar)
-      const budgetPercent = monthlyBudget > 0 ? Math.min(100, Math.round((grandTotal / monthlyBudget) * 100)) : 0;
-      const budgetOver = monthlyBudget > 0 && grandTotal > monthlyBudget;
+      // احتساب المصاريف المسجلة في فواتير هذا الشهر مع السلة الحالية ضمن الميزانية الشهرية
+      const now = new Date();
+      const currentMonthReceiptsTotal = receipts
+        .filter((r) => {
+          const d = new Date(r.createdAt);
+          return !isNaN(d.getTime()) && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+        })
+        .reduce((sum, r) => sum + (Number(r.totalAmount) || 0), 0);
+
+      const effectiveMonthlySpend = currentMonthReceiptsTotal + grandTotal;
+
+      // شريط الميزانية الشهرية الذكي (Monthly Grocery Budget Bar)
+      const budgetPercent = monthlyBudget > 0 ? Math.min(100, Math.round((effectiveMonthlySpend / monthlyBudget) * 100)) : 0;
+      const budgetOver = monthlyBudget > 0 && effectiveMonthlySpend > monthlyBudget;
       const budgetBarColor = budgetOver
         ? 'bg-rose-600'
         : budgetPercent >= 80
@@ -1926,14 +1724,14 @@
 
       const budgetSectionHtml = `
         <div class="mt-3 pt-3 border-t border-emerald-200/70">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
             <span class="text-[11px] font-extrabold text-slate-700">
               ${
                 monthlyBudget > 0
                   ? budgetOver
-                    ? `تجاوزت الميزانية بـ ${formatPrice(grandTotal - monthlyBudget)} ${escapeHtml(currency)}`
-                    : `المتبقي من الميزانية: ${formatPrice(monthlyBudget - grandTotal)} ${escapeHtml(currency)}`
-                  : 'حدد ميزانية التسوق لمتابعة مصاريفك:'
+                    ? `تجاوزت ميزانية الشهر بـ ${formatPrice(effectiveMonthlySpend - monthlyBudget)} ${escapeHtml(currency)}`
+                    : `المتبقي من ميزانية الشهر: ${formatPrice(monthlyBudget - effectiveMonthlySpend)} ${escapeHtml(currency)}`
+                  : 'حدد ميزانية التقدية الشهرية لمتابعة مصاريفك:'
               }
             </span>
             <div class="flex items-center gap-1.5">
@@ -1958,13 +1756,15 @@
             monthlyBudget > 0
               ? `<div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
                   <div class="h-full ${budgetBarColor} transition-all duration-300" style="width: ${budgetPercent}%"></div>
-                </div>`
+                </div>
+                <p class="text-[10px] text-slate-500 mt-1">
+                  فواتير هذا الشهر (${formatPrice(currentMonthReceiptsTotal)}) + السلة الحالية (${formatPrice(grandTotal)}) = <strong>${formatPrice(effectiveMonthlySpend)} ${escapeHtml(currency)}</strong>
+                </p>`
               : ''
           }
         </div>
       `;
 
-      // محتوى القائمة: إما موحد أو مقسم حسب المتجر (Smart Store Split)
       let listContentHtml = '';
       if (groupShoppingByStore) {
         const byStoreMap = new Map();
@@ -1973,7 +1773,6 @@
           if (!byStoreMap.has(st)) byStoreMap.set(st, []);
           byStoreMap.get(st).push(item);
         });
-
         listContentHtml = Array.from(byStoreMap.entries())
           .map(([storeName, storeItems]) => {
             const storeSubtotal = storeItems.reduce((s, it) => s + getItemTotal(it), 0);
@@ -1998,23 +1797,20 @@
             <div>
               <h3 class="text-sm sm:text-base font-black text-slate-900">قائمة التسوق (${remainingItems.length} متبقي من ${shoppingList.length})</h3>
               <div class="flex items-center gap-3 flex-wrap mt-1">
-                <p class="text-xs text-slate-600">
-                  المتبقي: <strong class="text-emerald-700 text-sm">${formatPrice(totalRemaining)} ${escapeHtml(currency)}</strong>
-                </p>
-                ${
-                  totalSpent > 0
-                    ? `<p class="text-xs text-slate-600">المشترى: <strong class="text-slate-900">${formatPrice(totalSpent)} ${escapeHtml(currency)}</strong></p>`
-                    : ''
-                }
-                ${
-                  totalSaved > 0
-                    ? `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">💰 وفّرت: ${formatPrice(totalSaved)} ${escapeHtml(currency)}</span>`
-                    : ''
-                }
+                <p class="text-xs text-slate-600">المتبقي: <strong class="text-emerald-700 text-sm">${formatPrice(totalRemaining)} ${escapeHtml(currency)}</strong></p>
+                ${totalSpent > 0 ? `<p class="text-xs text-slate-600">المؤشّر عليه: <strong class="text-slate-900">${formatPrice(totalSpent)} ${escapeHtml(currency)}</strong></p>` : ''}
+                ${totalSaved > 0 ? `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">💰 وفّرت: ${formatPrice(totalSaved)} ${escapeHtml(currency)}</span>` : ''}
               </div>
             </div>
 
             <div class="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                id="checkoutReceiptBtn"
+                class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-xs android-ripple"
+              >
+                🧾 إتمام الشراء (فاتورة)
+              </button>
               <button
                 type="button"
                 id="toggleStoreSplitBtn"
@@ -2045,6 +1841,233 @@
       `;
     }
 
+    /**
+     * تحويل قائمة المشتريات (أو العناصر المؤشر عليها) إلى فاتورة مصاريف محفوظة
+     */
+    function checkoutShoppingListToReceipt() {
+      if (shoppingList.length === 0) return;
+      const checkedItems = shoppingList.filter((i) => i.checked);
+      const itemsToCheckout = checkedItems.length > 0 ? checkedItems : [...shoppingList];
+
+      const totalAmount = itemsToCheckout.reduce(
+        (sum, it) => sum + (Number(it.price) || 0) * Math.max(1, Number(it.quantity) || 1),
+        0
+      );
+      const totalSaved = itemsToCheckout.reduce(
+        (sum, it) => sum + (Number(it.unitSaving) || 0) * Math.max(1, Number(it.quantity) || 1),
+        0
+      );
+      const stores = [...new Set(itemsToCheckout.map((i) => (i.storeName || 'متجر').trim()))];
+      const storeLabel = stores.length === 1 ? stores[0] : `${stores[0]} +${stores.length - 1}`;
+      const currency = itemsToCheckout[0]?.currency || 'د.م.';
+
+      const newReceipt = {
+        id: `rcpt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        createdAt: new Date().toISOString(),
+        storeLabel,
+        totalAmount: Number(totalAmount.toFixed(2)),
+        totalSaved: Number(totalSaved.toFixed(2)),
+        currency,
+        itemsCount: itemsToCheckout.reduce((s, it) => s + Math.max(1, Number(it.quantity) || 1), 0),
+        items: itemsToCheckout.map((it) => ({
+          productName: it.productName,
+          storeName: it.storeName,
+          category: it.category || 'أخرى',
+          quantity: Math.max(1, Number(it.quantity) || 1),
+          price: Number(it.price) || 0,
+        })),
+      };
+
+      receipts.unshift(newReceipt);
+      saveReceiptsToStorage();
+
+      const checkedIds = new Set(itemsToCheckout.map((i) => i.id));
+      shoppingList = shoppingList.filter((i) => !checkedIds.has(i.id));
+      saveShoppingListToStorage();
+
+      renderAll();
+      showToast(`تم حفظ الفاتورة (${formatPrice(totalAmount)} ${currency}) في المصاريف!`, 'success');
+      if (window.innerWidth < 1024) {
+        switchMobileView('expenses', 'next');
+      } else {
+        switchDesktopTab('expenses');
+      }
+    }
+
+    /**
+     * عرض إحصائيات المصاريف حسب الفئة والمتجر ومقارنة الشهر الحالي بالماضي + سجل الفواتير
+     */
+    function renderExpensesAnalyticsView() {
+      if (!dom.expensesView) return;
+
+      if (receipts.length === 0) {
+        dom.expensesView.innerHTML = `
+          <div class="android-card p-8 text-center">
+            <div class="w-14 h-14 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-black text-slate-800 mb-1">لا توجد فواتير مصاريف مسجلة بعد</h3>
+            <p class="text-xs text-slate-500">أضف منتجات إلى <strong>السلة</strong> ثم اضغط على زر <strong>"🧾 إتمام الشراء (فاتورة)"</strong> لتتبع مصاريفك الشهرية وإحصائياتك.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const now = new Date();
+      const thisYear = now.getFullYear();
+      const thisMonth = now.getMonth();
+      const prevMonthDate = new Date(thisYear, thisMonth - 1, 1);
+      const prevYear = prevMonthDate.getFullYear();
+      const prevMonth = prevMonthDate.getMonth();
+
+      let thisMonthTotal = 0;
+      let prevMonthTotal = 0;
+      let allTimeSaved = 0;
+
+      const byCategoryMap = new Map();
+      const byStoreMap = new Map();
+
+      receipts.forEach((rcpt) => {
+        const d = new Date(rcpt.createdAt);
+        const amt = Number(rcpt.totalAmount) || 0;
+        allTimeSaved += Number(rcpt.totalSaved) || 0;
+
+        if (!isNaN(d.getTime())) {
+          if (d.getFullYear() === thisYear && d.getMonth() === thisMonth) {
+            thisMonthTotal += amt;
+          } else if (d.getFullYear() === prevYear && d.getMonth() === prevMonth) {
+            prevMonthTotal += amt;
+          }
+        }
+
+        (rcpt.items || []).forEach((it) => {
+          const lineTotal = (Number(it.price) || 0) * Math.max(1, Number(it.quantity) || 1);
+          const cat = it.category || 'أخرى';
+          const st = (it.storeName || 'متجر غير محدد').trim();
+          byCategoryMap.set(cat, (byCategoryMap.get(cat) || 0) + lineTotal);
+          byStoreMap.set(st, (byStoreMap.get(st) || 0) + lineTotal);
+        });
+      });
+
+      const currency = receipts[0]?.currency || 'د.م.';
+      const totalCategorySpend = Array.from(byCategoryMap.values()).reduce((s, v) => s + v, 0) || 1;
+      const topCategories = Array.from(byCategoryMap.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+      const topStores = Array.from(byStoreMap.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4);
+
+      const monthDiff = thisMonthTotal - prevMonthTotal;
+      const monthDiffHtml =
+        prevMonthTotal > 0
+          ? monthDiff > 0
+            ? `<span class="text-[10px] font-bold text-rose-600">▲ +${formatPrice(monthDiff)} مقارنة بالشهر الماضي</span>`
+            : `<span class="text-[10px] font-bold text-emerald-700">▼ أقل بـ ${formatPrice(Math.abs(monthDiff))} من الشهر الماضي</span>`
+          : `<span class="text-[10px] text-slate-400">الشهر الحالي</span>`;
+
+      const categoriesBarsHtml = topCategories
+        .map(([cat, amount]) => {
+          const pct = Math.round((amount / totalCategorySpend) * 100);
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-extrabold text-slate-800">${escapeHtml(cat)}</span>
+                <span class="font-black text-slate-700">${formatPrice(amount)} ${escapeHtml(currency)} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full bg-emerald-600 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      const storesChipsHtml = topStores
+        .map(
+          ([st, amount]) => `
+            <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <span class="text-xs font-extrabold text-slate-800 truncate">🏪 ${escapeHtml(st)}</span>
+              <span class="text-xs font-black text-emerald-700 shrink-0">${formatPrice(amount)} ${escapeHtml(currency)}</span>
+            </div>
+          `
+        )
+        .join('');
+
+      const receiptsListHtml = receipts
+        .map(
+          (rcpt) => `
+            <div class="android-card p-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-black text-xs sm:text-sm text-slate-900">🧾 ${escapeHtml(rcpt.storeLabel)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${rcpt.itemsCount || 1} منتجات</span>
+                  ${
+                    rcpt.totalSaved > 0
+                      ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">توفير ${formatPrice(rcpt.totalSaved)}</span>`
+                      : ''
+                  }
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatArabicDateTime(rcpt.createdAt))}</p>
+                <p class="text-[11px] text-slate-600 mt-1 truncate">
+                  ${(rcpt.items || []).map((i) => `${escapeHtml(i.productName)} (×${i.quantity})`).join(' • ')}
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-black text-emerald-700">${formatPrice(rcpt.totalAmount)} ${escapeHtml(rcpt.currency || currency)}</span>
+                <button
+                  type="button"
+                  data-delete-receipt-id="${escapeHtml(rcpt.id)}"
+                  title="حذف الفاتورة"
+                  class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 android-ripple"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `
+        )
+        .join('');
+
+      dom.expensesView.innerHTML = `
+        <div class="grid grid-cols-2 gap-3">
+          <div class="android-card p-4 bg-gradient-to-br from-emerald-50 to-white border-emerald-200">
+            <span class="text-[11px] font-bold text-slate-500">مصاريف هذا الشهر</span>
+            <p class="text-lg sm:text-xl font-black text-slate-900 mt-1">${formatPrice(thisMonthTotal)} <span class="text-xs">${escapeHtml(currency)}</span></p>
+            <div class="mt-1">${monthDiffHtml}</div>
+          </div>
+          <div class="android-card p-4 bg-gradient-to-br from-amber-50 to-white border-amber-200">
+            <span class="text-[11px] font-bold text-slate-500">إجمالي التوفير المحقق</span>
+            <p class="text-lg sm:text-xl font-black text-amber-800 mt-1">${formatPrice(allTimeSaved)} <span class="text-xs">${escapeHtml(currency)}</span></p>
+            <p class="text-[10px] text-slate-500 mt-1">عبر اختيار المتجر الأرخص</p>
+          </div>
+        </div>
+
+        <div class="android-card p-4 space-y-3">
+          <h3 class="text-sm font-black text-slate-900">توزيع المصاريف حسب الفئة</h3>
+          <div class="space-y-2.5">${categoriesBarsHtml}</div>
+        </div>
+
+        <div class="android-card p-4 space-y-2.5">
+          <h3 class="text-sm font-black text-slate-900">أكثر المتاجر إنفاقاً</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${storesChipsHtml}</div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-black text-slate-900 px-1">سجل الفواتير المحفوظة (${receipts.length})</h3>
+          ${receiptsListHtml}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+     * 7. السجل الزمني وإدارة النموذج والتنقل
+     * ========================================================================= */
+
     function renderHistoryView(filtered) {
       if (filtered.length === 0) {
         dom.historyView.innerHTML = `
@@ -2055,9 +2078,7 @@
         return;
       }
 
-      const sortedByDate = [...filtered].sort(
-        (a, b) => (new Date(b.recordedAt).getTime() || 0) - (new Date(a.recordedAt).getTime() || 0)
-      );
+      const sortedByDate = [...filtered].sort((a, b) => (new Date(b.recordedAt).getTime() || 0) - (new Date(a.recordedAt).getTime() || 0));
 
       dom.historyView.innerHTML = sortedByDate
         .map(
@@ -2066,14 +2087,7 @@
               <div class="flex items-center gap-3 min-w-0">
                 ${
                   item.thumbnail
-                    ? `<img
-                        src="${item.thumbnail}"
-                        alt="${escapeHtml(item.productName)}"
-                        data-lightbox-src="${item.thumbnail}"
-                        data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}"
-                        data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}"
-                        class="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0 cursor-pointer bg-slate-100"
-                      />`
+                    ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" data-lightbox-src="${item.thumbnail}" data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}" data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}" class="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0 cursor-pointer bg-slate-100" />`
                     : `<div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 font-black text-xs">ثمن</div>`
                 }
                 <div class="min-w-0">
@@ -2090,22 +2104,12 @@
                 <span class="text-sm sm:text-base font-black text-slate-900">
                   ${formatPrice(item.price)} <span class="text-xs">${escapeHtml(item.currency || 'د.م.')}</span>
                 </span>
-                <button
-                  type="button"
-                  data-edit-id="${escapeHtml(item.id)}"
-                  class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple"
-                  title="تعديل"
-                >
+                <button type="button" data-edit-id="${escapeHtml(item.id)}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple" title="تعديل">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                   </svg>
                 </button>
-                <button
-                  type="button"
-                  data-delete-id="${escapeHtml(item.id)}"
-                  class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 android-ripple"
-                  title="حذف"
-                >
+                <button type="button" data-delete-id="${escapeHtml(item.id)}" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 android-ripple" title="حذف">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
@@ -2124,11 +2128,9 @@
       renderComparisonView(filtered);
       renderShoppingListView();
       renderHistoryView(filtered);
+      renderExpensesAnalyticsView();
     }
 
-    /**
-     * إدارة النموذج (إضافة / تعديل / إعادة ضبط)
-     */
     function resetFormToNew() {
       dom.editingId.value = '';
       dom.formModeBadge.textContent = 'مسح وتسجيل سريع';
@@ -2138,8 +2140,8 @@
       dom.categorySelect.value = 'حليب ومشتقاته';
       dom.currencySelect.value = 'د.م.';
       dom.recordedAtInput.value = getNowLocalDateTimeValue();
-      if (dom.unitAmountInput) dom.unitAmountInput.value = '';
-      if (dom.unitTypeSelect) dom.unitTypeSelect.value = '';
+      dom.unitAmountInput.value = '';
+      dom.unitTypeSelect.value = '';
       updateUnitPriceLivePreview();
       clearSelectedImage();
     }
@@ -2187,20 +2189,13 @@
       });
     }
 
-    /**
-     * التنقل بين التبويبات في الهاتف وسطح المكتب
-     */
     function triggerViewTransition(el, direction = 'none') {
       if (!el) return;
       el.classList.remove('animate-slide-from-left', 'animate-slide-from-right', 'animate-tab-fade');
-      void el.offsetWidth; // إعادة تشغيل الحركة فوراً
-      if (direction === 'next') {
-        el.classList.add('animate-slide-from-left');
-      } else if (direction === 'prev') {
-        el.classList.add('animate-slide-from-right');
-      } else {
-        el.classList.add('animate-tab-fade');
-      }
+      void el.offsetWidth;
+      if (direction === 'next') el.classList.add('animate-slide-from-left');
+      else if (direction === 'prev') el.classList.add('animate-slide-from-right');
+      else el.classList.add('animate-tab-fade');
     }
 
     function switchDesktopTab(tab) {
@@ -2211,22 +2206,26 @@
       dom.comparisonView.classList.toggle('hidden', tab !== 'compare');
       dom.shoppingListView.classList.toggle('hidden', tab !== 'shopping');
       dom.historyView.classList.toggle('hidden', tab !== 'history');
+      if (dom.expensesView) dom.expensesView.classList.toggle('hidden', tab !== 'expenses');
 
       dom.tabCompareBtn.className = tab === 'compare' ? activeCls : inactiveCls;
       dom.tabShoppingBtn.className = tab === 'shopping' ? activeCls : inactiveCls;
       dom.tabHistoryBtn.className = tab === 'history' ? activeCls : inactiveCls;
+      if (dom.tabExpensesBtn) dom.tabExpensesBtn.className = tab === 'expenses' ? activeCls : inactiveCls;
 
       const targetView =
         tab === 'compare'
           ? dom.comparisonView
           : tab === 'shopping'
           ? dom.shoppingListView
-          : dom.historyView;
+          : tab === 'history'
+          ? dom.historyView
+          : dom.expensesView;
       triggerViewTransition(targetView, 'none');
     }
 
     function switchMobileView(nav, explicitDirection = null) {
-      const navOrder = ['add', 'compare', 'shopping', 'history'];
+      const navOrder = ['add', 'compare', 'shopping', 'history', 'expenses'];
       const prevIdx = navOrder.indexOf(activeMobileNav);
       const nextIdx = navOrder.indexOf(nav);
       const direction =
@@ -2276,6 +2275,7 @@
         dom.comparisonView.classList.remove('hidden');
         dom.shoppingListView.classList.add('hidden');
         dom.historyView.classList.add('hidden');
+        if (dom.expensesView) dom.expensesView.classList.add('hidden');
         triggerViewTransition(dom.comparisonView, direction);
       } else if (nav === 'shopping') {
         dom.addSectionPanel.classList.add('hidden');
@@ -2283,6 +2283,7 @@
         dom.comparisonView.classList.add('hidden');
         dom.shoppingListView.classList.remove('hidden');
         dom.historyView.classList.add('hidden');
+        if (dom.expensesView) dom.expensesView.classList.add('hidden');
         triggerViewTransition(dom.shoppingListView, direction);
       } else if (nav === 'history') {
         dom.addSectionPanel.classList.add('hidden');
@@ -2290,27 +2291,29 @@
         dom.comparisonView.classList.add('hidden');
         dom.shoppingListView.classList.add('hidden');
         dom.historyView.classList.remove('hidden');
+        if (dom.expensesView) dom.expensesView.classList.add('hidden');
         triggerViewTransition(dom.historyView, direction);
+      } else if (nav === 'expenses') {
+        dom.addSectionPanel.classList.add('hidden');
+        dom.resultsSectionPanel.classList.remove('hidden');
+        dom.comparisonView.classList.add('hidden');
+        dom.shoppingListView.classList.add('hidden');
+        dom.historyView.classList.add('hidden');
+        if (dom.expensesView) dom.expensesView.classList.remove('hidden');
+        triggerViewTransition(dom.expensesView, direction);
       }
     }
 
-    /**
-     * ربط جميع أحداث التفاعل في التطبيق
-     */
     function bindEventListeners() {
       dom.cameraInput.addEventListener('change', (e) => handleImageUpload(e.target.files?.[0]));
       dom.galleryInput.addEventListener('change', (e) => handleImageUpload(e.target.files?.[0]));
 
       dom.reAnalyzeVisionBtn.addEventListener('click', () => {
-        if (currentAnalysisBase64) {
-          analyzePriceImageWithVisionAI(currentAnalysisBase64, currentAnalysisMimeType);
-        } else {
-          showToast('يرجى التقاط أو اختيار صورة جديدة لإعادة التحليل.', 'warning');
-        }
+        if (currentAnalysisBase64) analyzePriceImageWithVisionAI(currentAnalysisBase64, currentAnalysisMimeType);
+        else showToast('يرجى التقاط أو اختيار صورة جديدة لإعادة التحليل.', 'warning');
       });
 
       dom.removeImageBtn.addEventListener('click', clearSelectedImage);
-
       dom.cancelVisionBtn.addEventListener('click', () => {
         if (visionAbortController) visionAbortController.abort();
       });
@@ -2319,21 +2322,15 @@
         const btn = e.target.closest('[data-candidate-price]');
         if (btn) {
           dom.priceInput.value = btn.dataset.candidatePrice;
+          updateUnitPriceLivePreview();
           showToast(`تم اعتماد الثمن: ${btn.dataset.candidatePrice}`, 'success');
         }
       });
 
-      // فتح واختيار متجر من القائمة المنبثقة (Popup)
-      dom.openStoresPopupBtn.addEventListener('click', () => {
-        dom.storesPopupModal.classList.remove('hidden');
-      });
-      dom.closeStoresPopupBtn.addEventListener('click', () => {
-        dom.storesPopupModal.classList.add('hidden');
-      });
+      dom.openStoresPopupBtn.addEventListener('click', () => dom.storesPopupModal.classList.remove('hidden'));
+      dom.closeStoresPopupBtn.addEventListener('click', () => dom.storesPopupModal.classList.add('hidden'));
       dom.storesPopupModal.addEventListener('click', (e) => {
-        if (e.target === dom.storesPopupModal) {
-          dom.storesPopupModal.classList.add('hidden');
-        }
+        if (e.target === dom.storesPopupModal) dom.storesPopupModal.classList.add('hidden');
       });
       dom.storesPopupList.addEventListener('click', (e) => {
         const storeBtn = e.target.closest('[data-popup-store]');
@@ -2343,7 +2340,6 @@
         }
       });
 
-      // إرسال النموذج (إضافة أو تعديل)
       dom.priceForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const productName = dom.productName.value.trim();
@@ -2383,27 +2379,23 @@
         saveRecordsToStorage();
         resetFormToNew();
         renderAll();
-        if (window.innerWidth < 1024) {
-          switchMobileView('compare', 'next');
-        }
+        if (window.innerWidth < 1024) switchMobileView('compare', 'next');
       });
 
       dom.resetFormBtn.addEventListener('click', resetFormToNew);
 
-      // تحديث معاينة الثمن بالوحدة فور الكتابة
       dom.priceInput.addEventListener('input', updateUnitPriceLivePreview);
       dom.unitAmountInput.addEventListener('input', updateUnitPriceLivePreview);
       dom.unitTypeSelect.addEventListener('change', updateUnitPriceLivePreview);
       dom.currencySelect.addEventListener('change', updateUnitPriceLivePreview);
 
-      // البحث والتصفية حسب المتجر والفئة
       dom.searchInput.addEventListener('input', renderAll);
       dom.storeFilterSelect.addEventListener('change', renderAll);
       dom.categoryFilterSelect.addEventListener('change', renderAll);
       dom.categoryQuickPills.addEventListener('click', (e) => {
-        const pill = e.target.closest('[data-cat-pill]');
+        const pill = e.target.closest('[data-pill-category]');
         if (pill) {
-          dom.categoryFilterSelect.value = pill.dataset.catPill || '';
+          dom.categoryFilterSelect.value = pill.dataset.pillCategory || '';
           renderAll();
         }
       });
@@ -2412,6 +2404,7 @@
       dom.tabCompareBtn.addEventListener('click', () => switchDesktopTab('compare'));
       dom.tabShoppingBtn.addEventListener('click', () => switchDesktopTab('shopping'));
       dom.tabHistoryBtn.addEventListener('click', () => switchDesktopTab('history'));
+      if (dom.tabExpensesBtn) dom.tabExpensesBtn.addEventListener('click', () => switchDesktopTab('expenses'));
       document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
         btn.addEventListener('click', () => switchMobileView(btn.dataset.mobileNav));
       });
@@ -2424,21 +2417,19 @@
       let isHorizontalSwiping = false;
       let ignoreSwipe = false;
 
-      const navOrder = ['add', 'compare', 'shopping', 'history'];
+      const navOrder = ['add', 'compare', 'shopping', 'history', 'expenses'];
       const navLabels = {
         add: 'تسجيل ثمن',
         compare: 'المقارنة',
         shopping: 'المشتريات',
         history: 'السجل',
+        expenses: 'المصاريف',
       };
       const swipeIndicatorNext = document.getElementById('swipeIndicatorNext');
       const swipeIndicatorPrev = document.getElementById('swipeIndicatorPrev');
       const swipeNextLabel = document.getElementById('swipeNextLabel');
       const swipePrevLabel = document.getElementById('swipePrevLabel');
-
-      function getActiveMobileContainer() {
-        return activeMobileNav === 'add' ? dom.addSectionPanel : dom.resultsSectionPanel;
-      }
+      const getActiveMobileContainer = () => (activeMobileNav === 'add' ? dom.addSectionPanel : dom.resultsSectionPanel);
 
       document.addEventListener(
         'touchstart',
@@ -2447,13 +2438,7 @@
             ignoreSwipe = true;
             return;
           }
-          if (
-            e.target.closest('#categoryQuickPills') ||
-            e.target.closest('#storesPopupModal') ||
-            e.target.closest('#apiKeyModal') ||
-            e.target.closest('#imageLightboxModal') ||
-            e.target.closest('#confirmModal')
-          ) {
+          if (e.target.closest('#categoryQuickPills, #storesPopupModal, #apiKeyModal, #imageLightboxModal, #confirmModal')) {
             ignoreSwipe = true;
             return;
           }
@@ -2462,11 +2447,8 @@
           currentDeltaX = 0;
           touchStartX = e.touches[0].clientX;
           touchStartY = e.touches[0].clientY;
-
           const container = getActiveMobileContainer();
-          if (container) {
-            container.style.transition = 'none';
-          }
+          if (container) container.style.transition = 'none';
         },
         { passive: true }
       );
@@ -2479,22 +2461,17 @@
           const deltaY = e.touches[0].clientY - touchStartY;
 
           if (!isHorizontalSwiping) {
-            if (Math.abs(deltaX) > 14 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
-              isHorizontalSwiping = true;
-            } else if (Math.abs(deltaY) > 14) {
+            if (Math.abs(deltaX) > 14 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) isHorizontalSwiping = true;
+            else if (Math.abs(deltaY) > 14) {
               ignoreSwipe = true;
               return;
-            } else {
-              return;
-            }
+            } else return;
           }
 
           currentDeltaX = deltaX;
           const currentIndex = navOrder.indexOf(activeMobileNav);
           const canGoNext = deltaX > 0 && currentIndex < navOrder.length - 1;
           const canGoPrev = deltaX < 0 && currentIndex > 0;
-
-          // مقاومة خفيفة عند أطراف القائمة الأولى أو الأخيرة
           const resistance = canGoNext || canGoPrev ? 0.55 : 0.18;
           const translateX = Math.max(-130, Math.min(130, deltaX * resistance));
           const container = getActiveMobileContainer();
@@ -2503,7 +2480,6 @@
             container.style.opacity = String(Math.max(0.65, 1 - Math.abs(translateX) / 360));
           }
 
-          // إظهار شارة اسم القائمة القادمة أثناء السحب
           if (canGoNext && Math.abs(deltaX) > 30) {
             swipeNextLabel.textContent = navLabels[navOrder[currentIndex + 1]];
             swipeIndicatorNext.classList.add('visible');
@@ -2525,36 +2501,28 @@
         () => {
           swipeIndicatorNext.classList.remove('visible');
           swipeIndicatorPrev.classList.remove('visible');
-
           const container = getActiveMobileContainer();
           if (container) {
             container.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease';
             container.style.transform = '';
             container.style.opacity = '';
           }
-
           if (ignoreSwipe || !isHorizontalSwiping || window.innerWidth >= 1024) return;
-
           const currentIndex = navOrder.indexOf(activeMobileNav);
           if (currentIndex === -1) return;
-
-          if (currentDeltaX > 55 && currentIndex < navOrder.length - 1) {
-            switchMobileView(navOrder[currentIndex + 1], 'next');
-          } else if (currentDeltaX < -55 && currentIndex > 0) {
-            switchMobileView(navOrder[currentIndex - 1], 'prev');
-          }
+          if (currentDeltaX > 55 && currentIndex < navOrder.length - 1) switchMobileView(navOrder[currentIndex + 1], 'next');
+          else if (currentDeltaX < -55 && currentIndex > 0) switchMobileView(navOrder[currentIndex - 1], 'prev');
           isHorizontalSwiping = false;
         },
         { passive: true }
       );
 
-      // الزر العائم للكاميرا
       dom.androidQuickCameraFab.addEventListener('click', () => {
         switchMobileView('add');
         dom.cameraInput.click();
       });
 
-      // تفويض أحداث التعديل والحذف وقائمة المشتريات ومعاينة الصور في البطاقات
+      // تفويض النقرات على البطاقات والأزرار الديناميكية
       document.addEventListener('click', (e) => {
         const addShopBtn = e.target.closest('[data-add-to-shop-id]');
         if (addShopBtn) {
@@ -2581,9 +2549,23 @@
           }
           return;
         }
+        if (e.target.closest('#checkoutReceiptBtn')) {
+          checkoutShoppingListToReceipt();
+          return;
+        }
         if (e.target.closest('#toggleStoreSplitBtn')) {
           groupShoppingByStore = !groupShoppingByStore;
           renderShoppingListView();
+          return;
+        }
+        const delReceiptBtn = e.target.closest('[data-delete-receipt-id]');
+        if (delReceiptBtn) {
+          openConfirmModal('حذف الفاتورة', 'هل تريد حذف هذه الفاتورة من سجل المصاريف؟', () => {
+            receipts = receipts.filter((r) => r.id !== delReceiptBtn.dataset.deleteReceiptId);
+            saveReceiptsToStorage();
+            renderAll();
+            showToast('تم حذف الفاتورة.', 'info');
+          });
           return;
         }
         if (e.target.closest('#saveShoppingBudgetBtn')) {
@@ -2591,7 +2573,7 @@
           if (budgetInput) {
             saveBudgetToStorage(budgetInput.value);
             renderShoppingListView();
-            showToast('تم تحديث ميزانية التسوق بنجاح!', 'success');
+            showToast('تم تحديث ميزانية التقدية الشهرية!', 'success');
           }
           return;
         }
@@ -2643,7 +2625,6 @@
         if (e.target === dom.imageLightboxModal) dom.imageLightboxModal.classList.add('hidden');
       });
 
-      // نافذة مفتاح Gemini API
       const openApiModal = () => {
         dom.geminiApiKeyInput.value = getStoredGeminiApiKey();
         dom.apiKeyModal.classList.remove('hidden');
@@ -2663,14 +2644,11 @@
           }
           updateApiKeyStatusUI();
           dom.apiKeyModal.classList.add('hidden');
-          if (val && currentAnalysisBase64) {
-            analyzePriceImageWithVisionAI(currentAnalysisBase64, currentAnalysisMimeType);
-          }
+          if (val && currentAnalysisBase64) analyzePriceImageWithVisionAI(currentAnalysisBase64, currentAnalysisMimeType);
         } catch {
           showToast('تعذر حفظ المفتاح في المتصفح.', 'error');
         }
       });
-
       // تصدير واسترجاع النسخة الاحتياطية (Backup & Restore JSON)
       dom.backupExportBtn.addEventListener('click', () => {
         const backupPayload = {
@@ -2678,6 +2656,7 @@
           exportedAt: new Date().toISOString(),
           records,
           shoppingList,
+          receipts,
           monthlyBudget,
         };
         const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
@@ -2704,15 +2683,17 @@
             } else if (parsed && Array.isArray(parsed.records)) {
               records = parsed.records;
               if (Array.isArray(parsed.shoppingList)) shoppingList = parsed.shoppingList;
+              if (Array.isArray(parsed.receipts)) receipts = parsed.receipts;
               if (typeof parsed.monthlyBudget === 'number') saveBudgetToStorage(parsed.monthlyBudget);
             } else {
               throw new Error('صيغة ملف غير صالحة');
             }
             saveRecordsToStorage();
             saveShoppingListToStorage();
+            saveReceiptsToStorage();
             renderAll();
             dom.apiKeyModal.classList.add('hidden');
-            showToast(`تم استرجاع ${records.length} سجل بنجاح!`, 'success');
+            showToast(`تم استرجاع ${records.length} سجل و ${receipts.length} فاتورة بنجاح!`, 'success');
           } catch {
             showToast('تعذر قراءة ملف النسخة الاحتياطية، تأكد من اختيار ملف صحيح.', 'error');
           } finally {
@@ -2730,18 +2711,14 @@
       });
     }
 
-    /**
-     * تهيئة التطبيق عند اكتمال تحميل الصفحة
-     */
     window.addEventListener('DOMContentLoaded', () => {
       dom.recordedAtInput.value = getNowLocalDateTimeValue();
-      loadRecordsFromStorage();
+      loadAllFromStorage();
       updateApiKeyStatusUI();
       bindEventListeners();
       renderAll();
       switchMobileView('add');
 
-      // تسجيل Service Worker فقط عند العمل عبر http/https لتجنب أخطاء file://
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
