@@ -2000,6 +2000,60 @@
       });
       window.addEventListener('resize', () => switchMobileView(activeMobileNav));
 
+      // دعم السحب الأفقي (Swipe يمين ويسار) للتنقل بين القوائم على الهاتف
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let ignoreSwipe = false;
+
+      document.addEventListener(
+        'touchstart',
+        (e) => {
+          if (window.innerWidth >= 1024 || e.touches.length !== 1) {
+            ignoreSwipe = true;
+            return;
+          }
+          // تجاهل السحب داخل النوافذ المنبثقة أو شريط أزرار الفئات القابل للتمرير أفقياً
+          if (
+            e.target.closest('#categoryQuickPills') ||
+            e.target.closest('#storesPopupModal') ||
+            e.target.closest('#apiKeyModal') ||
+            e.target.closest('#imageLightboxModal') ||
+            e.target.closest('#confirmModal')
+          ) {
+            ignoreSwipe = true;
+            return;
+          }
+          ignoreSwipe = false;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+
+      document.addEventListener(
+        'touchend',
+        (e) => {
+          if (ignoreSwipe || window.innerWidth >= 1024 || e.changedTouches.length !== 1) return;
+          const deltaX = e.changedTouches[0].clientX - touchStartX;
+          const deltaY = e.changedTouches[0].clientY - touchStartY;
+
+          // التأكد أن الحركة أفقية واضحة وليست تمرير عمودي للصفحة
+          if (Math.abs(deltaX) > 65 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+            const navOrder = ['add', 'compare', 'shopping', 'history'];
+            const currentIndex = navOrder.indexOf(activeMobileNav);
+            if (currentIndex === -1) return;
+
+            // في الواجهة العربية RTL: السحب نحو اليمين (deltaX > 0) ينتقل للقائمة التالية، ونحو اليسار يرجع للسابقة
+            if (deltaX > 0 && currentIndex < navOrder.length - 1) {
+              switchMobileView(navOrder[currentIndex + 1]);
+            } else if (deltaX < 0 && currentIndex > 0) {
+              switchMobileView(navOrder[currentIndex - 1]);
+            }
+          }
+        },
+        { passive: true }
+      );
+
       // الزر العائم للكاميرا
       dom.androidQuickCameraFab.addEventListener('click', () => {
         switchMobileView('add');
