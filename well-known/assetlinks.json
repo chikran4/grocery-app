@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.chikran4.twa",
-        "sha256_cert_fingerprints": ["DF:38:D7:4C:6E:F3:0E:6A:79:56:95:40:E4:80:7A:09:B6:70:46:32:B2:CB:AE:00:11:F2:F2:88:0B:F5:EA:BD"]
-      }
-    }]
