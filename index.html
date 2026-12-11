@@ -84,49 +84,81 @@
     .animate-sheet-up {
       animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    /* تأثيرات الانتقال السلس عند التبديل بين القوائم */
+    /* تأثيرات انتقال واضحة وملموسة عند السحب والتبديل بين القوائم */
     @keyframes tabSlideFromLeft {
-      from {
-        opacity: 0;
-        transform: translateX(-28px);
+      0% {
+        opacity: 0.15;
+        transform: translateX(-85px) scale(0.95);
       }
-      to {
+      70% {
         opacity: 1;
-        transform: translateX(0);
+        transform: translateX(6px) scale(1.005);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
       }
     }
     @keyframes tabSlideFromRight {
-      from {
-        opacity: 0;
-        transform: translateX(28px);
+      0% {
+        opacity: 0.15;
+        transform: translateX(85px) scale(0.95);
       }
-      to {
+      70% {
         opacity: 1;
-        transform: translateX(0);
+        transform: translateX(-6px) scale(1.005);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
       }
     }
     @keyframes tabFadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
+      0% {
+        opacity: 0.2;
+        transform: translateY(18px) scale(0.97);
       }
-      to {
+      100% {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
       }
     }
     .animate-slide-from-left {
-      animation: tabSlideFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: tabSlideFromLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .animate-slide-from-right {
-      animation: tabSlideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: tabSlideFromRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .animate-tab-fade {
-      animation: tabFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: tabFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* مؤشر جانبي يظهر أثناء السحب بالإصبع */
+    .swipe-edge-indicator {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%) scale(0.85);
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .swipe-edge-indicator.visible {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#f3f6f9] text-slate-900 pb-24 lg:pb-8">
+<body class="min-h-screen flex flex-col bg-[#f3f6f9] text-slate-900 pb-24 lg:pb-8 overflow-x-hidden">
+
+  <!-- مؤشرات بصرية تظهر أثناء السحب يميناً أو يساراً على الهاتف -->
+  <div id="swipeIndicatorNext" class="swipe-edge-indicator right-3 bg-emerald-600 text-white px-3.5 py-2 rounded-full shadow-xl text-xs font-black flex items-center gap-1.5">
+    <span>←</span>
+    <span id="swipeNextLabel">التالي</span>
+  </div>
+  <div id="swipeIndicatorPrev" class="swipe-edge-indicator left-3 bg-slate-900 text-white px-3.5 py-2 rounded-full shadow-xl text-xs font-black flex items-center gap-1.5">
+    <span id="swipePrevLabel">السابق</span>
+    <span>→</span>
+  </div>
 
   <!-- شريط التطبيق العلوي بنمط Android Material Top App Bar -->
   <header class="sticky top-0 z-30 bg-emerald-600 text-white shadow-md shadow-emerald-900/10">
@@ -139,7 +171,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight truncate">راصد الثمن</h1>
-          <p class="text-[11px] text-emerald-100 truncate">مقارنة أسعار المتاجر v4 • Android</p>
+          <p class="text-[11px] text-emerald-100 truncate">مقارنة أسعار المتاجر • Android</p>
         </div>
       </div>
 
@@ -2004,14 +2036,14 @@
         }
       });
       dom.storesPopupList.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-popup-store]');
-        if (btn) {
-          dom.storeName.value = btn.dataset.popupStore;
+        const storeBtn = e.target.closest('[data-popup-store]');
+        if (storeBtn) {
+          dom.storeName.value = storeBtn.dataset.popupStore;
           dom.storesPopupModal.classList.add('hidden');
         }
       });
 
-      // إرسال النموذج
+      // إرسال النموذج (إضافة أو تعديل)
       dom.priceForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const productName = dom.productName.value.trim();
@@ -2049,16 +2081,16 @@
         resetFormToNew();
         renderAll();
         if (window.innerWidth < 1024) {
-          switchMobileView('compare');
+          switchMobileView('compare', 'next');
         }
       });
 
       dom.resetFormBtn.addEventListener('click', resetFormToNew);
 
-      // البحث والتصفية
+      // البحث والتصفية حسب المتجر والفئة
       dom.searchInput.addEventListener('input', renderAll);
-      dom.categoryFilterSelect.addEventListener('change', renderAll);
       dom.storeFilterSelect.addEventListener('change', renderAll);
+      dom.categoryFilterSelect.addEventListener('change', renderAll);
       dom.categoryQuickPills.addEventListener('click', (e) => {
         const pill = e.target.closest('[data-cat-pill]');
         if (pill) {
@@ -2076,10 +2108,28 @@
       });
       window.addEventListener('resize', () => switchMobileView(activeMobileNav));
 
-      // دعم السحب الأفقي (Swipe يمين ويسار) للتنقل بين القوائم على الهاتف
+      // دعم السحب الأفقي الحي (Live Interactive Swipe) للتنقل بين القوائم على الهاتف
       let touchStartX = 0;
       let touchStartY = 0;
+      let currentDeltaX = 0;
+      let isHorizontalSwiping = false;
       let ignoreSwipe = false;
+
+      const navOrder = ['add', 'compare', 'shopping', 'history'];
+      const navLabels = {
+        add: 'تسجيل ثمن',
+        compare: 'المقارنة',
+        shopping: 'المشتريات',
+        history: 'السجل',
+      };
+      const swipeIndicatorNext = document.getElementById('swipeIndicatorNext');
+      const swipeIndicatorPrev = document.getElementById('swipeIndicatorPrev');
+      const swipeNextLabel = document.getElementById('swipeNextLabel');
+      const swipePrevLabel = document.getElementById('swipePrevLabel');
+
+      function getActiveMobileContainer() {
+        return activeMobileNav === 'add' ? dom.addSectionPanel : dom.resultsSectionPanel;
+      }
 
       document.addEventListener(
         'touchstart',
@@ -2088,7 +2138,6 @@
             ignoreSwipe = true;
             return;
           }
-          // تجاهل السحب داخل النوافذ المنبثقة أو شريط أزرار الفئات القابل للتمرير أفقياً
           if (
             e.target.closest('#categoryQuickPills') ||
             e.target.closest('#storesPopupModal') ||
@@ -2100,32 +2149,92 @@
             return;
           }
           ignoreSwipe = false;
+          isHorizontalSwiping = false;
+          currentDeltaX = 0;
           touchStartX = e.touches[0].clientX;
           touchStartY = e.touches[0].clientY;
+
+          const container = getActiveMobileContainer();
+          if (container) {
+            container.style.transition = 'none';
+          }
+        },
+        { passive: true }
+      );
+
+      document.addEventListener(
+        'touchmove',
+        (e) => {
+          if (ignoreSwipe || window.innerWidth >= 1024 || e.touches.length !== 1) return;
+          const deltaX = e.touches[0].clientX - touchStartX;
+          const deltaY = e.touches[0].clientY - touchStartY;
+
+          if (!isHorizontalSwiping) {
+            if (Math.abs(deltaX) > 14 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+              isHorizontalSwiping = true;
+            } else if (Math.abs(deltaY) > 14) {
+              ignoreSwipe = true;
+              return;
+            } else {
+              return;
+            }
+          }
+
+          currentDeltaX = deltaX;
+          const currentIndex = navOrder.indexOf(activeMobileNav);
+          const canGoNext = deltaX > 0 && currentIndex < navOrder.length - 1;
+          const canGoPrev = deltaX < 0 && currentIndex > 0;
+
+          // مقاومة خفيفة عند أطراف القائمة الأولى أو الأخيرة
+          const resistance = canGoNext || canGoPrev ? 0.55 : 0.18;
+          const translateX = Math.max(-130, Math.min(130, deltaX * resistance));
+          const container = getActiveMobileContainer();
+          if (container) {
+            container.style.transform = `translateX(${translateX}px)`;
+            container.style.opacity = String(Math.max(0.65, 1 - Math.abs(translateX) / 360));
+          }
+
+          // إظهار شارة اسم القائمة القادمة أثناء السحب
+          if (canGoNext && Math.abs(deltaX) > 30) {
+            swipeNextLabel.textContent = navLabels[navOrder[currentIndex + 1]];
+            swipeIndicatorNext.classList.add('visible');
+            swipeIndicatorPrev.classList.remove('visible');
+          } else if (canGoPrev && Math.abs(deltaX) > 30) {
+            swipePrevLabel.textContent = navLabels[navOrder[currentIndex - 1]];
+            swipeIndicatorPrev.classList.add('visible');
+            swipeIndicatorNext.classList.remove('visible');
+          } else {
+            swipeIndicatorNext.classList.remove('visible');
+            swipeIndicatorPrev.classList.remove('visible');
+          }
         },
         { passive: true }
       );
 
       document.addEventListener(
         'touchend',
-        (e) => {
-          if (ignoreSwipe || window.innerWidth >= 1024 || e.changedTouches.length !== 1) return;
-          const deltaX = e.changedTouches[0].clientX - touchStartX;
-          const deltaY = e.changedTouches[0].clientY - touchStartY;
+        () => {
+          swipeIndicatorNext.classList.remove('visible');
+          swipeIndicatorPrev.classList.remove('visible');
 
-          // التأكد أن الحركة أفقية واضحة وليست تمرير عمودي للصفحة
-          if (Math.abs(deltaX) > 65 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
-            const navOrder = ['add', 'compare', 'shopping', 'history'];
-            const currentIndex = navOrder.indexOf(activeMobileNav);
-            if (currentIndex === -1) return;
-
-            // في الواجهة العربية RTL: السحب نحو اليمين (deltaX > 0) ينتقل للقائمة التالية، ونحو اليسار يرجع للسابقة
-            if (deltaX > 0 && currentIndex < navOrder.length - 1) {
-              switchMobileView(navOrder[currentIndex + 1], 'next');
-            } else if (deltaX < 0 && currentIndex > 0) {
-              switchMobileView(navOrder[currentIndex - 1], 'prev');
-            }
+          const container = getActiveMobileContainer();
+          if (container) {
+            container.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease';
+            container.style.transform = '';
+            container.style.opacity = '';
           }
+
+          if (ignoreSwipe || !isHorizontalSwiping || window.innerWidth >= 1024) return;
+
+          const currentIndex = navOrder.indexOf(activeMobileNav);
+          if (currentIndex === -1) return;
+
+          if (currentDeltaX > 55 && currentIndex < navOrder.length - 1) {
+            switchMobileView(navOrder[currentIndex + 1], 'next');
+          } else if (currentDeltaX < -55 && currentIndex > 0) {
+            switchMobileView(navOrder[currentIndex - 1], 'prev');
+          }
+          isHorizontalSwiping = false;
         },
         { passive: true }
       );
