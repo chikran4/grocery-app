@@ -1,5 +1,13 @@
-const CACHE_NAME = 'rased-al-thaman-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'rased-al-thaman-v2';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-192-maskable.png',
+  './icon-512-maskable.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -9,7 +17,11 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', (event) => {
