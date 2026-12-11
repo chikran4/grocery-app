@@ -44,12 +44,15 @@
     * {
       -webkit-tap-highlight-color: transparent;
     }
+    html,
+    body {
+      overscroll-behavior-y: none;
+    }
     body {
       font-family: 'Cairo', system-ui, sans-serif;
       background-color: #f3f6f9;
       color: #0f172a;
       padding-bottom: env(safe-area-inset-bottom);
-      overscroll-behavior-y: contain;
     }
     .android-card {
       background: #ffffff;
@@ -530,61 +533,77 @@
       </section>
 
       <!-- العمود الأيسر: المقارنة، قائمة المشتريات، المصاريف والفواتير، السجل -->
-      <section id="resultsSectionPanel" class="lg:col-span-7 space-y-4">
+      <section id="resultsSectionPanel" class="lg:col-span-7 space-y-3">
 
-        <!-- بطاقة البحث والتصفية والتبويبات -->
-        <div class="android-card p-3.5 sm:p-5">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <div class="sm:col-span-5 relative">
-              <svg class="w-5 h-5 text-slate-400 absolute top-1/2 -translate-y-1/2 right-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <!-- بطاقة البحث والتصفية المضغوطة -->
+        <div class="android-card p-2.5 sm:p-3.5">
+          <div class="flex items-center gap-2">
+            <!-- حقل البحث المضغوط -->
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 right-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input
                 type="search"
                 id="searchInput"
-                placeholder="ابحث بالمنتج أو المتجر..."
-                class="w-full pr-11 pl-4 py-2.5 rounded-full border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm font-semibold bg-slate-50 focus:bg-white transition"
+                placeholder="بحث..."
+                class="w-full pr-9 pl-3 py-2 rounded-full border border-slate-200 focus:border-emerald-500 outline-none text-xs font-semibold bg-slate-50 focus:bg-white transition"
               />
             </div>
 
-            <div class="sm:col-span-4">
-              <select id="categoryFilterSelect" aria-label="تصفية حسب نوع المنتج" class="w-full px-3.5 py-2.5 rounded-full border border-slate-300 focus:border-emerald-500 outline-none text-xs sm:text-sm font-extrabold text-slate-700 bg-slate-50 focus:bg-white transition">
-                <option value="">كل الأنواع (الفئات)</option>
-                <option value="حليب ومشتقاته">🥛 حليب ومشتقاته</option>
-                <option value="عصائر ومشروبات">🧃 عصائر ومشروبات</option>
-                <option value="صابون ومواد التنظيف">🧴 صابون ومواد التنظيف</option>
-                <option value="مواد غذائية أساسية">🛒 مواد غذائية أساسية</option>
-                <option value="قهوة وشاي وفطور">☕ قهوة وشاي وفطور</option>
-                <option value="معلبات وتوابل">🥫 معلبات وتوابل</option>
-                <option value="عناية شخصية ونظافة">🧼 عناية شخصية ونظافة</option>
-                <option value="خضر وفواكه ولحوم">🥩 خضر وفواكه ولحوم</option>
-                <option value="أخرى">📦 أخرى</option>
-              </select>
-            </div>
-
-            <div class="sm:col-span-3">
-              <select id="storeFilterSelect" aria-label="تصفية حسب المتجر" class="w-full px-3.5 py-2.5 rounded-full border border-slate-300 focus:border-emerald-500 outline-none text-xs sm:text-sm font-extrabold text-slate-700 bg-slate-50 focus:bg-white transition">
-                <option value="">كل المتاجر</option>
-              </select>
-            </div>
+            <!-- زر إظهار/إخفاء تصفية المتجر -->
+            <button
+              type="button"
+              id="toggleExtraFiltersBtn"
+              title="تصفية حسب المتجر"
+              class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 text-slate-700 text-xs font-extrabold android-ripple"
+            >
+              <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+              </svg>
+              <span id="activeStoreFilterBadge" class="max-w-[78px] truncate">المتاجر</span>
+            </button>
           </div>
 
-          <!-- أزرار تصفية سريعة حسب الفئة -->
-          <div id="categoryQuickPills" class="flex items-center gap-1.5 overflow-x-auto pt-3 pb-1">
-            <button type="button" data-pill-category="" class="shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-600 text-white android-ripple">الكل</button>
-            <button type="button" data-pill-category="حليب ومشتقاته" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🥛 حليب</button>
-            <button type="button" data-pill-category="عصائر ومشروبات" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧃 عصائر</button>
-            <button type="button" data-pill-category="صابون ومواد التنظيف" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧴 صابون</button>
-            <button type="button" data-pill-category="مواد غذائية أساسية" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🛒 مواد غذائية</button>
-            <button type="button" data-pill-category="قهوة وشاي وفطور" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">☕ قهوة وشاي</button>
+          <!-- قائمة المتاجر المخفية افتراضياً لتوفير المساحة -->
+          <div id="extraFiltersRow" class="hidden mt-2 pt-2 border-t border-slate-100">
+            <select id="storeFilterSelect" aria-label="تصفية حسب المتجر" class="w-full px-3.5 py-2 rounded-full border border-slate-200 focus:border-emerald-500 outline-none text-xs font-extrabold text-slate-700 bg-slate-50 focus:bg-white transition">
+              <option value="">كل المتاجر</option>
+            </select>
+            <select id="categoryFilterSelect" aria-hidden="true" class="hidden">
+              <option value="">كل الأنواع (الفئات)</option>
+              <option value="حليب ومشتقاته">🥛 حليب ومشتقاته</option>
+              <option value="عصائر ومشروبات">🧃 عصائر ومشروبات</option>
+              <option value="صابون ومواد التنظيف">🧴 صابون ومواد التنظيف</option>
+              <option value="مواد غذائية أساسية">🛒 مواد غذائية أساسية</option>
+              <option value="قهوة وشاي وفطور">☕ قهوة وشاي وفطور</option>
+              <option value="معلبات وتوابل">🥫 معلبات وتوابل</option>
+              <option value="عناية شخصية ونظافة">🧼 عناية شخصية ونظافة</option>
+              <option value="خضر وفواكه ولحوم">🥩 خضر وفواكه ولحوم</option>
+              <option value="أخرى">📦 أخرى</option>
+            </select>
+          </div>
+
+          <!-- شريط جميع الفئات بالأيقونات (ظاهر دائماً ومضغوط في سطر واحد) -->
+          <div id="categoryQuickPills" class="flex items-center gap-1.5 overflow-x-auto pt-2 pb-0.5">
+            <button type="button" data-pill-category="" class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-600 text-white android-ripple">✨ الكل</button>
+            <button type="button" data-pill-category="حليب ومشتقاته" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🥛 حليب ومشتقاته</button>
+            <button type="button" data-pill-category="عصائر ومشروبات" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧃 عصائر ومشروبات</button>
+            <button type="button" data-pill-category="صابون ومواد التنظيف" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧴 صابون وتنظيف</button>
+            <button type="button" data-pill-category="مواد غذائية أساسية" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🛒 مواد غذائية</button>
+            <button type="button" data-pill-category="قهوة وشاي وفطور" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">☕ قهوة وشاي</button>
+            <button type="button" data-pill-category="معلبات وتوابل" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🥫 معلبات وتوابل</button>
+            <button type="button" data-pill-category="عناية شخصية ونظافة" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🧼 عناية شخصية</button>
+            <button type="button" data-pill-category="خضر وفواكه ولحوم" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">🥩 خضر ولحوم</button>
+            <button type="button" data-pill-category="أخرى" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple">📦 أخرى</button>
           </div>
 
           <!-- تبويبات الشاشات الكبيرة -->
-          <div class="hidden lg:flex items-center gap-2 mt-3 pt-3 border-t border-slate-100">
+          <div class="hidden lg:flex items-center gap-2 mt-2.5 pt-2.5 border-t border-slate-100">
             <button
               type="button"
               id="tabCompareBtn"
-              class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-emerald-600 text-white shadow-xs android-ripple flex items-center justify-center gap-2"
+              class="flex-1 py-2 px-4 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-xs android-ripple flex items-center justify-center gap-2"
             >
               <span>المقارنة</span>
             </button>
@@ -592,7 +611,7 @@
             <button
               type="button"
               id="tabShoppingBtn"
-              class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
+              class="flex-1 py-2 px-4 rounded-full text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
             >
               <span>المشتريات (<span id="shoppingTabCount">0</span>)</span>
             </button>
@@ -600,7 +619,7 @@
             <button
               type="button"
               id="tabHistoryBtn"
-              class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
+              class="flex-1 py-2 px-4 rounded-full text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
             >
               <span>السجل (<span id="historyTabCount">0</span>)</span>
             </button>
@@ -608,7 +627,7 @@
             <button
               type="button"
               id="tabExpensesBtn"
-              class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
+              class="flex-1 py-2 px-4 rounded-full text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 android-ripple flex items-center justify-center gap-2"
             >
               <span>المصاريف (<span id="expensesTabCount">0</span>)</span>
             </button>
@@ -826,6 +845,9 @@
       unitPriceLivePreview: document.getElementById('unitPriceLivePreview'),
       notesInput: document.getElementById('notesInput'),
       searchInput: document.getElementById('searchInput'),
+      toggleExtraFiltersBtn: document.getElementById('toggleExtraFiltersBtn'),
+      activeStoreFilterBadge: document.getElementById('activeStoreFilterBadge'),
+      extraFiltersRow: document.getElementById('extraFiltersRow'),
       categoryFilterSelect: document.getElementById('categoryFilterSelect'),
       categoryQuickPills: document.getElementById('categoryQuickPills'),
       storeFilterSelect: document.getElementById('storeFilterSelect'),
@@ -1336,8 +1358,8 @@
       dom.categoryQuickPills.querySelectorAll('[data-pill-category]').forEach((btn) => {
         const isSelected = (btn.dataset.pillCategory || '') === activeCat;
         btn.className = isSelected
-          ? 'shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-emerald-600 text-white android-ripple'
-          : 'shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple';
+          ? 'shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-600 text-white android-ripple'
+          : 'shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-emerald-50 android-ripple';
       });
     }
 
@@ -2390,7 +2412,17 @@
       dom.currencySelect.addEventListener('change', updateUnitPriceLivePreview);
 
       dom.searchInput.addEventListener('input', renderAll);
-      dom.storeFilterSelect.addEventListener('change', renderAll);
+      dom.toggleExtraFiltersBtn.addEventListener('click', () => {
+        dom.extraFiltersRow.classList.toggle('hidden');
+      });
+      dom.storeFilterSelect.addEventListener('change', () => {
+        const selectedStore = dom.storeFilterSelect.value;
+        dom.activeStoreFilterBadge.textContent = selectedStore || 'المتاجر';
+        dom.toggleExtraFiltersBtn.className = selectedStore
+          ? 'shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-full border border-emerald-600 bg-emerald-600 text-white text-xs font-extrabold android-ripple'
+          : 'shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 text-slate-700 text-xs font-extrabold android-ripple';
+        renderAll();
+      });
       dom.categoryFilterSelect.addEventListener('change', renderAll);
       dom.categoryQuickPills.addEventListener('click', (e) => {
         const pill = e.target.closest('[data-pill-category]');
