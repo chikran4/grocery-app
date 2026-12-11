@@ -103,65 +103,19 @@
         </div>
       </div>
 
-      <!-- أزرار الشريط العلوي (تثبيت التطبيق على أندرويد + ملفات APK + تصدير + مسح) -->
+      <!-- أزرار الشريط العلوي -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           type="button"
           id="openApiKeyModalBtn"
           title="إعداد مفتاح Gemini API للتحليل البصري"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 android-ripple"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 android-ripple"
         >
           <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
           </svg>
-          <span id="apiKeyBtnLabel" class="hidden sm:inline">مفتاح AI</span>
-        </button>
-
-        <button
-          type="button"
-          id="downloadPwaFilesBtn"
-          title="تحميل manifest.json و sw.js لبناء APK عبر PWABuilder"
-          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold bg-emerald-800/70 hover:bg-emerald-900 text-white border border-white/25 android-ripple"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-          </svg>
-          <span class="hidden sm:inline">ملفات APK</span>
-          <span class="sm:hidden">APK</span>
-        </button>
-
-        <button
-          type="button"
-          id="installAndroidBtn"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-white text-emerald-800 hover:bg-emerald-50 shadow-sm android-ripple"
-        >
-          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-          </svg>
-          <span>تثبيت التطبيق</span>
-        </button>
-
-        <button
-          type="button"
-          id="exportDataBtn"
-          title="تصدير البيانات بصيغة JSON"
-          class="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white android-ripple"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          id="clearAllBtn"
-          title="مسح جميع البيانات"
-          class="p-2.5 rounded-full bg-white/15 hover:bg-rose-500/80 text-white android-ripple"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
+          <span id="apiKeyBtnLabel">مفتاح AI</span>
         </button>
       </div>
     </div>
@@ -261,37 +215,6 @@
           إغلاق
         </button>
       </div>
-    </div>
-  </div>
-
-  <!-- نافذة تعليمات التثبيت على أندرويد (Android Install Bottom Sheet) -->
-  <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl animate-sheet-up">
-      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden"></div>
-      <div class="flex items-center gap-3 mb-3">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-          </svg>
-        </div>
-        <div>
-          <h3 class="text-lg font-black text-slate-900">تثبيت التطبيق على أندرويد</h3>
-          <p class="text-xs text-slate-500">استخدمه كتطبيق مستقل على هاتفك بملء الشاشة</p>
-        </div>
-      </div>
-      <ol class="space-y-2.5 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-5 list-decimal list-inside">
-        <li>افتح التطبيق في متصفح <strong>Google Chrome</strong> على هاتف أندرويد.</li>
-        <li>اضغط على قائمة النقاط الثلاث <strong>(⋮)</strong> في أعلى المتصفح.</li>
-        <li>اختر <strong>"تثبيت التطبيق" (Install app)</strong> أو <strong>"الإضافة إلى الشاشة الرئيسية"</strong>.</li>
-        <li>سيظهر التطبيق بأيقونته الخاصة ضمن تطبيقات هاتفك ويعمل بسرعة فائقة!</li>
-      </ol>
-      <button
-        type="button"
-        id="closeInstallGuideBtn"
-        class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm android-ripple"
-      >
-        حسناً، فهمت
-      </button>
     </div>
   </div>
 
@@ -846,7 +769,6 @@
     let visionAbortController = null;
     let activeDesktopTab = 'compare';
     let activeMobileNav = 'add';
-    let deferredInstallPrompt = null;
     let pendingConfirmCallback = null;
 
     // مراجع عناصر الواجهة
@@ -915,12 +837,6 @@
       geminiApiKeyInput: document.getElementById('geminiApiKeyInput'),
       saveApiKeyBtn: document.getElementById('saveApiKeyBtn'),
       closeApiKeyModalBtn: document.getElementById('closeApiKeyModalBtn'),
-      downloadPwaFilesBtn: document.getElementById('downloadPwaFilesBtn'),
-      installAndroidBtn: document.getElementById('installAndroidBtn'),
-      installGuideModal: document.getElementById('installGuideModal'),
-      closeInstallGuideBtn: document.getElementById('closeInstallGuideBtn'),
-      exportDataBtn: document.getElementById('exportDataBtn'),
-      clearAllBtn: document.getElementById('clearAllBtn'),
       imageLightboxModal: document.getElementById('imageLightboxModal'),
       lightboxImage: document.getElementById('lightboxImage'),
       lightboxTitle: document.getElementById('lightboxTitle'),
@@ -1971,80 +1887,6 @@
     }
 
     /**
-     * توليد وتحميل ملفات PWA (manifest.json و sw.js) لبناء APK عبر PWABuilder
-     */
-    function triggerTextDownload(filename, content, mimeType = 'application/json') {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    function downloadPWABuilderFiles() {
-      const svgIcon = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="240" font-family="sans-serif" font-weight="bold" fill="#ffffff">د.م</text></svg>`
-      );
-      const manifestContent = JSON.stringify(
-        {
-          name: 'راصد الثمن — مقارنة أسعار المشتريات',
-          short_name: 'راصد الثمن',
-          description: 'تطبيق ذكي لتصوير بطاقات الأسعار في المتاجر وقراءة الثمن بالذكاء الاصطناعي ومقارنة الأسعار.',
-          start_url: './index.html',
-          scope: './',
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#f3f6f9',
-          theme_color: '#059669',
-          lang: 'ar',
-          dir: 'rtl',
-          icons: [
-            {
-              src: `data:image/svg+xml,${svgIcon}`,
-              sizes: '512x512',
-              type: 'image/svg+xml',
-              purpose: 'any maskable',
-            },
-          ],
-        },
-        null,
-        2
-      );
-
-      const swContent = `const CACHE_NAME = 'rased-al-thaman-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
-  );
-});
-`;
-
-      triggerTextDownload('manifest.json', manifestContent, 'application/manifest+json');
-      setTimeout(() => {
-        triggerTextDownload('sw.js', swContent, 'application/javascript');
-      }, 350);
-      showToast('تم تحميل manifest.json و sw.js لرفعهما مع index.html', 'success');
-    }
-
-    /**
      * ربط جميع أحداث التفاعل في التطبيق
      */
     function bindEventListeners() {
@@ -2245,56 +2087,6 @@ self.addEventListener('fetch', (event) => {
         } catch {
           showToast('تعذر حفظ المفتاح في المتصفح.', 'error');
         }
-      });
-
-      // تحميل ملفات PWA / APK
-      dom.downloadPwaFilesBtn.addEventListener('click', downloadPWABuilderFiles);
-
-      // التثبيت على أندرويد
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-      });
-      dom.installAndroidBtn.addEventListener('click', async () => {
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          await deferredInstallPrompt.userChoice;
-          deferredInstallPrompt = null;
-        } else {
-          dom.installGuideModal.classList.remove('hidden');
-        }
-      });
-      dom.closeInstallGuideBtn.addEventListener('click', () => dom.installGuideModal.classList.add('hidden'));
-
-      // تصدير ومسح البيانات
-      dom.exportDataBtn.addEventListener('click', () => {
-        if (records.length === 0) {
-          showToast('لا توجد بيانات لتصديرها حالياً.', 'warning');
-          return;
-        }
-        triggerTextDownload(
-          `rased-al-thaman-${new Date().toISOString().slice(0, 10)}.json`,
-          JSON.stringify(records, null, 2),
-          'application/json'
-        );
-        showToast('تم تصدير ملف النسخة الاحتياطية بنجاح.', 'success');
-      });
-
-      dom.clearAllBtn.addEventListener('click', () => {
-        if (records.length === 0) {
-          showToast('السجل فارغ بالفعل.', 'info');
-          return;
-        }
-        openConfirmModal(
-          'مسح جميع البيانات',
-          'سيتم حذف كافة المنتجات والأسعار والصور المحفوظة نهائياً. هل تريد المتابعة؟',
-          () => {
-            records = [];
-            saveRecordsToStorage();
-            renderAll();
-            showToast('تم مسح جميع البيانات.', 'info');
-          }
-        );
       });
 
       dom.confirmCancelBtn.addEventListener('click', closeConfirmModal);
