@@ -28,14 +28,14 @@
           colors: {
             glovo: {
               yellow: '#FFC244',
-              yellowLight: '#FFF5DB',
+              yellowLight: '#FFF6DF',
               green: '#00A082',
               greenDark: '#00846B',
               greenLight: '#E6F6F3',
               red: '#E84C3D',
-              redLight: '#FDECEC',
-              dark: '#1D1D1D',
+              redLight: '#FDEDEC',
               bg: '#F7F7F7',
+              ink: '#1E1E1E',
             },
           },
         },
@@ -53,37 +53,42 @@
     }
     body {
       font-family: 'Cairo', system-ui, sans-serif;
-      background-color: #ffffff;
-      color: #1d1d1d;
+      background-color: #F7F7F7;
+      color: #1E1E1E;
       padding-bottom: env(safe-area-inset-bottom);
     }
-    /* بطاقات وأزرار Glovo النظيفة مع ظلال ناعمة وارتداد مرن */
+
+    /* بطاقات وأزرار بنمط Glovo */
     .glovo-card {
-      background: #ffffff;
-      border-radius: 22px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
-      border: 1px solid #f0f0f0;
+      background: #FFFFFF;
+      border-radius: 26px;
+      box-shadow: 0 6px 22px -6px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.03);
+      border: 1px solid rgba(241, 241, 241, 0.95);
     }
-    .glovo-bubble {
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+    .glovo-press {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .glovo-bubble:active {
-      transform: scale(0.92);
-    }
-    .android-ripple {
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .android-ripple:active {
+    .glovo-press:active {
       transform: scale(0.95);
     }
+    .glovo-bubble {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .glovo-bubble:active {
+      transform: scale(0.9) translateY(2px);
+    }
+
+    /* شريط التمرير */
     ::-webkit-scrollbar {
       width: 4px;
       height: 4px;
     }
     ::-webkit-scrollbar-thumb {
-      background: #e2e2e2;
+      background: #D4D4D8;
       border-radius: 9999px;
     }
+
+    /* حركات الانتقال */
     @keyframes slideUpSheet {
       from { transform: translateY(100%); opacity: 0.6; }
       to { transform: translateY(0); opacity: 1; }
@@ -92,13 +97,13 @@
       animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes tabSlideFromLeft {
-      0% { opacity: 0.15; transform: translateX(-75px) scale(0.97); }
-      75% { opacity: 1; transform: translateX(4px) scale(1.002); }
+      0% { opacity: 0.15; transform: translateX(-75px) scale(0.96); }
+      75% { opacity: 1; transform: translateX(4px) scale(1.003); }
       100% { opacity: 1; transform: translateX(0) scale(1); }
     }
     @keyframes tabSlideFromRight {
-      0% { opacity: 0.15; transform: translateX(75px) scale(0.97); }
-      75% { opacity: 1; transform: translateX(-4px) scale(1.002); }
+      0% { opacity: 0.15; transform: translateX(75px) scale(0.96); }
+      75% { opacity: 1; transform: translateX(-4px) scale(1.003); }
       100% { opacity: 1; transform: translateX(0) scale(1); }
     }
     @keyframes tabFadeIn {
@@ -108,6 +113,7 @@
     .animate-slide-from-left { animation: tabSlideFromLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .animate-slide-from-right { animation: tabSlideFromRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .animate-tab-fade { animation: tabFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
     .swipe-edge-indicator {
       position: fixed;
       top: 50%;
@@ -123,44 +129,41 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-white text-[#1D1D1D] pb-24 lg:pb-8 overflow-x-hidden">
+<body class="min-h-screen flex flex-col bg-[#F7F7F7] text-[#1E1E1E] pb-24 lg:pb-8 overflow-x-hidden">
 
-  <!-- مؤشرات السحب الأفقي على الهاتف بأسلوب Glovo -->
-  <div id="swipeIndicatorNext" class="swipe-edge-indicator right-3 bg-[#E84C3D] text-white px-4 py-2 rounded-full shadow-xl text-xs font-black flex items-center gap-1.5">
+  <!-- مؤشرات السحب الأفقي على الهاتف -->
+  <div id="swipeIndicatorNext" class="swipe-edge-indicator right-3 bg-[#00A082] text-white px-4 py-2 rounded-full shadow-xl text-xs font-black flex items-center gap-1.5">
     <span>←</span>
     <span id="swipeNextLabel">التالي</span>
   </div>
-  <div id="swipeIndicatorPrev" class="swipe-edge-indicator left-3 bg-[#1D1D1D] text-white px-4 py-2 rounded-full shadow-xl text-xs font-black flex items-center gap-1.5">
+  <div id="swipeIndicatorPrev" class="swipe-edge-indicator left-3 bg-[#E84C3D] text-white px-4 py-2 rounded-full shadow-xl text-xs font-black flex items-center gap-1.5">
     <span id="swipePrevLabel">السابق</span>
     <span>→</span>
   </div>
 
-  <!-- الشريط العلوي بأسلوب Glovo (أصفر Glovo المميز + أبيض + لمسة حمراء) -->
-  <header class="sticky top-0 z-30 bg-[#FFC244] text-[#1D1D1D] pt-[env(safe-area-inset-top)] rounded-b-[28px] shadow-[0_6px_20px_rgba(255,194,68,0.28)]">
+  <!-- الشريط العلوي بأسلوب Glovo الأصفر الذهبي -->
+  <header class="sticky top-0 z-30 bg-[#FFC244] text-[#1E1E1E] rounded-b-[28px] shadow-[0_6px_20px_-6px_rgba(255,194,68,0.65)] pt-[env(safe-area-inset-top)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-full bg-white text-[#E84C3D] shadow-sm flex items-center justify-center shrink-0">
+        <div class="w-10 h-10 rounded-full bg-white text-[#00A082] shadow-sm flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-black tracking-tight text-[#1D1D1D] leading-tight truncate flex items-center gap-1.5">
-            <span>راصد الثمن</span>
-            <span class="w-2 h-2 rounded-full bg-[#E84C3D] inline-block"></span>
-          </h1>
-          <p class="text-[11px] font-bold text-[#1D1D1D]/75 truncate">تسوق بذكاء وقارن الأسعار</p>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-[#1E1E1E] leading-tight truncate">راصد الثمن</h1>
+          <p class="text-[11px] font-bold text-[#1E1E1E]/75 truncate">قارن الأسعار وتسوّق بذكاء</p>
         </div>
       </div>
 
       <button
         type="button"
         id="openApiKeyModalBtn"
-        title="الإعدادات والمزامنة السحابية"
-        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-black bg-white hover:bg-[#F7F7F7] text-[#1D1D1D] shadow-sm android-ripple shrink-0"
+        title="الإعدادات والمزامنة والنسخ الاحتياطي"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold bg-white hover:bg-neutral-50 text-[#1E1E1E] shadow-sm glovo-press shrink-0"
       >
         <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-[#E84C3D]"></span>
-        <svg class="w-3.5 h-3.5 text-[#00A082]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <svg class="w-3.5 h-3.5 text-[#00A082]" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
         </svg>
         <span id="apiKeyBtnLabel">مفتاح AI</span>
@@ -171,16 +174,16 @@
   <!-- حاوية الإشعارات المنبثقة -->
   <div id="toastContainer" class="fixed bottom-24 lg:bottom-6 left-4 right-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- نافذة منبثقة لأشهر متاجر البقالة في المغرب (Popup) -->
+  <!-- نافذة منبثقة لأشهر متاجر البقالة في المغرب -->
   <div id="storesPopupModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-w-md w-full p-5 sm:p-6 shadow-2xl animate-sheet-up max-h-[82vh] flex flex-col">
+    <div class="bg-white rounded-t-[32px] sm:rounded-[32px] max-w-md w-full p-5 sm:p-6 shadow-2xl animate-sheet-up max-h-[82vh] flex flex-col">
       <div class="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-3 sm:hidden"></div>
       <div class="flex items-center justify-between gap-2 mb-3">
         <div>
-          <h3 class="text-base sm:text-lg font-black text-[#1D1D1D]">أشهر متاجر البقالة في المغرب</h3>
+          <h3 class="text-base sm:text-lg font-black text-[#1E1E1E]">أشهر متاجر البقالة في المغرب</h3>
           <p class="text-xs text-neutral-500">اختر المتجر لتعبئته تلقائياً</p>
         </div>
-        <button type="button" id="closeStoresPopupBtn" class="p-2 rounded-full bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple" aria-label="إغلاق">
+        <button type="button" id="closeStoresPopupBtn" class="p-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 glovo-press" aria-label="إغلاق">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -190,49 +193,47 @@
     </div>
   </div>
 
-  <!-- نافذة إعداد مفتاح Gemini API والمزامنة والنسخ الاحتياطي -->
+  <!-- نافذة الإعدادات والمزامنة السحابية والنسخ الاحتياطي -->
   <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-w-md w-full p-5 sm:p-6 shadow-2xl animate-sheet-up max-h-[88vh] overflow-y-auto">
+    <div class="bg-white rounded-t-[32px] sm:rounded-[32px] max-w-md w-full p-5 sm:p-6 shadow-2xl animate-sheet-up max-h-[88vh] overflow-y-auto">
       <div class="w-12 h-1.5 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden"></div>
       <div class="flex items-center gap-3 mb-3">
-        <div class="w-11 h-11 rounded-full bg-[#FFF5DB] text-[#1D1D1D] flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <div class="w-11 h-11 rounded-full bg-[#FFF6DF] text-[#1E1E1E] border border-[#FFC244] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-[#00A082]" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
           </svg>
         </div>
         <div>
-          <h3 class="text-base sm:text-lg font-black text-[#1D1D1D]">الإعدادات والمزامنة السحابية</h3>
+          <h3 class="text-base sm:text-lg font-black text-[#1E1E1E]">الإعدادات والمزامنة السحابية</h3>
           <p class="text-xs text-neutral-500">مفتاح AI، المزامنة بين Android و iPhone، والنسخ الاحتياطي</p>
         </div>
       </div>
 
       <div class="mb-3">
-        <label for="geminiApiKeyInput" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">مفتاح Gemini API Key</label>
+        <label for="geminiApiKeyInput" class="block text-xs font-extrabold text-neutral-700 mb-1.5">مفتاح Gemini API Key</label>
         <input
           type="password"
           id="geminiApiKeyInput"
           dir="ltr"
           placeholder="AIzaSy..."
-          class="w-full px-4 py-2.5 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-mono bg-[#F7F7F7] focus:bg-white"
+          class="w-full px-4 py-2.5 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-mono bg-neutral-50 focus:bg-white"
         />
       </div>
 
       <div class="flex items-center gap-2 mb-4">
-        <button type="button" id="saveApiKeyBtn" class="flex-1 py-2.5 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white font-black text-xs sm:text-sm shadow-sm android-ripple">
+        <button type="button" id="saveApiKeyBtn" class="flex-1 py-2.5 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white font-extrabold text-xs sm:text-sm glovo-press">
           حفظ المفتاح
         </button>
-        <button type="button" id="closeApiKeyModalBtn" class="px-5 py-2.5 rounded-full bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] font-extrabold text-xs sm:text-sm android-ripple">
+        <button type="button" id="closeApiKeyModalBtn" class="px-4 py-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-extrabold text-xs sm:text-sm glovo-press">
           إغلاق
         </button>
       </div>
 
-      <!-- قسم المزامنة السحابية الفورية بين Android و iPhone -->
+      <!-- المزامنة السحابية بين Android و iPhone -->
       <div class="pt-4 mb-4 border-t border-neutral-100">
         <div class="flex items-center justify-between gap-2 mb-1">
-          <h4 class="text-xs font-black text-[#1D1D1D] flex items-center gap-1.5">
-            <span>☁️ المزامنة الفورية بين الهواتف (Android / iPhone)</span>
-          </h4>
-          <span id="cloudSyncBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#F7F7F7] text-neutral-600">غير متصل</span>
+          <h4 class="text-xs font-black text-[#1E1E1E]">☁️ المزامنة الفورية بين الهواتف</h4>
+          <span id="cloudSyncBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-600">غير متصل</span>
         </div>
         <p class="text-[11px] text-neutral-500 mb-2.5">أدخل نفس كود الغرفة المشترك في هاتفك وهاتف العائلة لمزامنة السلة والأسعار لحظياً.</p>
 
@@ -242,52 +243,46 @@
             id="syncRoomCodeInput"
             dir="ltr"
             placeholder="كود الغرفة المشترك (مثال: dar-2026)"
-            class="w-full px-4 py-2 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-mono font-bold bg-[#F7F7F7] focus:bg-white"
+            class="w-full px-4 py-2 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-mono font-bold bg-white"
           />
           <textarea
             id="firebaseConfigInput"
             dir="ltr"
-            rows="3"
-            placeholder='الصق إعدادات Firebase JSON هنا: {"apiKey":"...","projectId":"..."}'
-            class="w-full px-3.5 py-2 rounded-2xl border border-neutral-200 focus:border-[#00A082] outline-none text-[11px] font-mono bg-[#F7F7F7] focus:bg-white"
+            rows="2"
+            placeholder="إعدادات Firebase (معبأة تلقائياً)"
+            class="w-full px-3.5 py-2 rounded-2xl border border-neutral-200 focus:border-[#00A082] outline-none text-[11px] font-mono bg-neutral-50 focus:bg-white"
           ></textarea>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="connectCloudSyncBtn" class="py-2.5 px-3 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white font-black text-xs android-ripple">
+            <button type="button" id="connectCloudSyncBtn" class="py-2.5 px-3 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white font-extrabold text-xs glovo-press">
               تفعيل المزامنة
             </button>
-            <button type="button" id="disconnectCloudSyncBtn" class="py-2.5 px-3 rounded-full bg-[#FDECEC] hover:bg-red-100 text-[#E84C3D] font-extrabold text-xs android-ripple">
+            <button type="button" id="disconnectCloudSyncBtn" class="py-2.5 px-3 rounded-full bg-[#FDEDEC] hover:bg-rose-100 text-[#E84C3D] font-extrabold text-xs glovo-press">
               إيقاف المزامنة
             </button>
           </div>
         </div>
       </div>
 
-      <!-- النسخ الاحتياطي الشامل (Backup & Restore) -->
+      <!-- النسخ الاحتياطي الشامل -->
       <div class="pt-4 border-t border-neutral-100">
-        <h4 class="text-xs font-black text-[#1D1D1D] mb-1">حماية البيانات والنسخ الاحتياطي (Backup)</h4>
-        <p class="text-[11px] text-neutral-500 mb-3">احفظ نسخة كاملة من الأسعار، قائمة المشتريات، الفواتير، والميزانية أو استرجعها في أي هاتف.</p>
+        <h4 class="text-xs font-black text-[#1E1E1E] mb-1">حماية البيانات والنسخ الاحتياطي (Backup)</h4>
+        <p class="text-[11px] text-neutral-500 mb-3">احفظ نسخة كاملة من الأسعار، قائمة المشتريات، والفواتير أو استرجعها.</p>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="backupExportBtn" class="py-2.5 px-3 rounded-full bg-[#1D1D1D] hover:bg-black text-white font-extrabold text-xs android-ripple flex items-center justify-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
+          <button type="button" id="backupExportBtn" class="py-2.5 px-3 rounded-full bg-[#1E1E1E] hover:bg-neutral-800 text-white font-extrabold text-xs glovo-press flex items-center justify-center gap-1.5">
             <span>حفظ نسخة</span>
           </button>
-          <label for="backupImportInput" class="cursor-pointer py-2.5 px-3 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244]/40 text-[#1D1D1D] font-extrabold text-xs android-ripple flex items-center justify-center gap-1.5">
-            <svg class="w-4 h-4 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
+          <label for="backupImportInput" class="cursor-pointer py-2.5 px-3 rounded-full bg-[#E6F6F3] hover:bg-emerald-100 text-[#00A082] font-extrabold text-xs glovo-press flex items-center justify-center gap-1.5">
             <span>استرجاع نسخة</span>
           </label>
           <input type="file" id="backupImportInput" accept="application/json,.json" class="hidden" />
         </div>
       </div>
 
-      <!-- إخفاء شريط رابط المتصفح وملفات PWA المستقلة -->
+      <!-- تحميل ملفات PWA -->
       <div class="pt-4 mt-4 border-t border-neutral-100">
-        <h4 class="text-xs font-black text-[#1D1D1D] mb-1">📱 تشغيل بملء الشاشة (بدون رابط المتصفح)</h4>
-        <p class="text-[11px] text-neutral-500 mb-2.5">حمّل ملفات <code class="font-mono">manifest.json</code> و <code class="font-mono">sw.js</code> لرفعها على GitHub مع <code class="font-mono">index.html</code> ليختفي شريط المتصفح تماماً.</p>
-        <button type="button" id="downloadStandalonePwaBtn" class="w-full py-2.5 px-3 rounded-full bg-[#FFC244] hover:bg-amber-400 text-[#1D1D1D] font-black text-xs android-ripple">
+        <h4 class="text-xs font-black text-[#1E1E1E] mb-1">📱 تشغيل بملء الشاشة (PWA)</h4>
+        <p class="text-[11px] text-neutral-500 mb-2.5">حمّل ملفات <code class="font-mono">manifest.json</code> و <code class="font-mono">sw.js</code> لرفعها على GitHub.</p>
+        <button type="button" id="downloadStandalonePwaBtn" class="w-full py-2.5 px-3 rounded-full bg-[#FFC244] hover:bg-amber-400 text-[#1E1E1E] font-extrabold text-xs glovo-press">
           تحميل manifest.json و sw.js
         </button>
       </div>
@@ -297,33 +292,29 @@
   <!-- نافذة التأكيد المخصصة -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-[28px] max-w-sm w-full p-6 shadow-2xl border border-neutral-100">
-      <h3 id="confirmTitle" class="text-lg font-black text-[#1D1D1D] mb-2">تأكيد الإجراء</h3>
+      <h3 id="confirmTitle" class="text-lg font-extrabold text-[#1E1E1E] mb-2">تأكيد الإجراء</h3>
       <p id="confirmMessage" class="text-sm text-neutral-600 mb-6 leading-relaxed"></p>
       <div class="flex items-center justify-end gap-2.5">
-        <button type="button" id="confirmCancelBtn" class="px-5 py-2.5 rounded-full text-sm font-bold text-[#1D1D1D] bg-[#F7F7F7] hover:bg-neutral-200 android-ripple">
+        <button type="button" id="confirmCancelBtn" class="px-4 py-2.5 rounded-full text-sm font-bold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 glovo-press">
           إلغاء
         </button>
-        <button type="button" id="confirmAcceptBtn" class="px-5 py-2.5 rounded-full text-sm font-black text-white bg-[#E84C3D] hover:bg-red-600 shadow-sm android-ripple">
+        <button type="button" id="confirmAcceptBtn" class="px-5 py-2.5 rounded-full text-sm font-bold text-white bg-[#E84C3D] hover:bg-red-600 shadow-sm glovo-press">
           تأكيد
         </button>
       </div>
     </div>
   </div>
 
-  <!-- نافذة معاينة الصورة المصغرة بالحجم الكامل (Lightbox) -->
+  <!-- نافذة معاينة الصورة بالحجم الكامل -->
   <div id="imageLightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="relative max-w-md w-full bg-white rounded-[28px] overflow-hidden shadow-2xl">
-      <img id="lightboxImage" src="" alt="معاينة الصورة" class="w-full max-h-[70vh] object-contain bg-[#F7F7F7]" />
+      <img id="lightboxImage" src="" alt="معاينة الصورة" class="w-full max-h-[70vh] object-contain bg-neutral-100" />
       <div class="p-4 flex items-center justify-between gap-3 bg-white">
         <div class="min-w-0">
-          <h4 id="lightboxTitle" class="font-black text-sm text-[#1D1D1D] truncate"></h4>
+          <h4 id="lightboxTitle" class="font-extrabold text-sm text-[#1E1E1E] truncate"></h4>
           <p id="lightboxSubtitle" class="text-xs text-neutral-500 truncate"></p>
         </div>
-        <button
-          type="button"
-          id="closeLightboxBtn"
-          class="px-5 py-2 rounded-full bg-[#1D1D1D] text-white text-xs font-extrabold android-ripple shrink-0"
-        >
+        <button type="button" id="closeLightboxBtn" class="px-4 py-2 rounded-full bg-[#1E1E1E] text-white text-xs font-extrabold glovo-press shrink-0">
           إغلاق
         </button>
       </div>
@@ -333,29 +324,29 @@
   <!-- المحتوى الرئيسي -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6">
 
-    <!-- بطاقات الملخص السريع بأسلوب Glovo (أبيض + أصفر + أحمر) -->
-    <section id="topStatsSection" class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-5">
-      <div class="glovo-card p-3 sm:p-4 flex flex-col justify-between bg-white">
+    <!-- شريط الملخص السريع -->
+    <section id="topStatsBar" class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-4">
+      <div class="glovo-card p-3 sm:p-4 flex flex-col justify-between">
         <span class="text-[11px] font-bold text-neutral-500">المنتجات</span>
         <div class="flex items-baseline justify-between mt-1">
-          <span id="statProductsCount" class="text-lg sm:text-2xl font-black text-[#1D1D1D]">0</span>
-          <span class="text-[10px] font-black text-[#00A082] bg-[#E6F6F3] px-2 py-0.5 rounded-full">منتج</span>
+          <span id="statProductsCount" class="text-lg sm:text-2xl font-black text-[#1E1E1E]">0</span>
+          <span class="text-[10px] font-extrabold text-[#00A082] bg-[#E6F6F3] px-2 py-0.5 rounded-full">منتج</span>
         </div>
       </div>
 
-      <div class="glovo-card p-3 sm:p-4 flex flex-col justify-between bg-white">
+      <div class="glovo-card p-3 sm:p-4 flex flex-col justify-between">
         <span class="text-[11px] font-bold text-neutral-500">المتاجر</span>
         <div class="flex items-baseline justify-between mt-1">
-          <span id="statStoresCount" class="text-lg sm:text-2xl font-black text-[#1D1D1D]">0</span>
-          <span class="text-[10px] font-black text-[#1D1D1D] bg-[#FFF5DB] px-2 py-0.5 rounded-full">متجر</span>
+          <span id="statStoresCount" class="text-lg sm:text-2xl font-black text-[#1E1E1E]">0</span>
+          <span class="text-[10px] font-extrabold text-[#1E1E1E] bg-[#FFF6DF] px-2 py-0.5 rounded-full">متجر</span>
         </div>
       </div>
 
-      <div class="glovo-card p-3 sm:p-4 flex flex-col justify-between bg-white">
+      <div class="glovo-card p-3 sm:p-4 flex flex-col justify-between">
         <span class="text-[11px] font-bold text-neutral-500">مصاريف الشهر</span>
         <div class="flex items-baseline justify-between mt-1">
           <span id="statMonthSpent" class="text-base sm:text-xl font-black text-[#E84C3D] truncate">0.00</span>
-          <span class="text-[10px] font-black text-[#E84C3D] bg-[#FDECEC] px-2 py-0.5 rounded-full">د.م.</span>
+          <span class="text-[10px] font-extrabold text-[#E84C3D] bg-[#FDEDEC] px-2 py-0.5 rounded-full">د.م.</span>
         </div>
       </div>
     </section>
@@ -366,12 +357,12 @@
       <section id="addSectionPanel" class="lg:col-span-5 glovo-card p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <span id="formModeBadge" class="inline-block text-[11px] font-black px-3 py-0.5 rounded-full bg-[#FFF5DB] text-[#1D1D1D] mb-1">
+            <span id="formModeBadge" class="inline-block text-[11px] font-extrabold px-3 py-0.5 rounded-full bg-[#FFF6DF] text-[#1E1E1E] border border-[#FFC244] mb-1">
               مسح وتسجيل سريع
             </span>
-            <h2 id="formTitle" class="text-lg sm:text-xl font-black text-[#1D1D1D]">إضافة ثمن منتج</h2>
+            <h2 id="formTitle" class="text-lg sm:text-xl font-black text-[#1E1E1E]">إضافة ثمن منتج</h2>
           </div>
-          <button type="button" id="resetFormBtn" class="text-xs font-extrabold text-[#1D1D1D] hover:bg-neutral-200 bg-[#F7F7F7] px-4 py-2 rounded-full android-ripple">
+          <button type="button" id="resetFormBtn" class="text-xs font-extrabold text-neutral-700 hover:text-black bg-neutral-100 hover:bg-neutral-200 px-3.5 py-2 rounded-full glovo-press">
             جديد
           </button>
         </div>
@@ -379,22 +370,22 @@
         <form id="priceForm" class="space-y-4">
           <input type="hidden" id="editingId" value="" />
 
-          <!-- الكاميرا الذكية Vision AI بأسلوب Glovo Promo Banner -->
-          <div class="bg-[#FFF5DB]/80 border border-[#FFC244]/50 rounded-[24px] p-4">
+          <!-- بطاقة الكاميرا الذكية Vision AI -->
+          <div class="bg-[#FFF6DF]/70 border border-[#FFC244]/70 rounded-[24px] p-4">
             <div class="flex items-center justify-between gap-2 mb-3">
               <div>
-                <p class="text-sm font-black text-[#1D1D1D] flex items-center gap-1.5">
+                <p class="text-sm font-black text-[#1E1E1E] flex items-center gap-1.5">
                   <span class="w-2.5 h-2.5 rounded-full bg-[#E84C3D] animate-pulse"></span>
-                  <span>قراءة الثمن بالكاميرا الذكية</span>
+                  <span>قراءة الثمن بالكاميرا (Vision AI)</span>
                 </p>
-                <p class="text-[11px] text-neutral-600">صوّر بطاقة الثمن في المتجر ليقرأ الثمن والوزن والاسم تلقائياً</p>
+                <p class="text-[11px] text-neutral-600">التقط صورة لبطاقة الرف ليقرأ الثمن والوزن تلقائياً</p>
               </div>
-              <span id="imageSizeBadge" class="hidden text-[10px] font-extrabold bg-white text-[#1D1D1D] px-2.5 py-1 rounded-full shadow-2xs shrink-0"></span>
+              <span id="imageSizeBadge" class="hidden text-[10px] font-extrabold bg-white text-[#00A082] border border-neutral-200 px-2.5 py-1 rounded-full shrink-0"></span>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
-              <label for="cameraInput" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white text-xs sm:text-sm font-black shadow-md shadow-[#00A082]/25 android-ripple">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <label for="cameraInput" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#00A082]/25 glovo-press">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
@@ -402,8 +393,8 @@
               </label>
               <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
 
-              <label for="galleryInput" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-full bg-white hover:bg-[#F7F7F7] text-[#1D1D1D] shadow-xs text-xs sm:text-sm font-extrabold android-ripple">
-                <svg class="w-5 h-5 shrink-0 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <label for="galleryInput" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-full bg-white hover:bg-neutral-50 text-[#1E1E1E] border border-neutral-200 text-xs sm:text-sm font-extrabold shadow-xs glovo-press">
+                <svg class="w-4 h-4 shrink-0 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
                 <span>من المعرض</span>
@@ -412,17 +403,17 @@
             </div>
 
             <!-- معاينة الصورة المصغرة -->
-            <div id="imagePreviewWrapper" class="hidden relative mt-3 rounded-2xl overflow-hidden bg-white p-2.5 shadow-2xs">
+            <div id="imagePreviewWrapper" class="hidden relative mt-3 rounded-2xl overflow-hidden bg-white border border-neutral-200 p-2.5">
               <div class="flex items-center gap-3">
-                <img id="imagePreview" src="" alt="معاينة الصورة المصغرة" class="w-20 h-20 object-cover rounded-2xl border border-neutral-100 shrink-0 bg-[#F7F7F7]" />
+                <img id="imagePreview" src="" alt="معاينة الصورة المصغرة" class="w-16 h-16 object-cover rounded-2xl border border-neutral-200 shrink-0 bg-neutral-100" />
                 <div class="min-w-0 flex-1">
-                  <p class="text-xs font-black text-[#1D1D1D] mb-0.5">الصورة المصغرة المحفوظة</p>
+                  <p class="text-xs font-extrabold text-[#1E1E1E] mb-0.5">الصورة المصغرة المحفوظة</p>
                   <p id="imageDimensionsText" class="text-[11px] text-neutral-500 mb-2"></p>
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <button type="button" id="reAnalyzeVisionBtn" class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-[#E6F6F3] text-[#00A082] android-ripple">
+                    <button type="button" id="reAnalyzeVisionBtn" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#E6F6F3] text-[#00A082] glovo-press">
                       إعادة التحليل
                     </button>
-                    <button type="button" id="removeImageBtn" class="text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-[#FDECEC] text-[#E84C3D] android-ripple">
+                    <button type="button" id="removeImageBtn" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#FDEDEC] text-[#E84C3D] glovo-press">
                       حذف
                     </button>
                   </div>
@@ -431,24 +422,24 @@
             </div>
 
             <!-- حالة التحليل البصري -->
-            <div id="visionStatusBox" class="hidden mt-3 rounded-2xl bg-white p-3 text-xs shadow-xs">
+            <div id="visionStatusBox" class="hidden mt-3 rounded-2xl bg-white border border-neutral-200 p-3 text-xs shadow-xs">
               <div class="flex items-center justify-between gap-2">
-                <span id="visionStatusLabel" class="font-extrabold text-[#00A082]">جاري تحليل الصورة بالذكاء الاصطناعي...</span>
+                <span id="visionStatusLabel" class="font-extrabold text-[#00A082]">جاري تحليل الصورة...</span>
                 <div class="flex items-center gap-2 shrink-0">
-                  <button type="button" id="cancelVisionBtn" class="hidden px-2.5 py-1 rounded-full bg-[#FDECEC] text-[#E84C3D] text-[11px] font-extrabold android-ripple">
+                  <button type="button" id="cancelVisionBtn" class="hidden px-2.5 py-1 rounded-full bg-[#FDEDEC] text-[#E84C3D] text-[11px] font-extrabold glovo-press">
                     إلغاء
                   </button>
                   <span id="visionSpinner" class="w-4 h-4 border-2 border-[#00A082] border-t-transparent rounded-full animate-spin"></span>
                 </div>
               </div>
               <div id="visionKeyHintBox" class="hidden mt-2 pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
-                <span id="visionErrorDetailText" class="text-[11px] text-neutral-600">تحتاج لإدخال مفتاح Gemini API المجاني:</span>
-                <button type="button" id="inlineConfigureApiKeyBtn" class="shrink-0 px-3 py-1 rounded-full bg-[#00A082] text-white text-[11px] font-extrabold android-ripple">
+                <span id="visionErrorDetailText" class="text-[11px] text-neutral-600">تحتاج لإدخال مفتاح Gemini API:</span>
+                <button type="button" id="inlineConfigureApiKeyBtn" class="shrink-0 px-3 py-1 rounded-full bg-[#00A082] text-white text-[11px] font-extrabold glovo-press">
                   إضافة المفتاح
                 </button>
               </div>
               <div id="visionResultDetails" class="hidden mt-2.5 pt-2.5 border-t border-neutral-100 space-y-2">
-                <p id="visionSummaryText" class="text-xs font-semibold text-[#1D1D1D] bg-[#F7F7F7] p-2.5 rounded-xl"></p>
+                <p id="visionSummaryText" class="text-xs font-semibold text-neutral-700 bg-[#E6F6F3]/70 p-2.5 rounded-xl"></p>
                 <div id="visionCandidatesBox" class="hidden flex flex-wrap items-center gap-1.5"></div>
               </div>
             </div>
@@ -456,184 +447,10 @@
 
           <!-- نوع المنتج (الفئة) -->
           <div>
-            <label for="categorySelect" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">
+            <label for="categorySelect" class="block text-xs font-extrabold text-neutral-700 mb-1.5">
               نوع المنتج (الفئة) <span class="text-[#E84C3D]">*</span>
             </label>
-            <select id="categorySelect" required class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs sm:text-sm font-extrabold text-[#1D1D1D] bg-[#F7F7F7] focus:bg-white transition">
-              <option value="حليب ومشتقاته">🥛 حليب ومشتقاته (حليب، ياغورت، جبن، زبدة)</option>
-              <option value="عصائر ومشروبات">🧃 عصائر ومشروبات (عصير، ماء، مشروبات غازية)</option>
-              <option value="صابون ومواد التنظيف">🧴 صابون ومواد التنظيف (صابون آلة الغسيل، جافيل، منظفات)</option>
-              <option value="مواد غذائية أساسية">🛒 مواد غذائية أساسية (زيت، دقيق، سكر، أرز، معكرونة)</option>
-              <option value="قهوة وشاي وفطور">☕ قهوة وشاي وفطور (قهوة، أتاي، بسكويت، مربى)</option>
-              <option value="معلبات وتوابل">🥫 معلبات وتوابل (طماطم، تونة، زيتون، عطرية)</option>
-              <option value="عناية شخصية ونظافة">🧼 عناية شخصية ونظافة (شامبو، معجون أسنان، صابون)</option>
-              <option value="خضر وفواكه ولحوم">🥩 خضر وفواكه ولحوم</option>
-              <option value="أخرى">📦 أخرى</option>
-            </select>
-          </div>
-
-          <!-- اسم المنتج -->
-          <div>
-            <label for="productName" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">
-              اسم المنتج <span class="text-[#E84C3D]">*</span>
-            </label>
-            <input
-              type="text"
-              id="productName"
-              list="productsDatalist"
-              required
-              placeholder="مثال: زيت الزيتون، حليب، صابون الغسيل..."
-              class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-sm font-semibold transition bg-[#F7F7F7] focus:bg-white"
-            />
-            <datalist id="productsDatalist"></datalist>
-          </div>
-
-          <!-- اسم المتجر + زر القائمة المنبثقة -->
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label for="storeName" class="block text-xs font-extrabold text-[#1D1D1D]">
-                اسم المتجر <span class="text-[#E84C3D]">*</span>
-              </label>
-              <button type="button" id="openStoresPopupBtn" class="inline-flex items-center gap-1 text-[11px] font-black px-3 py-1 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244]/50 text-[#1D1D1D] android-ripple">
-                <svg class="w-3.5 h-3.5 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-                <span>قائمة المتاجر</span>
-              </button>
-            </div>
-            <input
-              type="text"
-              id="storeName"
-              required
-              placeholder="اكتب اسم المتجر أو اختر من القائمة..."
-              class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-sm font-semibold transition bg-[#F7F7F7] focus:bg-white"
-            />
-          </div>
-
-          <!-- الثمن والعملة + التاريخ والوقت -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="priceInput" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">
-                الثمن <span class="text-[#E84C3D]">*</span>
-              </label>
-              <div class="relative flex items-center">
-                <input
-                  type="number"
-                  id="priceInput"
-                  inputmode="decimal"
-                  step="0.01"
-                  min="0"
-                  required
-                  placeholder="0.00"
-                  class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-base font-black text-[#E84C3D] transition bg-[#F7F7F7] focus:bg-white"
-                />
-                <select id="currencySelect" aria-label="العملة" class="mr-2 px-3 py-3 rounded-full border border-neutral-200 bg-[#F7F7F7] text-xs font-black text-[#1D1D1D] focus:border-[#00A082] outline-none">
-                  <option value="د.م." selected>د.م.</option>
-                  <option value="ر.س">ر.س</option>
-                  <option value="ج.م">ج.م</option>
-                  <option value="د.ت">د.ت</option>
-                  <option value="د.ج">د.ج</option>
-                  <option value="$">$</option>
-                  <option value="€">€</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label for="recordedAtInput" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">
-                التاريخ والوقت
-              </label>
-              <input type="datetime-local" id="recordedAtInput" required class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-bold text-neutral-700 transition bg-[#F7F7F7] focus:bg-white" />
-            </div>
-          </div>
-
-          <!-- حاسبة الثمن بالوحدة / الوزن الحقيقي (Unit Price Calculator) -->
-          <div class="bg-[#F7F7F7] rounded-[22px] p-3.5">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label for="unitAmountInput" class="text-xs font-extrabold text-[#1D1D1D]">
-                الوزن أو الحجم (لمقارنة الثمن للكيلو/اللتر)
-              </label>
-              <span id="unitPriceLivePreview" class="text-[11px] font-black text-[#00A082]"></span>
-            </div>
-            <div class="flex items-center gap-2">
-              <input
-                type="number"
-                id="unitAmountInput"
-                inputmode="decimal"
-                step="0.01"
-                min="0"
-                placeholder="مثال: 1 أو 500..."
-                class="flex-1 px-4 py-2.5 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs sm:text-sm font-bold bg-white"
-              />
-              <select id="unitTypeSelect" aria-label="وحدة القياس" class="px-3.5 py-2.5 rounded-full border border-neutral-200 bg-white text-xs font-extrabold text-[#1D1D1D] focus:border-[#00A082] outline-none">
-                <option value="">بدون وحدة</option>
-                <option value="L">لتر (L)</option>
-                <option value="ml">مل (ml)</option>
-                <option value="kg">كغ (kg)</option>
-                <option value="g">غرام (g)</option>
-                <option value="pcs">حبة / قطعة</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- ملاحظة اختيارية -->
-          <div>
-            <label for="notesInput" class="block text-xs font-extrabold text-[#1D1D1D] mb-1.5">
-              ملاحظة (عرض خاص، ماركة، إلخ)
-            </label>
-            <input type="text" id="notesInput" placeholder="مثال: تخفيض الجمعة، عبوة عائلية..." class="w-full px-4 py-2.5 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs sm:text-sm transition bg-[#F7F7F7] focus:bg-white" />
-          </div>
-
-          <!-- زر الحفظ الرئيسي بأسلوب Glovo Green Pill CTA -->
-          <button type="submit" id="submitBtn" class="w-full py-3.5 px-5 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white font-black text-sm sm:text-base shadow-lg shadow-[#00A082]/25 android-ripple flex items-center justify-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span id="submitBtnText">حفظ الثمن ومقارنته</span>
-          </button>
-        </form>
-      </section>
-
-      <!-- العمود الأيسر: المقارنة، قائمة المشتريات، المصاريف والفواتير، السجل -->
-      <section id="resultsSectionPanel" class="lg:col-span-7 space-y-3.5">
-
-        <!-- بطاقة البحث وفقاعات الفئات الدائرية (Glovo Category Bubbles) -->
-        <div id="searchAndFilterCard" class="glovo-card p-3 sm:p-4">
-          <div class="flex items-center gap-2">
-            <!-- شريط بحث Glovo الدائري الأبيض بظل ناعم -->
-            <div class="relative flex-1 min-w-0">
-              <svg class="w-4 h-4 text-[#E84C3D] absolute top-1/2 -translate-y-1/2 right-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="search"
-                id="searchInput"
-                placeholder="شنو كتقلب تشري اليوم؟"
-                class="w-full pr-10 pl-3.5 py-2.5 rounded-full border border-neutral-200 focus:border-[#FFC244] outline-none text-xs font-bold bg-[#F7F7F7] focus:bg-white transition"
-              />
-            </div>
-
-            <!-- زر تصفية المتجر -->
-            <button
-              type="button"
-              id="toggleExtraFiltersBtn"
-              title="تصفية حسب المتجر"
-              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244]/50 text-[#1D1D1D] text-xs font-black android-ripple"
-            >
-              <svg class="w-3.5 h-3.5 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-              </svg>
-              <span id="activeStoreFilterBadge" class="max-w-[78px] truncate">المتاجر</span>
-            </button>
-          </div>
-
-          <!-- قائمة المتاجر المخفية افتراضياً -->
-          <div id="extraFiltersRow" class="hidden mt-2.5 pt-2.5 border-t border-neutral-100">
-            <select id="storeFilterSelect" aria-label="تصفية حسب المتجر" class="w-full px-4 py-2 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-extrabold text-[#1D1D1D] bg-[#F7F7F7] focus:bg-white transition">
-              <option value="">كل المتاجر</option>
-            </select>
-            <select id="categoryFilterSelect" aria-hidden="true" class="hidden">
-              <option value="">كل الأنواع (الفئات)</option>
+            <select id="categorySelect" required class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs sm:text-sm font-extrabold text-[#1E1E1E] bg-white transition">
               <option value="حليب ومشتقاته">🥛 حليب ومشتقاته</option>
               <option value="عصائر ومشروبات">🧃 عصائر ومشروبات</option>
               <option value="صابون ومواد التنظيف">🧴 صابون ومواد التنظيف</option>
@@ -646,81 +463,232 @@
             </select>
           </div>
 
-          <!-- فقاعات الفئات الدائرية بأسلوب Glovo Bubbles -->
-          <div id="categoryQuickPills" class="flex items-start gap-2.5 overflow-x-auto pt-3 pb-1">
-            <button type="button" data-pill-category="" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
-              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFC244] text-[#1D1D1D] shadow-md flex items-center justify-center text-lg">✨</span>
-              <span class="bubble-label text-[10px] font-black text-[#1D1D1D] text-center leading-tight">الكل</span>
+          <!-- اسم المنتج -->
+          <div>
+            <label for="productName" class="block text-xs font-extrabold text-neutral-700 mb-1.5">
+              اسم المنتج <span class="text-[#E84C3D]">*</span>
+            </label>
+            <input
+              type="text"
+              id="productName"
+              list="productsDatalist"
+              required
+              placeholder="مثال: كسكس داري، زيت الزيتون، حليب..."
+              class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-sm font-semibold transition bg-white"
+            />
+            <datalist id="productsDatalist"></datalist>
+          </div>
+
+          <!-- اسم المتجر + زر القائمة المنبثقة -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="storeName" class="block text-xs font-extrabold text-neutral-700">
+                اسم المتجر <span class="text-[#E84C3D]">*</span>
+              </label>
+              <button type="button" id="openStoresPopupBtn" class="inline-flex items-center gap-1 text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#FFF6DF] hover:bg-[#FFC244]/40 text-[#1E1E1E] border border-[#FFC244] glovo-press">
+                <span>قائمة المتاجر</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            </div>
+            <input
+              type="text"
+              id="storeName"
+              required
+              placeholder="اكتب اسم المتجر أو اختر من القائمة..."
+              class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-sm font-semibold transition bg-white"
+            />
+          </div>
+
+          <!-- الثمن والعملة + التاريخ والوقت -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="priceInput" class="block text-xs font-extrabold text-neutral-700 mb-1.5">
+                الثمن <span class="text-[#E84C3D]">*</span>
+              </label>
+              <div class="relative flex items-center">
+                <input
+                  type="number"
+                  id="priceInput"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0"
+                  required
+                  placeholder="0.00"
+                  class="w-full px-4 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-base font-black text-[#E84C3D] transition bg-white"
+                />
+                <select id="currencySelect" aria-label="العملة" class="mr-2 px-3 py-3 rounded-full border border-neutral-200 bg-neutral-50 text-xs font-black text-[#1E1E1E] focus:border-[#00A082] outline-none">
+                  <option value="د.م." selected>د.م.</option>
+                  <option value="ر.س">ر.س</option>
+                  <option value="ج.م">ج.م</option>
+                  <option value="د.ت">د.ت</option>
+                  <option value="د.ج">د.ج</option>
+                  <option value="$">$</option>
+                  <option value="€">€</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="recordedAtInput" class="block text-xs font-extrabold text-neutral-700 mb-1.5">
+                التاريخ والوقت
+              </label>
+              <input type="datetime-local" id="recordedAtInput" required class="w-full px-3.5 py-3 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-bold text-neutral-700 transition bg-white" />
+            </div>
+          </div>
+
+          <!-- حاسبة الثمن بالوحدة / الوزن الحقيقي -->
+          <div class="bg-neutral-50 border border-neutral-200/80 rounded-2xl p-3">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="unitAmountInput" class="text-xs font-extrabold text-neutral-700">
+                الوزن أو الحجم (لمقارنة الثمن للكيلو/اللتر)
+              </label>
+              <span id="unitPriceLivePreview" class="text-[11px] font-black text-[#00A082]"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input
+                type="number"
+                id="unitAmountInput"
+                inputmode="decimal"
+                step="0.01"
+                min="0"
+                placeholder="مثال: 1 أو 500..."
+                class="flex-1 px-3.5 py-2 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs sm:text-sm font-bold bg-white"
+              />
+              <select id="unitTypeSelect" aria-label="وحدة القياس" class="px-3 py-2 rounded-full border border-neutral-200 bg-white text-xs font-extrabold text-[#1E1E1E] focus:border-[#00A082] outline-none">
+                <option value="">بدون وحدة</option>
+                <option value="L">لتر (L)</option>
+                <option value="ml">مل (ml)</option>
+                <option value="kg">كغ (kg)</option>
+                <option value="g">غرام (g)</option>
+                <option value="pcs">حبة / قطعة</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ملاحظة اختيارية -->
+          <div>
+            <label for="notesInput" class="block text-xs font-extrabold text-neutral-700 mb-1.5">
+              ملاحظة (عرض خاص، ماركة، إلخ)
+            </label>
+            <input type="text" id="notesInput" placeholder="مثال: تخفيض الجمعة، عبوة عائلية..." class="w-full px-4 py-2.5 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs sm:text-sm transition bg-white" />
+          </div>
+
+          <!-- زر الحفظ -->
+          <button type="submit" id="submitBtn" class="w-full py-3.5 px-5 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white font-black text-sm sm:text-base shadow-lg shadow-[#00A082]/25 glovo-press flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="submitBtnText">حفظ الثمن ومقارنته</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- العمود الأيسر: المقارنة، السلة، السجل، والمصاريف -->
+      <section id="resultsSectionPanel" class="lg:col-span-7 space-y-3">
+
+        <!-- بطاقة البحث وفقاعات الفئات (Glovo Bubbles) -->
+        <div id="searchAndFilterCard" class="glovo-card p-3 sm:p-4">
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-4 h-4 text-neutral-400 absolute top-1/2 -translate-y-1/2 right-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="ابحث عن منتج (كسكس، زيت، حليب...)"
+                class="w-full pr-10 pl-3 py-2.5 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-semibold bg-[#F7F7F7] focus:bg-white transition"
+              />
+            </div>
+
+            <button
+              type="button"
+              id="toggleExtraFiltersBtn"
+              title="تصفية حسب المتجر"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-neutral-200 bg-[#FFF6DF] hover:bg-[#FFC244]/50 text-[#1E1E1E] text-xs font-extrabold glovo-press"
+            >
+              <span>🏪</span>
+              <span id="activeStoreFilterBadge" class="max-w-[82px] truncate">المتاجر</span>
             </button>
-            <button type="button" data-pill-category="حليب ومشتقاته" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
-              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🥛</span>
-              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">حليب</span>
+          </div>
+
+          <!-- قائمة تصفية المتجر -->
+          <div id="extraFiltersRow" class="hidden mt-2.5 pt-2.5 border-t border-neutral-100">
+            <select id="storeFilterSelect" aria-label="تصفية حسب المتجر" class="w-full px-4 py-2 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs font-extrabold text-[#1E1E1E] bg-[#F7F7F7] focus:bg-white transition">
+              <option value="">كل المتاجر</option>
+            </select>
+            <select id="categoryFilterSelect" aria-hidden="true" class="hidden">
+              <option value="">كل الأنواع (الفئات)</option>
+              <option value="حليب ومشتقاته">حليب ومشتقاته</option>
+              <option value="عصائر ومشروبات">عصائر ومشروبات</option>
+              <option value="صابون ومواد التنظيف">صابون ومواد التنظيف</option>
+              <option value="مواد غذائية أساسية">مواد غذائية أساسية</option>
+              <option value="قهوة وشاي وفطور">قهوة وشاي وفطور</option>
+              <option value="معلبات وتوابل">معلبات وتوابل</option>
+              <option value="عناية شخصية ونظافة">عناية شخصية ونظافة</option>
+              <option value="خضر وفواكه ولحوم">خضر وفواكه ولحوم</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+
+          <!-- فقاعات الفئات الدائرية بنمط Glovo -->
+          <div id="categoryQuickPills" class="flex items-start gap-3 overflow-x-auto pt-3 pb-1 px-0.5">
+            <button type="button" data-pill-category="" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 text-center">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFC244] text-[#1E1E1E] shadow-md flex items-center justify-center text-lg">✨</span>
+              <span class="bubble-label text-[10px] font-black text-[#1E1E1E] leading-tight">الكل</span>
             </button>
-            <button type="button" data-pill-category="عصائر ومشروبات" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
-              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🧃</span>
-              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">عصائر</span>
+            <button type="button" data-pill-category="حليب ومشتقاته" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 text-center">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center text-lg">🥛</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-700 leading-tight">حليب</span>
             </button>
-            <button type="button" data-pill-category="صابون ومواد التنظيف" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
-              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🧴</span>
-              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">تنظيف</span>
+            <button type="button" data-pill-category="عصائر ومشروبات" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 text-center">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center text-lg">🧃</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-700 leading-tight">عصائر</span>
             </button>
-            <button type="button" data-pill-category="مواد غذائية أساسية" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
-              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🛒</span>
-              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">أساسية</span>
+            <button type="button" data-pill-category="صابون ومواد التنظيف" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 text-center">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center text-lg">🧴</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-700 leading-tight">تنظيف</span>
             </button>
-            <button type="button" data-pill-category="قهوة وشاي وفطور" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
-              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">☕</span>
-              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">قهوة وشاي</span>
+            <button type="button" data-pill-category="مواد غذائية أساسية" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 text-center">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center text-lg">🛒</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-700 leading-tight">غذائية</span>
             </button>
-            <button type="button" data-pill-category="معلبات وتوابل" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
-              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🥫</span>
-              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">معلبات</span>
+            <button type="button" data-pill-category="قهوة وشاي وفطور" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 text-center">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center text-lg">☕</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-700 leading-tight">قهوة وشاي</span>
             </button>
-            <button type="button" data-pill-category="عناية شخصية ونظافة" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
-              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🧼</span>
-              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">عناية</span>
+            <button type="button" data-pill-category="معلبات وتوابل" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 text-center">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center text-lg">🥫</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-700 leading-tight">معلبات</span>
             </button>
-            <button type="button" data-pill-category="خضر وفواكه ولحوم" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
-              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">🥩</span>
-              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">خضر ولحوم</span>
+            <button type="button" data-pill-category="عناية شخصية ونظافة" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 text-center">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center text-lg">🧼</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-700 leading-tight">عناية</span>
             </button>
-            <button type="button" data-pill-category="أخرى" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 group">
-              <span class="bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg">📦</span>
-              <span class="bubble-label text-[10px] font-bold text-neutral-600 text-center leading-tight">أخرى</span>
+            <button type="button" data-pill-category="خضر وفواكه ولحوم" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 text-center">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center text-lg">🥩</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-700 leading-tight">خضر ولحوم</span>
+            </button>
+            <button type="button" data-pill-category="أخرى" class="glovo-bubble shrink-0 flex flex-col items-center gap-1 w-16 text-center">
+              <span class="bubble-circle w-12 h-12 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center text-lg">📦</span>
+              <span class="bubble-label text-[10px] font-bold text-neutral-700 leading-tight">أخرى</span>
             </button>
           </div>
 
           <!-- تبويبات الشاشات الكبيرة -->
           <div class="hidden lg:flex items-center gap-2 mt-3 pt-3 border-t border-neutral-100">
-            <button
-              type="button"
-              id="tabCompareBtn"
-              class="flex-1 py-2.5 px-4 rounded-full text-xs font-black bg-[#00A082] text-white shadow-xs android-ripple flex items-center justify-center gap-2"
-            >
+            <button type="button" id="tabCompareBtn" class="flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-[#00A082] text-white shadow-xs glovo-press flex items-center justify-center gap-2">
               <span>المقارنة</span>
             </button>
-
-            <button
-              type="button"
-              id="tabShoppingBtn"
-              class="flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple flex items-center justify-center gap-2"
-            >
+            <button type="button" id="tabShoppingBtn" class="flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-neutral-100 hover:bg-neutral-200 text-neutral-700 glovo-press flex items-center justify-center gap-2">
               <span>السلة (<span id="shoppingTabCount">0</span>)</span>
             </button>
-
-            <button
-              type="button"
-              id="tabHistoryBtn"
-              class="flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple flex items-center justify-center gap-2"
-            >
+            <button type="button" id="tabHistoryBtn" class="flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-neutral-100 hover:bg-neutral-200 text-neutral-700 glovo-press flex items-center justify-center gap-2">
               <span>السجل (<span id="historyTabCount">0</span>)</span>
             </button>
-
-            <button
-              type="button"
-              id="tabExpensesBtn"
-              class="flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple flex items-center justify-center gap-2"
-            >
+            <button type="button" id="tabExpensesBtn" class="flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-neutral-100 hover:bg-neutral-200 text-neutral-700 glovo-press flex items-center justify-center gap-2">
               <span>المصاريف (<span id="expensesTabCount">0</span>)</span>
             </button>
           </div>
@@ -729,54 +697,32 @@
         <!-- قسم مقارنة الأسعار حسب المنتج -->
         <div id="comparisonView" class="space-y-3.5"></div>
 
-        <!-- قسم قائمة المشتريات (Checklist) -->
-        <div id="shoppingListView" class="hidden space-y-3.5"></div>
+        <!-- قسم سلة المشتريات -->
+        <div id="shoppingListView" class="hidden space-y-3"></div>
 
-        <!-- قسم سجل التسجيلات الزمني الكامل -->
+        <!-- قسم السجل الزمني -->
         <div id="historyView" class="hidden space-y-3"></div>
 
-        <!-- قسم إحصائيات المصاريف والفواتير -->
+        <!-- قسم المصاريف والفواتير -->
         <div id="expensesView" class="hidden space-y-3.5"></div>
 
       </section>
     </div>
   </main>
 
-  <!-- زر عائم سريع للكاميرا بأسلوب Glovo Red/Yellow Floating Action Button -->
-  <button
-    type="button"
-    id="androidQuickCameraFab"
-    aria-label="تصوير بطاقة ثمن"
-    class="lg:hidden fixed bottom-20 left-4 z-30 flex items-center gap-2 px-4 py-3.5 rounded-full bg-[#E84C3D] hover:bg-red-600 text-white font-black text-xs shadow-xl shadow-[#E84C3D]/30 android-ripple"
-  >
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-    </svg>
-    <span>صوّر الثمن</span>
-  </button>
-
-  <!-- شريط التنقل السفلي بأسلوب Glovo (أبيض نقي + كبسولة صفراء وأيقونة حمراء/داكنة) -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-neutral-100 shadow-[0_-6px_20px_rgba(0,0,0,0.05)] pb-[env(safe-area-inset-bottom)]">
+  <!-- شريط التنقل السفلي -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-neutral-200/80 shadow-[0_-6px_20px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom)]">
     <div class="grid grid-cols-5 h-16 max-w-md mx-auto px-1">
-      <button
-        type="button"
-        data-mobile-nav="add"
-        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[#1D1D1D] font-black"
-      >
+      <button type="button" data-mobile-nav="add" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[#1E1E1E] font-extrabold">
         <span class="nav-pill px-3 py-1 rounded-full bg-[#FFC244] transition-colors">
-          <svg class="w-5 h-5 text-[#E84C3D]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
         </span>
         <span class="text-[10px]">تسجيل</span>
       </button>
 
-      <button
-        type="button"
-        data-mobile-nav="compare"
-        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold"
-      >
+      <button type="button" data-mobile-nav="compare" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-500 font-bold">
         <span class="nav-pill px-3 py-1 rounded-full bg-transparent transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -785,24 +731,16 @@
         <span class="text-[10px]">المقارنة</span>
       </button>
 
-      <button
-        type="button"
-        data-mobile-nav="shopping"
-        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold"
-      >
+      <button type="button" data-mobile-nav="shopping" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-500 font-bold">
         <span class="nav-pill px-3 py-1 rounded-full bg-transparent transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
         </span>
         <span class="text-[10px]">السلة (<span id="mobileShoppingCount">0</span>)</span>
       </button>
 
-      <button
-        type="button"
-        data-mobile-nav="history"
-        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold"
-      >
+      <button type="button" data-mobile-nav="history" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-500 font-bold">
         <span class="nav-pill px-3 py-1 rounded-full bg-transparent transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -811,11 +749,7 @@
         <span class="text-[10px]">السجل (<span id="mobileHistoryCount">0</span>)</span>
       </button>
 
-      <button
-        type="button"
-        data-mobile-nav="expenses"
-        class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold"
-      >
+      <button type="button" data-mobile-nav="expenses" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-neutral-500 font-bold">
         <span class="nav-pill px-3 py-1 rounded-full bg-transparent transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
@@ -827,17 +761,17 @@
   </nav>
 
   <!-- التذييل -->
-  <footer class="bg-white border-t border-neutral-100 py-4 px-4 text-center text-xs text-neutral-500">
+  <footer class="bg-white border-t border-neutral-200/70 py-4 px-4 text-center text-xs text-neutral-500">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <span>جميع البيانات والصور المصغرة والفواتير محفوظة محلياً على جهازك.</span>
-      <span id="storageUsageBadge" class="font-bold text-[#1D1D1D] bg-[#F7F7F7] px-3 py-1 rounded-full">مساحة التخزين: 0 KB</span>
+      <span id="storageUsageBadge" class="font-bold text-neutral-700 bg-neutral-100 px-3 py-1 rounded-full">مساحة التخزين: 0 KB</span>
     </div>
   </footer>
 
   <script>
     /**
      * =========================================================================
-     * تطبيق راصد الثمن — تصميم مستوحى من Glovo (أبيض، أصفر Glovo، أحمر، أخضر)
+     * تطبيق راصد الثمن — Glovo Edition (Cleaned & Modularized)
      * =========================================================================
      */
 
@@ -847,6 +781,7 @@
     const BUDGET_STORAGE_KEY = 'rased_al_thaman_budget_v1';
     const API_KEY_STORAGE_KEY = 'rased_al_thaman_gemini_key_v1';
     const SYNC_CONFIG_STORAGE_KEY = 'rased_al_thaman_sync_config_v1';
+
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: 'AIzaSyCS3P09xC1jajohiAbJ3dpNBfpMH9yIn0U',
       authDomain: 'rased-27d3d.firebaseapp.com',
@@ -857,6 +792,7 @@
       appId: '1:1077420847759:web:76e8ff29cfa7bcbe81b6fa',
       measurementId: 'G-JZTFPBSYZT',
     };
+
     const THUMBNAIL_MAX_SIZE = 320;
     const THUMBNAIL_QUALITY = 0.62;
     const ANALYSIS_MAX_SIZE = 768;
@@ -897,7 +833,7 @@
     let shoppingList = [];
     let receipts = [];
     let monthlyBudget = 0;
-    let groupShoppingByStore = false;
+    let showCompletedShopping = false;
     let currentThumbnailDataUrl = '';
     let currentAnalysisBase64 = '';
     let currentAnalysisMimeType = 'image/jpeg';
@@ -913,6 +849,8 @@
 
     // عناصر الواجهة
     const dom = {
+      topStatsBar: document.getElementById('topStatsBar'),
+      searchAndFilterCard: document.getElementById('searchAndFilterCard'),
       priceForm: document.getElementById('priceForm'),
       editingId: document.getElementById('editingId'),
       formModeBadge: document.getElementById('formModeBadge'),
@@ -975,9 +913,6 @@
       expensesView: document.getElementById('expensesView'),
       addSectionPanel: document.getElementById('addSectionPanel'),
       resultsSectionPanel: document.getElementById('resultsSectionPanel'),
-      topStatsSection: document.getElementById('topStatsSection'),
-      searchAndFilterCard: document.getElementById('searchAndFilterCard'),
-      androidQuickCameraFab: document.getElementById('androidQuickCameraFab'),
       statProductsCount: document.getElementById('statProductsCount'),
       statStoresCount: document.getElementById('statStoresCount'),
       statMonthSpent: document.getElementById('statMonthSpent'),
@@ -1022,6 +957,20 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    function normalizeProductKey(name) {
+      return String(name || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/^ال(?=[ا-ي]{3,})/g, '')
+        .replace(/\s+ال(?=[ا-ي]{3,})/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
     }
 
     function getNowLocalDateTimeValue() {
@@ -1070,10 +1019,10 @@
       const styles = {
         success: 'bg-[#00A082] text-white border-[#00846B]',
         error: 'bg-[#E84C3D] text-white border-red-700',
-        warning: 'bg-[#FFC244] text-[#1D1D1D] border-amber-400',
-        info: 'bg-[#1D1D1D] text-white border-neutral-800',
+        warning: 'bg-[#FFC244] text-[#1E1E1E] border-amber-400',
+        info: 'bg-[#1E1E1E] text-white border-neutral-700',
       };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-full border shadow-xl text-xs sm:text-sm font-extrabold flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.className = `pointer-events-auto px-4 py-3 rounded-full border shadow-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all duration-300 ${styles[type] || styles.info}`;
       toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
       dom.toastContainer.appendChild(toast);
 
@@ -1081,7 +1030,7 @@
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(8px)';
         setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      }, 3000);
     }
 
     function openConfirmModal(title, message, onConfirm) {
@@ -1193,7 +1142,7 @@
     }
 
     /* =========================================================================
-     * 1.5 نظام المزامنة السحابية الفورية بين الهواتف (Firebase Cloud Sync)
+     * 2. المزامنة السحابية الفورية (Firebase Firestore)
      * ========================================================================= */
 
     function getStoredSyncSettings() {
@@ -1211,8 +1160,8 @@
         state === 'connected'
           ? 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#E6F6F3] text-[#00A082]'
           : state === 'error'
-          ? 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FDECEC] text-[#E84C3D]'
-          : 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#F7F7F7] text-neutral-600';
+          ? 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FDEDEC] text-[#E84C3D]'
+          : 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-600';
       updateApiKeyStatusUI();
     }
 
@@ -1276,8 +1225,8 @@
           firebaseConfig = DEFAULT_FIREBASE_CONFIG;
         }
       } catch {
-        updateCloudSyncBadge('error', 'صيغة JSON غير صحيحة');
-        if (!silent) showToast('تأكد من نسخ كائن إعدادات Firebase JSON بشكل صحيح.', 'error');
+        updateCloudSyncBadge('error', 'صيغة غير صحيحة');
+        if (!silent) showToast('تأكد من نسخ إعدادات Firebase بشكل صحيح.', 'error');
         return;
       }
 
@@ -1368,7 +1317,7 @@
         );
         if (!silent) {
           dom.apiKeyModal.classList.add('hidden');
-          showToast(`تم تفعيل المزامنة السحابية للغرفة "${cleanRoom}" بنجاح!`, 'success');
+          showToast(`تم تفعيل المزامنة السحابية للغرفة "${cleanRoom}"!`, 'success');
         }
       } catch (err) {
         console.error('Cloud sync init error:', err);
@@ -1390,7 +1339,7 @@
     }
 
     /* =========================================================================
-     * 2. حاسبة الثمن بالوحدة / الوزن الحقيقي (Unit Price Calculator)
+     * 3. حاسبة الثمن بالوحدة وضغط الصور والتحليل البصري Vision AI
      * ========================================================================= */
 
     function computeNormalizedUnitPrice(price, unitAmount, unitType) {
@@ -1416,10 +1365,6 @@
         dom.unitPriceLivePreview.textContent = '';
       }
     }
-
-    /* =========================================================================
-     * 3. ضغط الصور والتحليل البصري (Vision AI)
-     * ========================================================================= */
 
     function processSelectedImageFile(file) {
       return new Promise((resolve, reject) => {
@@ -1476,7 +1421,7 @@
 
     async function fetchGeminiWithFallback(payload, signal) {
       const apiKey = getStoredGeminiApiKey();
-      const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview'];
+      const models = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
       let lastError = null;
 
       for (const model of models) {
@@ -1513,21 +1458,21 @@
       }, 16000);
 
       dom.visionStatusBox.classList.remove('hidden');
-      dom.visionStatusLabel.textContent = 'جاري تحليل الصورة بالذكاء الاصطناعي...';
+      dom.visionStatusLabel.textContent = 'جاري تحليل الصورة بالذكاء الاصطناعي (Vision AI)...';
       dom.visionStatusLabel.className = 'font-extrabold text-[#00A082]';
       dom.visionSpinner.classList.remove('hidden');
       dom.cancelVisionBtn.classList.remove('hidden');
       dom.visionKeyHintBox.classList.add('hidden');
       dom.visionResultDetails.classList.add('hidden');
 
-      const prompt = `أنت مساعد ذكي لقراءة بطاقات الأسعار والمنتجات في متاجر البقالة والأسواق الممتازة.
+      const prompt = `أنت مساعد ذكي لقراءة بطاقات الأسعار والمنتجات في متاجر البقالة.
 حلل هذه الصورة واستخرج بدقة:
-1. اسم المنتج باللغة العربية (أو الاسم التجاري الواضح).
+1. اسم المنتج باللغة العربية.
 2. تصنيف المنتج بدقة ضمن واحدة فقط من هذه الفئات: ${VALID_CATEGORIES.join(' | ')}.
-3. الثمن الرئيسي للمنتج كرقم عشري فقط (خذ ثمن التخفيض إذا كان هو الساري).
+3. الثمن الرئيسي للمنتج كرقم عشري فقط.
 4. أي أثمنة أخرى ظاهرة على البطاقة كقائمة أرقام.
 5. العملة (افتراضياً "د.م." للمغرب).
-6. الوزن أو الحجم كرقم (مثلاً 1 أو 500 أو 12) ووحدة القياس إن وجدت ضمن: L | ml | kg | g | pcs.
+6. الوزن أو الحجم كرقم ووحدة القياس إن وجدت ضمن: L | ml | kg | g | pcs.
 7. ملاحظة مختصرة.
 
 أجب حصراً بصيغة JSON صالحة:
@@ -1556,7 +1501,7 @@
 
         dom.visionSpinner.classList.add('hidden');
         dom.cancelVisionBtn.classList.add('hidden');
-        dom.visionStatusLabel.textContent = 'تمت قراءة البطاقة بنجاح!';
+        dom.visionStatusLabel.textContent = 'تمت قراءة البطاقة بنجاح عبر Vision AI';
         dom.visionStatusLabel.className = 'font-extrabold text-[#00A082]';
 
         if (parsed.productName && !dom.productName.value.trim()) dom.productName.value = parsed.productName.trim();
@@ -1591,7 +1536,7 @@
             candidates
               .map(
                 (val) =>
-                  `<button type="button" data-candidate-price="${Number(val).toFixed(2)}" class="px-3 py-1 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244] text-[#1D1D1D] text-xs font-black android-ripple">${Number(val).toFixed(2)}</button>`
+                  `<button type="button" data-candidate-price="${Number(val).toFixed(2)}" class="px-2.5 py-1 rounded-full bg-[#FFF6DF] text-[#1E1E1E] border border-[#FFC244] text-xs font-extrabold glovo-press">${Number(val).toFixed(2)}</button>`
               )
               .join('');
         } else {
@@ -1651,7 +1596,7 @@
     }
 
     /* =========================================================================
-     * 4. تحديث الفلاتر ومنحنى تطور الثمن عبر الزمن (Price History & Sparkline)
+     * 4. التصفية ومنحنى تطور الأسعار والمقارنة السهلة
      * ========================================================================= */
 
     function getCurrentMonthKey() {
@@ -1674,19 +1619,19 @@
         const label = btn.querySelector('.bubble-label');
         if (circle) {
           circle.className = isSelected
-            ? 'bubble-circle w-12 h-12 rounded-full bg-[#FFC244] text-[#1D1D1D] shadow-md ring-2 ring-[#FFC244]/40 flex items-center justify-center text-lg'
-            : 'bubble-circle w-12 h-12 rounded-full bg-[#F7F7F7] text-[#1D1D1D] flex items-center justify-center text-lg';
+            ? 'bubble-circle w-12 h-12 rounded-full bg-[#FFC244] text-[#1E1E1E] shadow-md ring-2 ring-[#1E1E1E]/15 flex items-center justify-center text-lg'
+            : 'bubble-circle w-12 h-12 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center text-lg';
         }
         if (label) {
           label.className = isSelected
-            ? 'bubble-label text-[10px] font-black text-[#1D1D1D] text-center leading-tight'
-            : 'bubble-label text-[10px] font-bold text-neutral-500 text-center leading-tight';
+            ? 'bubble-label text-[10px] font-black text-[#1E1E1E] leading-tight'
+            : 'bubble-label text-[10px] font-bold text-neutral-600 leading-tight';
         }
       });
     }
 
     function getFilteredRecords() {
-      const q = (dom.searchInput.value || '').trim().toLowerCase();
+      const q = normalizeProductKey(dom.searchInput.value || '');
       const storeFilter = (dom.storeFilterSelect.value || '').trim();
       const categoryFilter = (dom.categoryFilterSelect.value || '').trim();
 
@@ -1695,46 +1640,42 @@
         if (categoryFilter && (rec.category || 'أخرى') !== categoryFilter) return false;
         if (!q) return true;
         return (
-          (rec.productName || '').toLowerCase().includes(q) ||
-          (rec.storeName || '').toLowerCase().includes(q) ||
-          (rec.category || '').toLowerCase().includes(q) ||
-          (rec.notes || '').toLowerCase().includes(q)
+          normalizeProductKey(rec.productName || '').includes(q) ||
+          normalizeProductKey(rec.storeName || '').includes(q) ||
+          normalizeProductKey(rec.category || '').includes(q) ||
+          normalizeProductKey(rec.notes || '').includes(q)
         );
       });
     }
 
     function refreshFilterAndDatalistOptions() {
-      const uniqueProducts = [...new Set(records.map((r) => (r.productName || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
-      const recordedStores = [...new Set(records.map((r) => (r.storeName || '').trim()).filter(Boolean))];
+      const uniqueProducts = [...new Set(records.map((r) => r.productName.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+      const recordedStores = [...new Set(records.map((r) => r.storeName.trim()).filter(Boolean))];
       const allOrderedStores = [...recordedStores, ...MOROCCO_GROCERY_STORES.filter((s) => !recordedStores.includes(s))];
 
-      if (dom.productsDatalist) {
-        dom.productsDatalist.innerHTML = uniqueProducts.map((p) => `<option value="${escapeHtml(p)}"></option>`).join('');
-      }
+      dom.productsDatalist.innerHTML = uniqueProducts.map((p) => `<option value="${escapeHtml(p)}"></option>`).join('');
 
       if (dom.storesPopupList) {
         dom.storesPopupList.innerHTML = allOrderedStores
           .map(
             (store) =>
-              `<button type="button" data-popup-store="${escapeHtml(store)}" class="w-full text-right text-xs font-extrabold px-4 py-3 rounded-full bg-[#F7F7F7] hover:bg-[#FFF5DB] text-[#1D1D1D] android-ripple transition">${escapeHtml(store)}</button>`
+              `<button type="button" data-popup-store="${escapeHtml(store)}" class="w-full text-right text-xs font-extrabold px-3.5 py-2.5 rounded-full bg-[#F7F7F7] hover:bg-[#FFF6DF] text-[#1E1E1E] border border-neutral-200/80 glovo-press transition">${escapeHtml(store)}</button>`
           )
           .join('');
       }
 
-      if (dom.storeFilterSelect) {
-        const previousFilter = dom.storeFilterSelect.value;
-        dom.storeFilterSelect.innerHTML =
-          '<option value="">كل المتاجر</option>' +
-          recordedStores
-            .sort((a, b) => a.localeCompare(b, 'ar'))
-            .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
-            .join('');
-        if (recordedStores.includes(previousFilter)) dom.storeFilterSelect.value = previousFilter;
-      }
+      const previousFilter = dom.storeFilterSelect.value;
+      dom.storeFilterSelect.innerHTML =
+        '<option value="">كل المتاجر</option>' +
+        recordedStores
+          .sort((a, b) => a.localeCompare(b, 'ar'))
+          .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
+          .join('');
+      if (recordedStores.includes(previousFilter)) dom.storeFilterSelect.value = previousFilter;
 
-      const uniqueKeys = new Set(records.map((r) => `n:${(r.productName || '').trim().toLowerCase()}`));
-      if (dom.statProductsCount) dom.statProductsCount.textContent = uniqueKeys.size;
-      if (dom.statStoresCount) dom.statStoresCount.textContent = recordedStores.length;
+      const uniqueKeys = new Set(records.map((r) => `n:${normalizeProductKey(r.productName)}`));
+      dom.statProductsCount.textContent = uniqueKeys.size;
+      dom.statStoresCount.textContent = recordedStores.length;
 
       const thisMonthSpent = getMonthSpentTotal(getCurrentMonthKey());
       if (dom.statMonthSpent) dom.statMonthSpent.textContent = formatPrice(thisMonthSpent);
@@ -1742,8 +1683,8 @@
       const uncheckedCount = shoppingList.filter((i) => !i.checked).length;
       if (dom.shoppingTabCount) dom.shoppingTabCount.textContent = uncheckedCount;
       if (dom.mobileShoppingCount) dom.mobileShoppingCount.textContent = uncheckedCount;
-      if (dom.historyTabCount) dom.historyTabCount.textContent = records.length;
-      if (dom.mobileHistoryCount) dom.mobileHistoryCount.textContent = records.length;
+      dom.historyTabCount.textContent = records.length;
+      dom.mobileHistoryCount.textContent = records.length;
       if (dom.expensesTabCount) dom.expensesTabCount.textContent = receipts.length;
       if (dom.mobileExpensesCount) dom.mobileExpensesCount.textContent = receipts.length;
     }
@@ -1760,8 +1701,8 @@
       const lastPrice = prices[prices.length - 1];
       const pctChange = firstPrice > 0 ? Math.round(((lastPrice - firstPrice) / firstPrice) * 100) : 0;
 
-      const width = 92;
-      const height = 26;
+      const width = 84;
+      const height = 22;
       const pad = 3;
       const range = maxHist - minHist || 1;
       const points = prices
@@ -1775,48 +1716,214 @@
       const strokeColor = pctChange > 0 ? '#E84C3D' : pctChange < 0 ? '#00A082' : '#737373';
       const badgeHtml =
         pctChange > 0
-          ? `<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#FDECEC] text-[#E84C3D]">▲ +${pctChange}%</span>`
+          ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#FDEDEC] text-[#E84C3D]">▲ +${pctChange}%</span>`
           : pctChange < 0
-          ? `<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#E6F6F3] text-[#00A082]">▼ ${pctChange}%</span>`
-          : `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white text-neutral-600">ثابت 0%</span>`;
+          ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#E6F6F3] text-[#00A082]">▼ ${pctChange}%</span>`
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600">ثابت 0%</span>`;
 
       return `
-        <div class="mb-2.5 px-3.5 py-2 rounded-2xl bg-[#F7F7F7] flex items-center justify-between gap-2 flex-wrap">
+        <div class="mb-3 px-3 py-2 rounded-2xl bg-[#F7F7F7] flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2">
             <svg width="${width}" height="${height}" class="overflow-visible shrink-0" aria-label="منحنى تطور الثمن">
-              <polyline fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
+              <polyline fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
             </svg>
             ${badgeHtml}
           </div>
           <span class="text-[10px] font-extrabold text-neutral-600">
-            أقل ثمن تاريخي: <strong class="text-[#00A082]">${formatPrice(minHist)} ${escapeHtml(currency)}</strong>
+            أقل ثمن مسجل: <strong class="text-[#00A082]">${formatPrice(minHist)} ${escapeHtml(currency)}</strong>
           </span>
         </div>
       `;
     }
 
+    function renderComparisonView(filtered) {
+      if (filtered.length === 0) {
+        dom.comparisonView.innerHTML = `
+          <div class="glovo-card p-8 text-center">
+            <div class="w-16 h-16 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center mx-auto mb-3 text-3xl">
+              🏷️
+            </div>
+            <h3 class="text-base font-black text-[#1E1E1E] mb-1">لا توجد أسعار مسجلة في هذا التصنيف</h3>
+            <p class="text-xs text-neutral-500">صوّر بطاقة الثمن في المتجر أو أضف سعراً يدوياً لبدء المقارنة.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // تجميع المنتجات المتشابهة بذكاء (مثلاً: كسكس / الكسكس)
+      const groupsMap = new Map();
+      filtered.forEach((rec) => {
+        const key = `name:${normalizeProductKey(rec.productName)}`;
+        if (!groupsMap.has(key)) groupsMap.set(key, []);
+        groupsMap.get(key).push(rec);
+      });
+
+      const groupsHtml = Array.from(groupsMap.values())
+        .sort((a, b) => Math.min(...a.map((x) => Number(x.price) || 0)) - Math.min(...b.map((x) => Number(x.price) || 0)))
+        .map((items) => {
+          const allHaveUnit = items.length > 1 && items.every((it) => computeNormalizedUnitPrice(it.price, it.unitAmount, it.unitType) !== null);
+          const sortedByPrice = [...items].sort((a, b) => {
+            if (allHaveUnit) {
+              return computeNormalizedUnitPrice(a.price, a.unitAmount, a.unitType).unitPrice - computeNormalizedUnitPrice(b.price, b.unitAmount, b.unitType).unitPrice;
+            }
+            return Number(a.price) - Number(b.price);
+          });
+
+          const getMetric = (it) => (allHaveUnit ? computeNormalizedUnitPrice(it.price, it.unitAmount, it.unitType).unitPrice : Number(it.price));
+          const cheapestItem = sortedByPrice[0];
+          const minMetric = getMetric(cheapestItem);
+          const maxMetric = getMetric(sortedByPrice[sortedByPrice.length - 1]);
+          const minPrice = Number(cheapestItem.price);
+          const maxPrice = Number(sortedByPrice[sortedByPrice.length - 1].price);
+          const diff = maxPrice - minPrice;
+          const displayName = cheapestItem.productName;
+          const category = cheapestItem.category || 'أخرى';
+          const currency = cheapestItem.currency || 'د.م.';
+
+          // شريط أرخص متجر في أعلى البطاقة للمقارنة السريعة
+          const bestWinnerBannerHtml =
+            sortedByPrice.length > 1
+              ? `
+                <div class="mb-3 p-3 rounded-2xl bg-[#E6F6F3] border border-[#00A082]/25 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-8 h-8 rounded-full bg-[#00A082] text-white flex items-center justify-center text-sm shrink-0">🏆</span>
+                    <div class="min-w-0">
+                      <span class="block text-[10px] font-extrabold text-[#00A082]">الأرخص حالياً في:</span>
+                      <span class="block text-xs sm:text-sm font-black text-[#1E1E1E] truncate">${escapeHtml(cheapestItem.storeName)}</span>
+                    </div>
+                  </div>
+                  <div class="text-left shrink-0">
+                    <span class="block text-sm sm:text-base font-black text-[#00A082]">${formatPrice(cheapestItem.price)} ${escapeHtml(currency)}</span>
+                    ${diff > 0 ? `<span class="block text-[10px] font-extrabold text-[#E84C3D]">وفّر ${formatPrice(diff)} ${escapeHtml(currency)}</span>` : ''}
+                  </div>
+                </div>
+              `
+              : '';
+
+          const rowsHtml = sortedByPrice
+            .map((item, idx) => {
+              const itemMetric = getMetric(item);
+              const isCheapest = Math.abs(itemMetric - minMetric) < 0.001 && sortedByPrice.length > 1;
+              const isMostExpensive = Math.abs(itemMetric - maxMetric) < 0.001 && sortedByPrice.length > 1 && maxMetric > minMetric;
+              const unitCalc = computeNormalizedUnitPrice(item.price, item.unitAmount, item.unitType);
+              const extraCost = Number(item.price) - minPrice;
+              const barPct = maxPrice > 0 ? Math.max(25, Math.round((Number(item.price) / maxPrice) * 100)) : 100;
+
+              const inShoppingList = shoppingList.some(
+                (s) =>
+                  normalizeProductKey(s.productName) === normalizeProductKey(item.productName) &&
+                  (s.storeName || '').trim().toLowerCase() === (item.storeName || '').trim().toLowerCase()
+              );
+
+              return `
+                <div class="p-3 rounded-2xl transition ${isCheapest ? 'bg-[#E6F6F3]/60 border-2 border-[#00A082]' : 'bg-[#F7F7F7] border border-neutral-200/60'}">
+                  <div class="flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      ${
+                        item.thumbnail
+                          ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" data-lightbox-src="${item.thumbnail}" data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}" data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}" class="w-11 h-11 rounded-2xl object-cover border border-neutral-200 shrink-0 cursor-pointer bg-white" />`
+                          : `<div class="w-9 h-9 rounded-full ${isCheapest ? 'bg-[#00A082] text-white' : 'bg-white text-neutral-500 border border-neutral-200'} flex items-center justify-center shrink-0 text-xs font-black">${idx + 1}</div>`
+                      }
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="font-black text-xs sm:text-sm text-[#1E1E1E] truncate">${escapeHtml(item.storeName)}</span>
+                          ${isCheapest ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#00A082] text-white">${allHaveUnit ? 'الأرخص للوحدة' : 'الأرخص'}</span>` : ''}
+                          ${isMostExpensive ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FDEDEC] text-[#E84C3D]">الأغلى</span>' : ''}
+                        </div>
+                        ${
+                          unitCalc
+                            ? `<p class="text-[11px] font-extrabold text-[#00A082] mt-0.5">${escapeHtml(unitCalc.rawLabel)} • ${formatPrice(unitCalc.unitPrice)} ${escapeHtml(item.currency || 'د.م.')}/${escapeHtml(unitCalc.baseLabel)}</p>`
+                            : ''
+                        }
+                        <p class="text-[10px] text-neutral-500 mt-0.5">${escapeHtml(formatArabicDateTime(item.recordedAt))}${item.notes ? ` • ${escapeHtml(item.notes)}` : ''}</p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <div class="text-left ml-1">
+                        <span class="block text-sm sm:text-base font-black ${isCheapest ? 'text-[#00A082]' : isMostExpensive ? 'text-[#E84C3D]' : 'text-[#1E1E1E]'}">
+                          ${formatPrice(item.price)} <span class="text-[11px] font-bold">${escapeHtml(item.currency || 'د.م.')}</span>
+                        </span>
+                        ${
+                          sortedByPrice.length > 1 && extraCost > 0
+                            ? `<span class="block text-[10px] font-extrabold text-[#E84C3D]">+${formatPrice(extraCost)} د.م.</span>`
+                            : ''
+                        }
+                      </div>
+
+                      <button type="button" data-add-to-shop-id="${escapeHtml(item.id)}" title="${inShoppingList ? 'مضاف للسلة' : 'أضف للسلة'}" class="w-9 h-9 rounded-full flex items-center justify-center glovo-press ${inShoppingList ? 'bg-[#00A082] text-white' : 'bg-[#FFC244] text-[#1E1E1E]'}">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          ${inShoppingList ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />' : '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />'}
+                        </svg>
+                      </button>
+
+                      <button type="button" data-edit-id="${escapeHtml(item.id)}" title="تعديل" class="w-8 h-8 rounded-full bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-600 flex items-center justify-center glovo-press">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                      </button>
+                      <button type="button" data-delete-id="${escapeHtml(item.id)}" title="حذف" class="w-8 h-8 rounded-full bg-white hover:bg-[#FDEDEC] border border-neutral-200 text-[#E84C3D] flex items-center justify-center glovo-press">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  ${
+                    sortedByPrice.length > 1
+                      ? `<div class="w-full h-1.5 rounded-full bg-neutral-200/70 overflow-hidden mt-2">
+                          <div class="h-full rounded-full ${isCheapest ? 'bg-[#00A082]' : isMostExpensive ? 'bg-[#E84C3D]' : 'bg-[#FFC244]'}" style="width: ${barPct}%"></div>
+                        </div>`
+                      : ''
+                  }
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <article class="glovo-card p-4">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="min-w-0 flex items-center gap-2 flex-wrap">
+                  <h3 class="text-base sm:text-lg font-black text-[#1E1E1E] truncate">${escapeHtml(displayName)}</h3>
+                  <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FFF6DF] text-[#1E1E1E]">${escapeHtml(category)}</span>
+                </div>
+                <span class="shrink-0 text-[11px] font-extrabold text-neutral-500 bg-neutral-100 px-2.5 py-0.5 rounded-full">
+                  ${items.length} ${items.length === 1 ? 'متجر' : 'متاجر'}
+                </span>
+              </div>
+              ${bestWinnerBannerHtml}
+              ${buildPriceHistoryTrackerHtml(items, currency)}
+              <div class="space-y-2">${rowsHtml}</div>
+            </article>
+          `;
+        })
+        .join('');
+
+      dom.comparisonView.innerHTML = groupsHtml;
+    }
+
     /* =========================================================================
-     * 5. قائمة المشتريات (أسلوب Glovo السريع والعائلي)
+     * 5. سلة المشتريات السريعة بأسلوب Glovo و Bring!
      * ========================================================================= */
 
-    function addQuickManualShoppingItem(rawName, rawQty = 1) {
-      const cleanName = (rawName || '').trim();
+    function addQuickProductToShoppingList(rawName) {
+      const cleanName = String(rawName || '').trim();
       if (!cleanName) return;
 
-      const qty = Math.max(1, Number(rawQty) || 1);
-      const existingItem = shoppingList.find(
-        (s) => (s.productName || '').trim().toLowerCase() === cleanName.toLowerCase() && !s.checked
-      );
-      if (existingItem) {
-        existingItem.quantity = (Number(existingItem.quantity) || 1) + qty;
+      const existing = shoppingList.find((s) => normalizeProductKey(s.productName) === normalizeProductKey(cleanName));
+      if (existing) {
+        existing.quantity = (Number(existing.quantity) || 1) + 1;
+        existing.checked = false;
         saveShoppingListToStorage();
         renderAll();
-        showToast(`تمت زيادة "${cleanName}" إلى ${existingItem.quantity}`, 'success');
+        showToast(`تمت زيادة "${existing.productName}" إلى ${existing.quantity}`, 'success');
         return;
       }
 
       const matchingRecords = records
-        .filter((r) => (r.productName || '').trim().toLowerCase() === cleanName.toLowerCase())
+        .filter((r) => normalizeProductKey(r.productName) === normalizeProductKey(cleanName))
         .sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
 
       const bestRec = matchingRecords[0] || null;
@@ -1825,21 +1932,21 @@
 
       shoppingList.unshift({
         id: `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        recordId: bestRec?.id || '',
+        recordId: bestRec ? bestRec.id : '',
         productName: bestRec ? bestRec.productName : cleanName,
-        storeName: bestRec ? bestRec.storeName : '',
+        storeName: bestRec ? bestRec.storeName : 'أي متجر',
         category: bestRec ? bestRec.category || 'أخرى' : 'أخرى',
         price: bestRec ? Number(bestRec.price) || 0 : 0,
         unitSaving: Number(unitSaving.toFixed(2)),
-        quantity: qty,
-        currency: bestRec?.currency || 'د.م.',
-        thumbnail: bestRec?.thumbnail || '',
+        quantity: 1,
+        currency: bestRec ? bestRec.currency || 'د.م.' : 'د.م.',
+        thumbnail: bestRec ? bestRec.thumbnail || '' : '',
         checked: false,
       });
 
       saveShoppingListToStorage();
       renderAll();
-      showToast(`تمت إضافة "${cleanName}" للسلة`, 'success');
+      showToast(`تمت إضافة "${bestRec ? bestRec.productName : cleanName}" للسلة`, 'success');
     }
 
     function addRecordToShoppingList(recordId) {
@@ -1848,7 +1955,7 @@
 
       const existingItem = shoppingList.find(
         (s) =>
-          (s.productName || '').trim().toLowerCase() === (rec.productName || '').trim().toLowerCase() &&
+          normalizeProductKey(s.productName) === normalizeProductKey(rec.productName) &&
           (s.storeName || '').trim().toLowerCase() === (rec.storeName || '').trim().toLowerCase()
       );
       if (existingItem) {
@@ -1861,7 +1968,7 @@
       }
 
       const sameProductPrices = records
-        .filter((r) => (r.productName || '').trim().toLowerCase() === (rec.productName || '').trim().toLowerCase())
+        .filter((r) => normalizeProductKey(r.productName) === normalizeProductKey(rec.productName))
         .map((r) => Number(r.price) || 0);
       const maxOtherPrice = sameProductPrices.length > 0 ? Math.max(...sameProductPrices) : Number(rec.price) || 0;
       const unitSaving = Math.max(0, maxOtherPrice - (Number(rec.price) || 0));
@@ -1892,56 +1999,47 @@
 
       return `
         <div
-          data-toggle-shop-card="${escapeHtml(item.id)}"
-          class="cursor-pointer select-none glovo-card p-3.5 sm:p-4 flex items-center justify-between gap-3 transition-all ${
+          data-toggle-shop-id="${escapeHtml(item.id)}"
+          class="cursor-pointer rounded-[22px] p-3.5 transition-all select-none flex items-center justify-between gap-3 ${
             item.checked
-              ? 'opacity-55 bg-[#F7F7F7]'
-              : 'bg-white hover:border-[#FFC244]'
+              ? 'bg-neutral-100/90 border border-neutral-200/70 opacity-65'
+              : 'bg-white border border-neutral-200/90 shadow-[0_3px_12px_rgba(0,0,0,0.04)] active:scale-[0.99]'
           }"
         >
           <div class="flex items-center gap-3 min-w-0 flex-1">
-            <button
-              type="button"
-              data-toggle-shop-id="${escapeHtml(item.id)}"
-              aria-label="تأشير الشراء"
-              class="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 android-ripple transition-colors ${
-                item.checked
-                  ? 'bg-[#00A082] border-[#00A082] text-white'
-                  : 'border-[#FFC244] bg-white hover:bg-[#FFF5DB]'
-              }"
-            >
+            <span class="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+              item.checked ? 'bg-[#00A082] border-[#00A082] text-white' : 'border-neutral-300 bg-white'
+            }">
               ${item.checked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
-            </button>
-
-            ${item.thumbnail ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" class="w-11 h-11 rounded-2xl object-cover border border-neutral-100 shrink-0 bg-[#F7F7F7]" />` : ''}
+            </span>
 
             <div class="min-w-0 flex-1">
-              <h4 class="font-black text-sm sm:text-base text-[#1D1D1D] leading-snug ${item.checked ? 'line-through text-neutral-400' : ''}">
+              <h4 class="font-black text-sm sm:text-base leading-snug truncate ${item.checked ? 'line-through text-neutral-400' : 'text-[#1E1E1E]'}">
                 ${escapeHtml(item.productName)}
               </h4>
               <div class="flex items-center gap-2 flex-wrap mt-0.5">
                 ${
-                  item.storeName
-                    ? `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FFF5DB] text-[#1D1D1D]">🏪 ${escapeHtml(item.storeName)}</span>`
-                    : ''
+                  item.storeName && item.storeName !== 'أي متجر'
+                    ? `<span class="text-[11px] font-extrabold text-[#00A082] bg-[#E6F6F3] px-2.5 py-0.5 rounded-full">🏪 ${escapeHtml(item.storeName)}</span>`
+                    : `<span class="text-[11px] font-bold text-neutral-400">متجر مفتوح</span>`
                 }
                 ${
                   unitPrice > 0
-                    ? `<span class="text-xs font-black text-[#E84C3D]">${formatPrice(lineTotal)} ${escapeHtml(item.currency || 'د.م.')}</span>`
+                    ? `<span class="text-xs font-black ${item.checked ? 'text-neutral-400' : 'text-[#E84C3D]'}">${formatPrice(lineTotal)} ${escapeHtml(item.currency || 'د.م.')}</span>`
                     : ''
                 }
               </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5 shrink-0" data-no-card-toggle="true">
-            <div class="flex items-center bg-[#F7F7F7] rounded-full p-0.5">
-              <button type="button" data-qty-minus-id="${escapeHtml(item.id)}" aria-label="إنقاص الكمية" class="w-7 h-7 rounded-full bg-white text-[#1D1D1D] font-black text-sm shadow-2xs flex items-center justify-center android-ripple">-</button>
-              <span class="text-xs sm:text-sm font-black text-[#1D1D1D] min-w-[24px] text-center">${qty}</span>
-              <button type="button" data-qty-plus-id="${escapeHtml(item.id)}" aria-label="زيادة الكمية" class="w-7 h-7 rounded-full bg-[#00A082] text-white font-black text-sm shadow-2xs flex items-center justify-center android-ripple">+</button>
+          <div class="flex items-center gap-1.5 shrink-0" data-no-toggle="true">
+            <div class="flex items-center bg-[#F7F7F7] rounded-full p-0.5 border border-neutral-200/80">
+              <button type="button" data-qty-minus-id="${escapeHtml(item.id)}" aria-label="إنقاص" class="w-7 h-7 rounded-full bg-white hover:bg-neutral-100 text-neutral-700 font-black text-sm flex items-center justify-center shadow-2xs glovo-press">-</button>
+              <span class="text-xs font-black text-[#1E1E1E] min-w-[24px] text-center">${qty}</span>
+              <button type="button" data-qty-plus-id="${escapeHtml(item.id)}" aria-label="زيادة" class="w-7 h-7 rounded-full bg-[#FFC244] text-[#1E1E1E] font-black text-sm flex items-center justify-center shadow-2xs glovo-press">+</button>
             </div>
 
-            <button type="button" data-remove-shop-id="${escapeHtml(item.id)}" title="حذف" class="p-2 rounded-full text-neutral-400 hover:text-[#E84C3D] hover:bg-[#FDECEC] android-ripple">
+            <button type="button" data-remove-shop-id="${escapeHtml(item.id)}" title="حذف" class="w-8 h-8 rounded-full hover:bg-[#FDEDEC] text-neutral-400 hover:text-[#E84C3D] flex items-center justify-center glovo-press">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -1956,318 +2054,138 @@
 
       const remainingItems = shoppingList.filter((i) => !i.checked);
       const checkedItems = shoppingList.filter((i) => i.checked);
-      const getItemTotal = (it) => (Number(it.price) || 0) * Math.max(1, Number(it.quantity) || 1);
-      const totalRemaining = remainingItems.reduce((sum, it) => sum + getItemTotal(it), 0);
-      const currency = shoppingList[0]?.currency || 'د.م.';
-      const totalCount = shoppingList.length;
-      const donePercent = totalCount > 0 ? Math.round((checkedItems.length / totalCount) * 100) : 0;
+      const totalItemsCount = shoppingList.length;
+      const donePercent = totalItemsCount > 0 ? Math.round((checkedItems.length / totalItemsCount) * 100) : 0;
 
-      const activeNamesSet = new Set(remainingItems.map((i) => (i.productName || '').trim().toLowerCase()));
-      const quickSuggestions = [...new Set(records.map((r) => (r.productName || '').trim()).filter(Boolean))]
-        .filter((name) => !activeNamesSet.has(name.toLowerCase()))
+      const totalRemaining = remainingItems.reduce(
+        (sum, it) => sum + (Number(it.price) || 0) * Math.max(1, Number(it.quantity) || 1),
+        0
+      );
+      const currency = shoppingList[0]?.currency || 'د.م.';
+
+      const suggestedNames = [...new Set(records.map((r) => (r.productName || '').trim()).filter(Boolean))]
+        .filter((name) => !remainingItems.some((s) => normalizeProductKey(s.productName) === normalizeProductKey(name)))
         .slice(0, 8);
 
       const quickSuggestionsHtml =
-        quickSuggestions.length > 0
-          ? `<div class="flex items-center gap-1.5 overflow-x-auto pt-2.5 pb-0.5">
-              <span class="text-[10px] font-extrabold text-neutral-400 shrink-0">سريع:</span>
-              ${quickSuggestions
+        suggestedNames.length > 0
+          ? `
+            <div class="flex items-center gap-1.5 overflow-x-auto pt-2.5 pb-0.5">
+              <span class="text-[10px] font-extrabold text-neutral-400 shrink-0">اقتراحات:</span>
+              ${suggestedNames
                 .map(
-                  (name) =>
-                    `<button type="button" data-quick-chip-name="${escapeHtml(name)}" class="shrink-0 text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244] text-[#1D1D1D] android-ripple">+ ${escapeHtml(name)}</button>`
+                  (name) => `
+                    <button
+                      type="button"
+                      data-quick-add-name="${escapeHtml(name)}"
+                      class="shrink-0 text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#FFF6DF] hover:bg-[#FFC244] text-[#1E1E1E] glovo-press"
+                    >
+                      + ${escapeHtml(name)}
+                    </button>
+                  `
                 )
                 .join('')}
-            </div>`
+            </div>
+          `
           : '';
 
-      const quickAddFormHtml = `
-        <div class="glovo-card p-4 bg-white">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <div>
-              <h3 class="text-base sm:text-lg font-black text-[#1D1D1D] flex items-center gap-2">
-                <span>🛒 سلة المشتريات</span>
-                ${
-                  cloudSyncUnsubscribe
-                    ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#E6F6F3] text-[#00A082]">☁️ متزامنة</span>`
-                    : ''
-                }
-              </h3>
-              ${
-                totalCount > 0
-                  ? `<p class="text-[11px] font-bold text-neutral-500 mt-0.5">تم اقتناء ${checkedItems.length} من أصل ${totalCount}</p>`
-                  : ''
-              }
+      const quickAddCardHtml = `
+        <div class="glovo-card p-3.5 sm:p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-full bg-[#FFC244] text-[#1E1E1E] flex items-center justify-center text-base">🛒</span>
+              <div>
+                <h2 class="text-base font-black text-[#1E1E1E] leading-tight">سلة المشتريات</h2>
+                <p class="text-[11px] text-neutral-500">
+                  ${remainingItems.length > 0 ? `${remainingItems.length} متبقي للتسوق` : 'جاهزة لإضافة مشترياتك'}
+                  ${totalRemaining > 0 ? ` • التقدير: <strong class="text-[#E84C3D]">${formatPrice(totalRemaining)} ${escapeHtml(currency)}</strong>` : ''}
+                </p>
+              </div>
             </div>
             ${
-              remainingItems.length > 0
-                ? `<span class="text-xs font-black px-3 py-1 rounded-full bg-[#E84C3D] text-white shadow-xs">${remainingItems.length} للشراء</span>`
+              totalItemsCount > 0
+                ? `<button type="button" id="checkoutReceiptBtn" class="text-[11px] font-black px-3.5 py-2 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white shadow-sm glovo-press">
+                    ✓ إنهاء التسوق
+                  </button>`
                 : ''
             }
           </div>
-
-          ${
-            totalCount > 0
-              ? `<div class="w-full h-2 rounded-full bg-[#F7F7F7] overflow-hidden mb-3">
-                  <div class="h-full bg-[#00A082] transition-all duration-300" style="width: ${donePercent}%"></div>
-                </div>`
-              : ''
-          }
 
           <form id="quickShoppingAddForm" class="flex items-center gap-2">
             <input
               type="text"
-              id="quickShoppingNameInput"
+              id="quickShoppingInput"
               list="productsDatalist"
-              placeholder="أضف منتجاً للقائمة (خبز، حليب، بيض...)"
-              class="flex-1 min-w-0 px-4 py-3 rounded-full border border-neutral-200 focus:border-[#FFC244] outline-none text-xs sm:text-sm font-bold bg-[#F7F7F7] focus:bg-white transition"
+              placeholder="اكتب منتجاً (خبز، حليب، بيض...)"
+              class="flex-1 min-w-0 px-4 py-2.5 rounded-full border border-neutral-200 focus:border-[#00A082] outline-none text-xs sm:text-sm font-bold bg-[#F7F7F7] focus:bg-white transition"
             />
             <button
               type="submit"
-              class="shrink-0 px-5 py-3 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white font-black text-xs sm:text-sm shadow-sm android-ripple"
+              class="shrink-0 px-4 py-2.5 rounded-full bg-[#FFC244] hover:bg-amber-400 text-[#1E1E1E] font-black text-xs sm:text-sm shadow-sm glovo-press"
             >
               + إضافة
             </button>
           </form>
+
           ${quickSuggestionsHtml}
+
+          ${
+            totalItemsCount > 0
+              ? `<div class="mt-3 pt-2.5 border-t border-neutral-100 flex items-center gap-2.5">
+                  <div class="flex-1 h-2 rounded-full bg-neutral-100 overflow-hidden">
+                    <div class="h-full bg-[#00A082] rounded-full transition-all duration-300" style="width: ${donePercent}%"></div>
+                  </div>
+                  <span class="text-[11px] font-black text-[#00A082] shrink-0">${checkedItems.length}/${totalItemsCount}</span>
+                </div>`
+              : ''
+          }
         </div>
       `;
 
-      if (shoppingList.length === 0) {
+      if (totalItemsCount === 0) {
         dom.shoppingListView.innerHTML = `
-          ${quickAddFormHtml}
+          ${quickAddCardHtml}
           <div class="glovo-card p-8 text-center">
-            <div class="w-14 h-14 rounded-full bg-[#FFF5DB] text-[#E84C3D] flex items-center justify-center mx-auto mb-3 text-2xl">
-              🛍️
-            </div>
-            <h3 class="text-base font-black text-[#1D1D1D] mb-1">القائمة فارغة حالياً</h3>
-            <p class="text-xs text-neutral-500">اكتب اسم المنتج في الخانة أعلاه أو اضغط على الاقتراحات السريعة ليظهر فوراً في هاتفك وهاتف العائلة.</p>
+            <div class="w-16 h-16 rounded-full bg-[#FFF6DF] text-3xl flex items-center justify-center mx-auto mb-3">🛍️</div>
+            <h3 class="text-base font-black text-[#1E1E1E] mb-1">السلة فارغة حالياً</h3>
+            <p class="text-xs text-neutral-500 max-w-xs mx-auto leading-relaxed">
+              اكتب أي منتج في الخانة أعلاه ليظهر فوراً في هاتفك وهاتف العائلة عند الخروج للتسوق.
+            </p>
           </div>
         `;
         return;
       }
 
-      const summaryFooterHtml = `
-        <div class="glovo-card p-3.5 bg-[#FFF5DB]/60 flex items-center justify-between gap-2 flex-wrap">
-          <div class="text-xs text-[#1D1D1D]">
-            ${
-              totalRemaining > 0
-                ? `المجموع التقديري: <strong class="text-[#E84C3D] text-sm">${formatPrice(totalRemaining)} ${escapeHtml(currency)}</strong>`
-                : `<span class="font-black text-[#00A082]">✓ تم اقتناء جميع مشتريات القائمة!</span>`
-            }
-          </div>
+      const activeListHtml =
+        remainingItems.length > 0
+          ? `<div class="space-y-2">${remainingItems.map(renderShoppingItemCard).join('')}</div>`
+          : `<div class="glovo-card p-6 text-center bg-[#E6F6F3]/60 border-[#00A082]/20">
+              <p class="text-sm font-black text-[#00A082]">🎉 أحسنت! تم شراء جميع عناصر القائمة</p>
+            </div>`;
 
-          <div class="flex items-center gap-2 flex-wrap">
-            <button
-              type="button"
-              id="toggleStoreSplitBtn"
-              class="text-[11px] font-extrabold px-3.5 py-1.5 rounded-full android-ripple ${
-                groupShoppingByStore
-                  ? 'bg-[#FFC244] text-[#1D1D1D]'
-                  : 'bg-white text-[#1D1D1D] shadow-2xs'
-              }"
-            >
-              ${groupShoppingByStore ? 'عرض موحد' : 'حسب المتجر'}
-            </button>
-            ${
-              checkedItems.length > 0
-                ? `<button
-                    type="button"
-                    id="clearCheckedShoppingBtn"
-                    class="text-[11px] font-extrabold px-3.5 py-1.5 rounded-full bg-[#FDECEC] text-[#E84C3D] android-ripple"
-                  >
-                    مسح المشتراة (${checkedItems.length})
-                  </button>`
-                : ''
-            }
-            ${
-              totalRemaining > 0 || checkedItems.some((c) => Number(c.price) > 0)
-                ? `<button
-                    type="button"
-                    id="checkoutReceiptBtn"
-                    class="text-[11px] font-black px-4 py-1.5 rounded-full bg-[#00A082] hover:bg-[#00846B] text-white shadow-xs android-ripple"
-                  >
-                    🧾 حفظ كفاتورة
-                  </button>`
-                : ''
-            }
-          </div>
-        </div>
-      `;
-
-      let listContentHtml = '';
-      if (groupShoppingByStore) {
-        const byStoreMap = new Map();
-        [...remainingItems, ...checkedItems].forEach((item) => {
-          const st = (item.storeName || 'أي متجر').trim();
-          if (!byStoreMap.has(st)) byStoreMap.set(st, []);
-          byStoreMap.get(st).push(item);
-        });
-        listContentHtml = Array.from(byStoreMap.entries())
-          .map(([storeName, storeItems]) => {
-            const storeSubtotal = storeItems.reduce((s, it) => s + getItemTotal(it), 0);
-            return `
-              <div class="space-y-2">
-                <div class="flex items-center justify-between px-4 py-2.5 rounded-full bg-[#1D1D1D] text-white">
-                  <span class="text-xs font-black">🏪 ${escapeHtml(storeName)} (${storeItems.length})</span>
-                  ${storeSubtotal > 0 ? `<span class="text-xs font-black text-[#FFC244]">${formatPrice(storeSubtotal)} ${escapeHtml(currency)}</span>` : ''}
-                </div>
-                ${storeItems.map(renderShoppingItemCard).join('')}
+      const completedSectionHtml =
+        checkedItems.length > 0
+          ? `
+            <div class="pt-2">
+              <div class="flex items-center justify-between px-1 mb-2">
+                <button type="button" id="toggleCompletedShoppingBtn" class="text-xs font-extrabold text-neutral-500 hover:text-[#1E1E1E] flex items-center gap-1.5">
+                  <span>${showCompletedShopping ? '▼' : '◀'}</span>
+                  <span>تم شراؤها (${checkedItems.length})</span>
+                </button>
+                <button type="button" id="clearCheckedShoppingBtn" class="text-[11px] font-extrabold text-[#E84C3D] hover:underline">
+                  مسح المشتراة
+                </button>
               </div>
-            `;
-          })
-          .join('');
-      } else {
-        const remainingHtml = remainingItems.map(renderShoppingItemCard).join('');
-        const checkedSectionHtml =
-          checkedItems.length > 0
-            ? `<details class="pt-1" open>
-                <summary class="cursor-pointer text-xs font-extrabold text-neutral-400 px-1 py-1.5 select-none">تم شراؤها (${checkedItems.length})</summary>
-                <div class="space-y-2 mt-1.5">${checkedItems.map(renderShoppingItemCard).join('')}</div>
-              </details>`
-            : '';
-        listContentHtml = `${remainingHtml}${checkedSectionHtml}`;
-      }
+              ${showCompletedShopping ? `<div class="space-y-2">${checkedItems.map(renderShoppingItemCard).join('')}</div>` : ''}
+            </div>
+          `
+          : '';
 
       dom.shoppingListView.innerHTML = `
-        ${quickAddFormHtml}
-        <div class="space-y-2.5">${listContentHtml}</div>
-        ${summaryFooterHtml}
+        ${quickAddCardHtml}
+        ${activeListHtml}
+        ${completedSectionHtml}
       `;
-    }
-
-    function renderComparisonView(filtered) {
-      if (filtered.length === 0) {
-        dom.comparisonView.innerHTML = `
-          <div class="glovo-card p-8 text-center">
-            <div class="w-14 h-14 rounded-full bg-[#FFF5DB] text-[#E84C3D] flex items-center justify-center mx-auto mb-3 text-2xl">
-              🏷️
-            </div>
-            <h3 class="text-base font-black text-[#1D1D1D] mb-1">لا توجد أسعار مسجلة في هذا التصنيف</h3>
-            <p class="text-xs text-neutral-500">صوّر بطاقة الثمن في المتجر أو أضف سعراً يدوياً لبدء المقارنة.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const groupsMap = new Map();
-      filtered.forEach((rec) => {
-        const key = `name:${(rec.productName || '').trim().toLowerCase()}`;
-        if (!groupsMap.has(key)) groupsMap.set(key, []);
-        groupsMap.get(key).push(rec);
-      });
-
-      const groupsHtml = Array.from(groupsMap.values())
-        .sort((a, b) => Math.min(...a.map((x) => Number(x.price) || 0)) - Math.min(...b.map((x) => Number(x.price) || 0)))
-        .map((items) => {
-          const allHaveUnit = items.length > 1 && items.every((it) => computeNormalizedUnitPrice(it.price, it.unitAmount, it.unitType) !== null);
-          const sortedByPrice = [...items].sort((a, b) => {
-            if (allHaveUnit) {
-              return computeNormalizedUnitPrice(a.price, a.unitAmount, a.unitType).unitPrice - computeNormalizedUnitPrice(b.price, b.unitAmount, b.unitType).unitPrice;
-            }
-            return Number(a.price) - Number(b.price);
-          });
-
-          const getMetric = (it) => (allHaveUnit ? computeNormalizedUnitPrice(it.price, it.unitAmount, it.unitType).unitPrice : Number(it.price));
-          const minMetric = getMetric(sortedByPrice[0]);
-          const maxMetric = getMetric(sortedByPrice[sortedByPrice.length - 1]);
-          const minPrice = Number(sortedByPrice[0].price);
-          const maxPrice = Number(sortedByPrice[sortedByPrice.length - 1].price);
-          const diff = maxPrice - minPrice;
-          const displayName = sortedByPrice[0].productName;
-          const category = sortedByPrice[0].category || 'أخرى';
-          const currency = sortedByPrice[0].currency || 'د.م.';
-
-          const rowsHtml = sortedByPrice
-            .map((item, idx) => {
-              const itemMetric = getMetric(item);
-              const isCheapest = Math.abs(itemMetric - minMetric) < 0.001 && sortedByPrice.length > 1;
-              const isMostExpensive = Math.abs(itemMetric - maxMetric) < 0.001 && sortedByPrice.length > 1 && maxMetric > minMetric;
-              const unitCalc = computeNormalizedUnitPrice(item.price, item.unitAmount, item.unitType);
-              const inShoppingList = shoppingList.some(
-                (s) =>
-                  (s.productName || '').trim().toLowerCase() === (item.productName || '').trim().toLowerCase() &&
-                  (s.storeName || '').trim().toLowerCase() === (item.storeName || '').trim().toLowerCase()
-              );
-
-              return `
-                <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl ${isCheapest ? 'bg-[#E6F6F3] border border-[#00A082]/25' : 'bg-[#F7F7F7]'}">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    ${
-                      item.thumbnail
-                        ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" data-lightbox-src="${item.thumbnail}" data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}" data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}" class="w-12 h-12 rounded-2xl object-cover shrink-0 cursor-pointer bg-white shadow-2xs" />`
-                        : `<div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-neutral-400 shrink-0 text-xs font-black shadow-2xs">#${idx + 1}</div>`
-                    }
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="font-black text-xs sm:text-sm text-[#1D1D1D] truncate">${escapeHtml(item.storeName)}</span>
-                        ${isCheapest ? `<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#00A082] text-white">${allHaveUnit ? 'الأرخص للوحدة' : 'الأرخص'}</span>` : ''}
-                        ${isMostExpensive ? '<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#FDECEC] text-[#E84C3D]">الأغلى</span>' : ''}
-                      </div>
-                      ${
-                        unitCalc
-                          ? `<p class="text-[11px] font-extrabold text-[#00A082] mt-0.5">${escapeHtml(unitCalc.rawLabel)} • ${formatPrice(unitCalc.unitPrice)} ${escapeHtml(item.currency || 'د.م.')}/${escapeHtml(unitCalc.baseLabel)}</p>`
-                          : ''
-                      }
-                      <p class="text-[11px] text-neutral-500 mt-0.5">${escapeHtml(formatArabicDateTime(item.recordedAt))}</p>
-                      ${item.notes ? `<p class="text-[11px] text-neutral-600 mt-0.5 truncate">${escapeHtml(item.notes)}</p>` : ''}
-                    </div>
-                  </div>
-
-                  <div class="flex items-center gap-2 shrink-0">
-                    <span class="block text-sm sm:text-base font-black ${isCheapest ? 'text-[#00A082]' : 'text-[#1D1D1D]'}">
-                      ${formatPrice(item.price)} <span class="text-xs font-bold">${escapeHtml(item.currency || 'د.م.')}</span>
-                    </span>
-                    <button type="button" data-add-to-shop-id="${escapeHtml(item.id)}" title="${inShoppingList ? 'مضاف للسلة' : 'أضف للسلة'}" class="w-9 h-9 rounded-full flex items-center justify-center android-ripple shadow-2xs ${inShoppingList ? 'bg-[#00A082] text-white' : 'bg-[#FFC244] hover:bg-amber-400 text-[#1D1D1D]'}">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        ${inShoppingList ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />' : '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />'}
-                      </svg>
-                    </button>
-                    <div class="flex flex-col gap-1">
-                      <button type="button" data-edit-id="${escapeHtml(item.id)}" title="تعديل" class="p-1.5 rounded-full bg-white hover:bg-neutral-100 text-neutral-600 android-ripple shadow-2xs">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                        </svg>
-                      </button>
-                      <button type="button" data-delete-id="${escapeHtml(item.id)}" title="حذف" class="p-1.5 rounded-full bg-white hover:bg-[#FDECEC] text-[#E84C3D] android-ripple shadow-2xs">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              `;
-            })
-            .join('');
-
-          return `
-            <article class="glovo-card p-4">
-              <div class="flex items-start justify-between gap-2 mb-2.5">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-base font-black text-[#1D1D1D] truncate">${escapeHtml(displayName)}</h3>
-                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#F7F7F7] text-neutral-700">${escapeHtml(category)}</span>
-                  </div>
-                  <div class="flex items-center gap-2 mt-0.5 flex-wrap">
-                    <span class="text-[11px] font-bold text-neutral-500">${items.length} ${items.length === 1 ? 'متجر' : 'متاجر'}</span>
-                  </div>
-                </div>
-                ${
-                  diff > 0
-                    ? `<span class="shrink-0 text-[11px] font-black px-3 py-1 rounded-full bg-[#FFC244] text-[#1D1D1D]">
-                        توفير ${formatPrice(diff)} ${escapeHtml(currency)}
-                      </span>`
-                    : ''
-                }
-              </div>
-              ${buildPriceHistoryTrackerHtml(items, currency)}
-              <div class="space-y-2">${rowsHtml}</div>
-            </article>
-          `;
-        })
-        .join('');
-
-      dom.comparisonView.innerHTML = groupsHtml;
     }
 
     function checkoutShoppingListToReceipt() {
@@ -2320,17 +2238,19 @@
       }
     }
 
+    /* =========================================================================
+     * 6. المصاريف والفواتير + السجل الزمني
+     * ========================================================================= */
+
     function renderExpensesAnalyticsView() {
       if (!dom.expensesView) return;
 
       if (receipts.length === 0) {
         dom.expensesView.innerHTML = `
           <div class="glovo-card p-8 text-center">
-            <div class="w-14 h-14 rounded-full bg-[#FFF5DB] text-[#E84C3D] flex items-center justify-center mx-auto mb-3 text-2xl">
-              🧾
-            </div>
-            <h3 class="text-base font-black text-[#1D1D1D] mb-1">لا توجد فواتير مصاريف مسجلة بعد</h3>
-            <p class="text-xs text-neutral-500">أضف منتجات إلى <strong>السلة</strong> ثم اضغط على زر <strong>"🧾 حفظ كفاتورة"</strong> لتتبع مصاريفك الشهرية وإحصائياتك.</p>
+            <div class="w-16 h-16 rounded-full bg-[#FFF6DF] text-3xl flex items-center justify-center mx-auto mb-3">🧾</div>
+            <h3 class="text-base font-black text-[#1E1E1E] mb-1">لا توجد فواتير مصاريف مسجلة بعد</h3>
+            <p class="text-xs text-neutral-500">أضف منتجات إلى <strong>السلة</strong> ثم اضغط على زر <strong>"✓ إنهاء التسوق"</strong> لحفظ الفاتورة وتتبع مصاريفك.</p>
           </div>
         `;
         return;
@@ -2374,12 +2294,8 @@
 
       const currency = receipts[0]?.currency || 'د.م.';
       const totalCategorySpend = Array.from(byCategoryMap.values()).reduce((s, v) => s + v, 0) || 1;
-      const topCategories = Array.from(byCategoryMap.entries())
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5);
-      const topStores = Array.from(byStoreMap.entries())
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 4);
+      const topCategories = Array.from(byCategoryMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const topStores = Array.from(byStoreMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
 
       const monthDiff = thisMonthTotal - prevMonthTotal;
       const monthDiffHtml =
@@ -2395,10 +2311,10 @@
           return `
             <div>
               <div class="flex items-center justify-between text-xs mb-1">
-                <span class="font-extrabold text-[#1D1D1D]">${escapeHtml(cat)}</span>
+                <span class="font-extrabold text-[#1E1E1E]">${escapeHtml(cat)}</span>
                 <span class="font-black text-neutral-700">${formatPrice(amount)} ${escapeHtml(currency)} (${pct}%)</span>
               </div>
-              <div class="w-full h-2 rounded-full bg-[#F7F7F7] overflow-hidden">
+              <div class="w-full h-2 rounded-full bg-neutral-100 overflow-hidden">
                 <div class="h-full bg-[#00A082] rounded-full" style="width: ${pct}%"></div>
               </div>
             </div>
@@ -2410,7 +2326,7 @@
         .map(
           ([st, amount]) => `
             <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#F7F7F7]">
-              <span class="text-xs font-extrabold text-[#1D1D1D] truncate">🏪 ${escapeHtml(st)}</span>
+              <span class="text-xs font-extrabold text-[#1E1E1E] truncate">🏪 ${escapeHtml(st)}</span>
               <span class="text-xs font-black text-[#00A082] shrink-0">${formatPrice(amount)} ${escapeHtml(currency)}</span>
             </div>
           `
@@ -2423,11 +2339,11 @@
             <div class="glovo-card p-3.5 flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-black text-xs sm:text-sm text-[#1D1D1D]">🧾 ${escapeHtml(rcpt.storeLabel)}</span>
-                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#F7F7F7] text-neutral-600">${rcpt.itemsCount || 1} منتجات</span>
+                  <span class="font-black text-xs sm:text-sm text-[#1E1E1E]">🧾 ${escapeHtml(rcpt.storeLabel)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600">${rcpt.itemsCount || 1} منتجات</span>
                   ${
                     rcpt.totalSaved > 0
-                      ? `<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#FFC244] text-[#1D1D1D]">توفير ${formatPrice(rcpt.totalSaved)}</span>`
+                      ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#FFF6DF] text-[#1E1E1E]">توفير ${formatPrice(rcpt.totalSaved)}</span>`
                       : ''
                   }
                 </div>
@@ -2438,12 +2354,7 @@
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="text-sm font-black text-[#E84C3D]">${formatPrice(rcpt.totalAmount)} ${escapeHtml(rcpt.currency || currency)}</span>
-                <button
-                  type="button"
-                  data-delete-receipt-id="${escapeHtml(rcpt.id)}"
-                  title="حذف الفاتورة"
-                  class="p-2 rounded-full bg-[#FDECEC] hover:bg-red-100 text-[#E84C3D] android-ripple"
-                >
+                <button type="button" data-delete-receipt-id="${escapeHtml(rcpt.id)}" title="حذف الفاتورة" class="w-8 h-8 rounded-full bg-[#FDEDEC] text-[#E84C3D] flex items-center justify-center glovo-press">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
@@ -2456,38 +2367,34 @@
 
       dom.expensesView.innerHTML = `
         <div class="grid grid-cols-2 gap-3">
-          <div class="glovo-card p-4 bg-[#FDECEC]/60">
-            <span class="text-[11px] font-bold text-neutral-600">مصاريف هذا الشهر</span>
+          <div class="glovo-card p-4">
+            <span class="text-[11px] font-bold text-neutral-500">مصاريف هذا الشهر</span>
             <p class="text-lg sm:text-xl font-black text-[#E84C3D] mt-1">${formatPrice(thisMonthTotal)} <span class="text-xs">${escapeHtml(currency)}</span></p>
             <div class="mt-1">${monthDiffHtml}</div>
           </div>
-          <div class="glovo-card p-4 bg-[#FFF5DB]">
-            <span class="text-[11px] font-bold text-neutral-700">إجمالي التوفير المحقق</span>
-            <p class="text-lg sm:text-xl font-black text-[#1D1D1D] mt-1">${formatPrice(allTimeSaved)} <span class="text-xs">${escapeHtml(currency)}</span></p>
-            <p class="text-[10px] text-neutral-600 mt-1">عبر اختيار المتجر الأرخص</p>
+          <div class="glovo-card p-4 bg-[#FFF6DF]/70">
+            <span class="text-[11px] font-bold text-neutral-600">إجمالي التوفير المحقق</span>
+            <p class="text-lg sm:text-xl font-black text-[#00A082] mt-1">${formatPrice(allTimeSaved)} <span class="text-xs">${escapeHtml(currency)}</span></p>
+            <p class="text-[10px] text-neutral-500 mt-1">عبر اختيار المتجر الأرخص</p>
           </div>
         </div>
 
         <div class="glovo-card p-4 space-y-3">
-          <h3 class="text-sm font-black text-[#1D1D1D]">توزيع المصاريف حسب الفئة</h3>
+          <h3 class="text-sm font-black text-[#1E1E1E]">توزيع المصاريف حسب الفئة</h3>
           <div class="space-y-2.5">${categoriesBarsHtml}</div>
         </div>
 
         <div class="glovo-card p-4 space-y-2.5">
-          <h3 class="text-sm font-black text-[#1D1D1D]">أكثر المتاجر إنفاقاً</h3>
+          <h3 class="text-sm font-black text-[#1E1E1E]">أكثر المتاجر إنفاقاً</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${storesChipsHtml}</div>
         </div>
 
         <div class="space-y-2.5">
-          <h3 class="text-sm font-black text-[#1D1D1D] px-1">سجل الفواتير المحفوظة (${receipts.length})</h3>
+          <h3 class="text-sm font-black text-[#1E1E1E] px-1">سجل الفواتير المحفوظة (${receipts.length})</h3>
           ${receiptsListHtml}
         </div>
       `;
     }
-
-    /* =========================================================================
-     * 7. السجل الزمني وإدارة النموذج والتنقل
-     * ========================================================================= */
 
     function renderHistoryView(filtered) {
       if (filtered.length === 0) {
@@ -2508,29 +2415,29 @@
               <div class="flex items-center gap-3 min-w-0">
                 ${
                   item.thumbnail
-                    ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" data-lightbox-src="${item.thumbnail}" data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}" data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}" class="w-14 h-14 rounded-2xl object-cover shrink-0 cursor-pointer bg-[#F7F7F7]" />`
-                    : `<div class="w-14 h-14 rounded-2xl bg-[#FFF5DB] text-[#1D1D1D] flex items-center justify-center shrink-0 font-black text-xs">ثمن</div>`
+                    ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" data-lightbox-src="${item.thumbnail}" data-lightbox-title="${escapeHtml(item.productName)} — ${escapeHtml(item.storeName)}" data-lightbox-sub="${formatPrice(item.price)} ${escapeHtml(item.currency || 'د.م.')} • ${escapeHtml(formatArabicDateTime(item.recordedAt))}" class="w-14 h-14 rounded-2xl object-cover border border-neutral-200 shrink-0 cursor-pointer bg-neutral-100" />`
+                    : `<div class="w-12 h-12 rounded-full bg-[#FFF6DF] text-[#1E1E1E] flex items-center justify-center shrink-0 font-black text-base">🏷️</div>`
                 }
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <h4 class="font-black text-sm text-[#1D1D1D] truncate">${escapeHtml(item.productName)}</h4>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F7F7] text-neutral-600">${escapeHtml(item.category || 'أخرى')}</span>
+                    <h4 class="font-black text-sm text-[#1E1E1E] truncate">${escapeHtml(item.productName)}</h4>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700">${escapeHtml(item.category || 'أخرى')}</span>
                   </div>
                   <p class="text-xs font-extrabold text-[#00A082] truncate">${escapeHtml(item.storeName)}</p>
                   <p class="text-[11px] text-neutral-500 mt-0.5">${escapeHtml(formatArabicDateTime(item.recordedAt))}</p>
                 </div>
               </div>
 
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm sm:text-base font-black text-[#1D1D1D]">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-sm sm:text-base font-black text-[#E84C3D] ml-1">
                   ${formatPrice(item.price)} <span class="text-xs">${escapeHtml(item.currency || 'د.م.')}</span>
                 </span>
-                <button type="button" data-edit-id="${escapeHtml(item.id)}" class="p-2 rounded-full bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple" title="تعديل">
+                <button type="button" data-edit-id="${escapeHtml(item.id)}" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 flex items-center justify-center glovo-press" title="تعديل">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                   </svg>
                 </button>
-                <button type="button" data-delete-id="${escapeHtml(item.id)}" class="p-2 rounded-full bg-[#FDECEC] hover:bg-red-100 text-[#E84C3D] android-ripple" title="حذف">
+                <button type="button" data-delete-id="${escapeHtml(item.id)}" class="w-8 h-8 rounded-full bg-[#FDEDEC] text-[#E84C3D] flex items-center justify-center glovo-press" title="حذف">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
@@ -2551,6 +2458,10 @@
       renderHistoryView(filtered);
       renderExpensesAnalyticsView();
     }
+
+    /* =========================================================================
+     * 7. إدارة النموذج والتنقل والأحداث
+     * ========================================================================= */
 
     function resetFormToNew() {
       dom.editingId.value = '';
@@ -2621,8 +2532,8 @@
 
     function switchDesktopTab(tab) {
       activeDesktopTab = tab;
-      const activeCls = 'flex-1 py-2.5 px-4 rounded-full text-xs font-black bg-[#00A082] text-white shadow-xs android-ripple flex items-center justify-center gap-2';
-      const inactiveCls = 'flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-[#F7F7F7] hover:bg-neutral-200 text-[#1D1D1D] android-ripple flex items-center justify-center gap-2';
+      const activeCls = 'flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-[#00A082] text-white shadow-xs glovo-press flex items-center justify-center gap-2';
+      const inactiveCls = 'flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-neutral-100 hover:bg-neutral-200 text-neutral-700 glovo-press flex items-center justify-center gap-2';
 
       dom.comparisonView.classList.toggle('hidden', tab !== 'compare');
       dom.shoppingListView.classList.toggle('hidden', tab !== 'shopping');
@@ -2633,13 +2544,6 @@
       dom.tabShoppingBtn.className = tab === 'shopping' ? activeCls : inactiveCls;
       dom.tabHistoryBtn.className = tab === 'history' ? activeCls : inactiveCls;
       if (dom.tabExpensesBtn) dom.tabExpensesBtn.className = tab === 'expenses' ? activeCls : inactiveCls;
-
-      if (dom.searchAndFilterCard) {
-        const hideFilters = tab === 'shopping';
-        dom.searchAndFilterCard.firstElementChild?.classList.toggle('hidden', hideFilters);
-        if (dom.categoryQuickPills) dom.categoryQuickPills.classList.toggle('hidden', hideFilters);
-        if (dom.extraFiltersRow && hideFilters) dom.extraFiltersRow.classList.add('hidden');
-      }
 
       const targetView =
         tab === 'compare'
@@ -2669,39 +2573,36 @@
       document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
         const isCurrent = btn.dataset.mobileNav === nav;
         const pill = btn.querySelector('.nav-pill');
-        const svg = btn.querySelector('svg');
         if (isCurrent) {
-          btn.classList.remove('text-neutral-400', 'font-bold');
-          btn.classList.add('text-[#1D1D1D]', 'font-black');
+          btn.classList.remove('text-neutral-500', 'font-bold');
+          btn.classList.add('text-[#1E1E1E]', 'font-extrabold');
           if (pill) {
             pill.classList.remove('bg-transparent');
             pill.classList.add('bg-[#FFC244]');
           }
-          if (svg) svg.classList.add('text-[#E84C3D]');
         } else {
-          btn.classList.add('text-neutral-400', 'font-bold');
-          btn.classList.remove('text-[#1D1D1D]', 'font-black');
+          btn.classList.add('text-neutral-500', 'font-bold');
+          btn.classList.remove('text-[#1E1E1E]', 'font-extrabold');
           if (pill) {
             pill.classList.add('bg-transparent');
             pill.classList.remove('bg-[#FFC244]');
           }
-          if (svg) svg.classList.remove('text-[#E84C3D]');
         }
       });
 
       if (!isMobile) {
+        if (dom.topStatsBar) dom.topStatsBar.classList.remove('hidden');
+        if (dom.searchAndFilterCard) dom.searchAndFilterCard.classList.remove('hidden');
         dom.addSectionPanel.classList.remove('hidden');
         dom.resultsSectionPanel.classList.remove('hidden');
-        if (dom.topStatsSection) dom.topStatsSection.classList.remove('hidden');
-        if (dom.searchAndFilterCard) dom.searchAndFilterCard.classList.remove('hidden');
         switchDesktopTab(activeDesktopTab);
         return;
       }
 
-      const isShoppingMobile = nav === 'shopping';
-      if (dom.topStatsSection) dom.topStatsSection.classList.toggle('hidden', isShoppingMobile);
-      if (dom.searchAndFilterCard) dom.searchAndFilterCard.classList.toggle('hidden', isShoppingMobile);
-      if (dom.androidQuickCameraFab) dom.androidQuickCameraFab.classList.toggle('hidden', isShoppingMobile);
+      // إخفاء البطاقات العلوية وشريط البحث عند فتح السلة لتوفير مساحة كاملة للتسوق
+      const isShoppingFocus = nav === 'shopping';
+      if (dom.topStatsBar) dom.topStatsBar.classList.toggle('hidden', isShoppingFocus);
+      if (dom.searchAndFilterCard) dom.searchAndFilterCard.classList.toggle('hidden', isShoppingFocus);
 
       if (nav === 'add') {
         dom.addSectionPanel.classList.remove('hidden');
@@ -2835,8 +2736,8 @@
         const selectedStore = dom.storeFilterSelect.value;
         dom.activeStoreFilterBadge.textContent = selectedStore || 'المتاجر';
         dom.toggleExtraFiltersBtn.className = selectedStore
-          ? 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#FFC244] text-[#1D1D1D] text-xs font-black android-ripple'
-          : 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#FFF5DB] hover:bg-[#FFC244]/50 text-[#1D1D1D] text-xs font-black android-ripple';
+          ? 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-[#00A082] bg-[#00A082] text-white text-xs font-extrabold glovo-press'
+          : 'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-neutral-200 bg-[#FFF6DF] hover:bg-[#FFC244]/50 text-[#1E1E1E] text-xs font-extrabold glovo-press';
         renderAll();
       });
       dom.categoryFilterSelect.addEventListener('change', renderAll);
@@ -2857,7 +2758,7 @@
       });
       window.addEventListener('resize', () => switchMobileView(activeMobileNav));
 
-      // دعم السحب الأفقي الحي (Live Interactive Swipe) للتنقل بين القوائم على الهاتف
+      // السحب الأفقي الحي للتنقل بين القوائم على الهاتف
       let touchStartX = 0;
       let touchStartY = 0;
       let currentDeltaX = 0;
@@ -2964,25 +2865,28 @@
         { passive: true }
       );
 
-      dom.androidQuickCameraFab.addEventListener('click', () => {
-        switchMobileView('add');
-        dom.cameraInput.click();
-      });
-
+      // إرسال نموذج الإضافة السريعة في السلة
       document.addEventListener('submit', (e) => {
         if (e.target && e.target.id === 'quickShoppingAddForm') {
           e.preventDefault();
-          const input = document.getElementById('quickShoppingNameInput');
-          if (input && input.value.trim()) {
-            addQuickManualShoppingItem(input.value, 1);
+          const inp = document.getElementById('quickShoppingInput');
+          if (inp && inp.value.trim()) {
+            addQuickProductToShoppingList(inp.value.trim());
+            inp.value = '';
           }
         }
       });
 
+      // تفويض النقرات على البطاقات والأزرار الديناميكية
       document.addEventListener('click', (e) => {
-        const quickChipBtn = e.target.closest('[data-quick-chip-name]');
-        if (quickChipBtn) {
-          addQuickManualShoppingItem(quickChipBtn.dataset.quickChipName, 1);
+        const quickChip = e.target.closest('[data-quick-add-name]');
+        if (quickChip) {
+          addQuickProductToShoppingList(quickChip.dataset.quickAddName);
+          return;
+        }
+        if (e.target.closest('#toggleCompletedShoppingBtn')) {
+          showCompletedShopping = !showCompletedShopping;
+          renderShoppingListView();
           return;
         }
         const addShopBtn = e.target.closest('[data-add-to-shop-id]');
@@ -3014,11 +2918,6 @@
           checkoutShoppingListToReceipt();
           return;
         }
-        if (e.target.closest('#toggleStoreSplitBtn')) {
-          groupShoppingByStore = !groupShoppingByStore;
-          renderShoppingListView();
-          return;
-        }
         const delReceiptBtn = e.target.closest('[data-delete-receipt-id]');
         if (delReceiptBtn) {
           openConfirmModal('حذف الفاتورة', 'هل تريد حذف هذه الفاتورة من سجل المصاريف؟', () => {
@@ -3029,25 +2928,6 @@
           });
           return;
         }
-        if (e.target.closest('#saveShoppingBudgetBtn')) {
-          const budgetInput = document.getElementById('shoppingBudgetInput');
-          if (budgetInput) {
-            saveBudgetToStorage(budgetInput.value);
-            renderShoppingListView();
-            showToast('تم تحديث ميزانية التقدية الشهرية!', 'success');
-          }
-          return;
-        }
-        const toggleShopBtn = e.target.closest('[data-toggle-shop-id]');
-        if (toggleShopBtn) {
-          const item = shoppingList.find((s) => s.id === toggleShopBtn.dataset.toggleShopId);
-          if (item) {
-            item.checked = !item.checked;
-            saveShoppingListToStorage();
-            renderAll();
-          }
-          return;
-        }
         const removeShopBtn = e.target.closest('[data-remove-shop-id]');
         if (removeShopBtn) {
           shoppingList = shoppingList.filter((s) => s.id !== removeShopBtn.dataset.removeShopId);
@@ -3055,21 +2935,21 @@
           renderAll();
           return;
         }
-        const toggleShopCard = e.target.closest('[data-toggle-shop-card]');
-        if (toggleShopCard && !e.target.closest('[data-no-card-toggle]')) {
-          const item = shoppingList.find((s) => s.id === toggleShopCard.dataset.toggleShopCard);
-          if (item) {
-            item.checked = !item.checked;
-            saveShoppingListToStorage();
-            renderAll();
-          }
-          return;
-        }
         if (e.target.closest('#clearCheckedShoppingBtn')) {
           shoppingList = shoppingList.filter((s) => !s.checked);
           saveShoppingListToStorage();
           renderAll();
           showToast('تم حذف المنتجات المشتراة من القائمة.', 'info');
+          return;
+        }
+        const toggleShopBtn = e.target.closest('[data-toggle-shop-id]');
+        if (toggleShopBtn && !e.target.closest('[data-no-toggle]')) {
+          const item = shoppingList.find((s) => s.id === toggleShopBtn.dataset.toggleShopId);
+          if (item) {
+            item.checked = !item.checked;
+            saveShoppingListToStorage();
+            renderAll();
+          }
           return;
         }
         const editBtn = e.target.closest('[data-edit-id]');
@@ -3180,7 +3060,7 @@
             dom.apiKeyModal.classList.add('hidden');
             showToast(`تم استرجاع ${records.length} سجل و ${receipts.length} فاتورة بنجاح!`, 'success');
           } catch {
-            showToast('تعذر قراءة ملف النسخة الاحتياطية، تأكد من اختيار ملف صحيح.', 'error');
+            showToast('تعذر قراءة ملف النسخة الاحتياطية.', 'error');
           } finally {
             dom.backupImportInput.value = '';
           }
@@ -3198,7 +3078,7 @@
       if (dom.downloadStandalonePwaBtn) {
         dom.downloadStandalonePwaBtn.addEventListener('click', () => {
           const svgIcon = encodeURIComponent(
-            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#FFC244"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="220" font-family="sans-serif" font-weight="bold" fill="#1D1D1D">د.م</text></svg>`
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#FFC244"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="220" font-family="sans-serif" font-weight="bold" fill="#1E1E1E">د.م</text></svg>`
           );
           const manifestObj = {
             name: 'راصد الثمن — مقارنة الأسعار وإدارة المشتريات',
@@ -3207,7 +3087,7 @@
             scope: './',
             display: 'standalone',
             orientation: 'portrait',
-            background_color: '#ffffff',
+            background_color: '#F7F7F7',
             theme_color: '#FFC244',
             lang: 'ar',
             dir: 'rtl',
@@ -3245,7 +3125,7 @@ self.addEventListener('fetch', (e) => {
           };
           dl('manifest.json', JSON.stringify(manifestObj, null, 2), 'application/manifest+json');
           setTimeout(() => dl('sw.js', swCode, 'application/javascript'), 300);
-          showToast('تم تحميل manifest.json و sw.js! ارفعهما في GitHub بجانب index.html.', 'success');
+          showToast('تم تحميل manifest.json و sw.js!', 'success');
         });
       }
     }
@@ -3254,7 +3134,7 @@ self.addEventListener('fetch', (e) => {
       const linkEl = document.getElementById('pwaManifestLink');
       if (!linkEl) return;
       const svgIcon = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#FFC244"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="220" font-family="sans-serif" font-weight="bold" fill="#1D1D1D">د.م</text></svg>`
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#FFC244"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="220" font-family="sans-serif" font-weight="bold" fill="#1E1E1E">د.م</text></svg>`
       );
       const manifestData = {
         name: 'راصد الثمن',
@@ -3262,7 +3142,7 @@ self.addEventListener('fetch', (e) => {
         start_url: location.href,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#ffffff',
+        background_color: '#F7F7F7',
         theme_color: '#FFC244',
         icons: [{ src: `data:image/svg+xml,${svgIcon}`, sizes: '512x512', type: 'image/svg+xml' }],
       };
