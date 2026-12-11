@@ -321,7 +321,7 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6">
 
     <!-- بطاقات الملخص السريع -->
-    <section class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-5">
+    <section id="topStatsSection" class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-5">
       <div class="android-card p-3 sm:p-4 flex flex-col justify-between">
         <span class="text-[11px] font-bold text-slate-500">المنتجات المسجلة</span>
         <div class="flex items-baseline justify-between mt-1">
@@ -585,7 +585,7 @@
       <section id="resultsSectionPanel" class="lg:col-span-7 space-y-3">
 
         <!-- بطاقة البحث والتصفية المضغوطة -->
-        <div class="android-card p-2.5 sm:p-3.5">
+        <div id="searchAndFilterCard" class="android-card p-2.5 sm:p-3.5">
           <div class="flex items-center gap-2">
             <!-- حقل البحث المضغوط -->
             <div class="relative flex-1 min-w-0">
@@ -932,6 +932,8 @@
       expensesView: document.getElementById('expensesView'),
       addSectionPanel: document.getElementById('addSectionPanel'),
       resultsSectionPanel: document.getElementById('resultsSectionPanel'),
+      topStatsSection: document.getElementById('topStatsSection'),
+      searchAndFilterCard: document.getElementById('searchAndFilterCard'),
       androidQuickCameraFab: document.getElementById('androidQuickCameraFab'),
       statProductsCount: document.getElementById('statProductsCount'),
       statStoresCount: document.getElementById('statStoresCount'),
@@ -1838,42 +1840,53 @@
       const lineTotal = unitPrice * qty;
 
       return `
-        <div class="android-card p-3.5 sm:p-4 flex items-center justify-between gap-3 transition ${item.checked ? 'opacity-60 bg-slate-50 border-slate-200/60' : 'bg-white border-slate-200'}">
+        <div
+          data-toggle-shop-card="${escapeHtml(item.id)}"
+          class="cursor-pointer select-none android-card p-3.5 sm:p-4 flex items-center justify-between gap-3 transition-all ${
+            item.checked
+              ? 'opacity-60 bg-slate-50/90 border-slate-200/60'
+              : 'bg-white hover:border-emerald-300 border-slate-200/90 shadow-xs'
+          }"
+        >
           <div class="flex items-center gap-3 min-w-0 flex-1">
             <button
               type="button"
               data-toggle-shop-id="${escapeHtml(item.id)}"
               aria-label="تأشير الشراء"
-              class="w-8 h-8 rounded-2xl border-2 flex items-center justify-center shrink-0 android-ripple ${item.checked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-emerald-500/70 bg-emerald-50/40 hover:bg-emerald-50'}"
+              class="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 android-ripple transition-colors ${
+                item.checked
+                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                  : 'border-emerald-500 bg-white hover:bg-emerald-50'
+              }"
             >
-              ${item.checked ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+              ${item.checked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
             </button>
 
-            ${item.thumbnail ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" class="w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0 bg-slate-100" />` : ''}
+            ${item.thumbnail ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.productName)}" class="w-11 h-11 rounded-2xl object-cover border border-slate-200 shrink-0 bg-slate-100" />` : ''}
 
             <div class="min-w-0 flex-1">
-              <h4 class="font-black text-sm sm:text-base text-slate-900 leading-snug ${item.checked ? 'line-through text-slate-500' : ''}">
+              <h4 class="font-black text-sm sm:text-base text-slate-900 leading-snug ${item.checked ? 'line-through text-slate-400' : ''}">
                 ${escapeHtml(item.productName)}
               </h4>
-              <div class="flex items-center gap-2 flex-wrap mt-1">
+              <div class="flex items-center gap-2 flex-wrap mt-0.5">
                 ${
                   item.storeName
-                    ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800">🏪 ${escapeHtml(item.storeName)}</span>`
-                    : `<span class="text-[11px] font-bold text-slate-400">أي متجر</span>`
+                    ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800">🏪 ${escapeHtml(item.storeName)}</span>`
+                    : ''
                 }
                 ${
                   unitPrice > 0
-                    ? `<span class="text-xs font-black text-slate-700">${formatPrice(lineTotal)} ${escapeHtml(item.currency || 'د.م.')}</span>`
+                    ? `<span class="text-xs font-black text-slate-600">${formatPrice(lineTotal)} ${escapeHtml(item.currency || 'د.م.')}</span>`
                     : ''
                 }
               </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5 shrink-0">
-            <div class="flex items-center bg-slate-100 rounded-full p-1">
+          <div class="flex items-center gap-1.5 shrink-0" data-no-card-toggle="true">
+            <div class="flex items-center bg-slate-100 rounded-full p-0.5">
               <button type="button" data-qty-minus-id="${escapeHtml(item.id)}" aria-label="إنقاص الكمية" class="w-7 h-7 rounded-full bg-white text-slate-800 font-black text-sm shadow-2xs flex items-center justify-center android-ripple">-</button>
-              <span class="text-xs sm:text-sm font-black text-slate-900 min-w-[26px] text-center">${qty}</span>
+              <span class="text-xs sm:text-sm font-black text-slate-900 min-w-[24px] text-center">${qty}</span>
               <button type="button" data-qty-plus-id="${escapeHtml(item.id)}" aria-label="زيادة الكمية" class="w-7 h-7 rounded-full bg-emerald-600 text-white font-black text-sm shadow-2xs flex items-center justify-center android-ripple">+</button>
             </div>
 
@@ -1895,40 +1908,77 @@
       const getItemTotal = (it) => (Number(it.price) || 0) * Math.max(1, Number(it.quantity) || 1);
       const totalRemaining = remainingItems.reduce((sum, it) => sum + getItemTotal(it), 0);
       const currency = shoppingList[0]?.currency || 'د.م.';
+      const totalCount = shoppingList.length;
+      const donePercent = totalCount > 0 ? Math.round((checkedItems.length / totalCount) * 100) : 0;
+
+      // اقتراحات سريعة لأشهر المنتجات المسجلة غير الموجودة حالياً في السلة (أسلوب Bring!)
+      const activeNamesSet = new Set(remainingItems.map((i) => (i.productName || '').trim().toLowerCase()));
+      const quickSuggestions = [...new Set(records.map((r) => (r.productName || '').trim()).filter(Boolean))]
+        .filter((name) => !activeNamesSet.has(name.toLowerCase()))
+        .slice(0, 8);
+
+      const quickSuggestionsHtml =
+        quickSuggestions.length > 0
+          ? `<div class="flex items-center gap-1.5 overflow-x-auto pt-2.5 pb-0.5">
+              <span class="text-[10px] font-extrabold text-slate-400 shrink-0">سريع:</span>
+              ${quickSuggestions
+                .map(
+                  (name) =>
+                    `<button type="button" data-quick-chip-name="${escapeHtml(name)}" class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 android-ripple">+ ${escapeHtml(name)}</button>`
+                )
+                .join('')}
+            </div>`
+          : '';
 
       const quickAddFormHtml = `
-        <div class="android-card p-3.5 sm:p-4 bg-white border-emerald-200/80">
+        <div class="android-card p-4 bg-white border-emerald-200/80">
           <div class="flex items-center justify-between gap-2 mb-2.5">
-            <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-1.5">
-              <span>🛒 قائمة المشتريات المطلوبة</span>
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                <span>🛒 سلة التسوق</span>
+                ${
+                  cloudSyncUnsubscribe
+                    ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">☁️ متزامنة</span>`
+                    : ''
+                }
+              </h3>
               ${
-                cloudSyncUnsubscribe
-                  ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">☁️ متزامنة مع العائلة</span>`
+                totalCount > 0
+                  ? `<p class="text-[11px] font-bold text-slate-500 mt-0.5">تم اقتناء ${checkedItems.length} من أصل ${totalCount}</p>`
                   : ''
               }
-            </h3>
+            </div>
             ${
               remainingItems.length > 0
-                ? `<span class="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800">${remainingItems.length} المتبقي</span>`
+                ? `<span class="text-xs font-black px-3 py-1 rounded-full bg-emerald-600 text-white shadow-xs">${remainingItems.length} للشراء</span>`
                 : ''
             }
           </div>
+
+          ${
+            totalCount > 0
+              ? `<div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mb-3">
+                  <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${donePercent}%"></div>
+                </div>`
+              : ''
+          }
 
           <form id="quickShoppingAddForm" class="flex items-center gap-2">
             <input
               type="text"
               id="quickShoppingNameInput"
               list="productsDatalist"
-              placeholder="اكتب ما تحتاج شراءه (حليب، خبز، زيت...)"
-              class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm font-bold bg-slate-50 focus:bg-white"
+              placeholder="أضف منتجاً للقائمة (خبز، حليب، بيض...)"
+              class="flex-1 min-w-0 px-4 py-3 rounded-2xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-xs sm:text-sm font-bold bg-slate-50 focus:bg-white transition"
             />
             <button
               type="submit"
-              class="shrink-0 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-sm android-ripple flex items-center gap-1"
+              class="shrink-0 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-sm android-ripple"
             >
-              <span>+ إضافة</span>
+              + إضافة
             </button>
           </form>
+          ${quickSuggestionsHtml}
         </div>
       `;
 
@@ -1942,7 +1992,7 @@
               </svg>
             </div>
             <h3 class="text-base font-black text-slate-800 mb-1">القائمة فارغة حالياً</h3>
-            <p class="text-xs text-slate-500">اكتب اسم المنتج في الخانة أعلاه ليظهر فوراً في هاتفك وهاتف العائلة.</p>
+            <p class="text-xs text-slate-500">اكتب اسم المنتج في الخانة أعلاه أو اضغط على الاقتراحات السريعة ليظهر فوراً في هاتفك وهاتف العائلة.</p>
           </div>
         `;
         return;
@@ -1953,7 +2003,7 @@
           <div class="text-xs text-slate-600">
             ${
               totalRemaining > 0
-                ? `المجموع التقديري للمتبقي: <strong class="text-emerald-700 text-sm">${formatPrice(totalRemaining)} ${escapeHtml(currency)}</strong>`
+                ? `المجموع التقديري: <strong class="text-emerald-700 text-sm">${formatPrice(totalRemaining)} ${escapeHtml(currency)}</strong>`
                 : `<span class="font-bold text-emerald-700">✓ تم اقتناء جميع مشتريات القائمة!</span>`
             }
           </div>
@@ -1968,7 +2018,7 @@
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
               }"
             >
-              ${groupShoppingByStore ? 'عرض موحد' : 'تجميع حسب المتجر'}
+              ${groupShoppingByStore ? 'عرض موحد' : 'حسب المتجر'}
             </button>
             ${
               checkedItems.length > 0
@@ -2022,17 +2072,17 @@
         const remainingHtml = remainingItems.map(renderShoppingItemCard).join('');
         const checkedSectionHtml =
           checkedItems.length > 0
-            ? `<div class="pt-2">
-                <p class="text-[11px] font-extrabold text-slate-400 px-1 mb-2">تم شراؤها (${checkedItems.length})</p>
-                <div class="space-y-2">${checkedItems.map(renderShoppingItemCard).join('')}</div>
-              </div>`
+            ? `<details class="pt-1" open>
+                <summary class="cursor-pointer text-xs font-extrabold text-slate-400 px-1 py-1.5 select-none">تم شراؤها (${checkedItems.length})</summary>
+                <div class="space-y-2 mt-1.5">${checkedItems.map(renderShoppingItemCard).join('')}</div>
+              </details>`
             : '';
         listContentHtml = `${remainingHtml}${checkedSectionHtml}`;
       }
 
       dom.shoppingListView.innerHTML = `
         ${quickAddFormHtml}
-        <div class="space-y-2.5">${listContentHtml}</div>
+        <div class="space-y-2">${listContentHtml}</div>
         ${summaryFooterHtml}
       `;
     }
@@ -2547,6 +2597,14 @@
       dom.tabHistoryBtn.className = tab === 'history' ? activeCls : inactiveCls;
       if (dom.tabExpensesBtn) dom.tabExpensesBtn.className = tab === 'expenses' ? activeCls : inactiveCls;
 
+      // إخفاء شريط البحث والفئات في سطح المكتب عند فتح قائمة المشتريات لتبقى نظيفة
+      if (dom.searchAndFilterCard) {
+        const hideFilters = tab === 'shopping';
+        dom.searchAndFilterCard.firstElementChild?.classList.toggle('hidden', hideFilters);
+        if (dom.categoryQuickPills) dom.categoryQuickPills.classList.toggle('hidden', hideFilters);
+        if (dom.extraFiltersRow && hideFilters) dom.extraFiltersRow.classList.add('hidden');
+      }
+
       const targetView =
         tab === 'compare'
           ? dom.comparisonView
@@ -2595,9 +2653,17 @@
       if (!isMobile) {
         dom.addSectionPanel.classList.remove('hidden');
         dom.resultsSectionPanel.classList.remove('hidden');
+        if (dom.topStatsSection) dom.topStatsSection.classList.remove('hidden');
+        if (dom.searchAndFilterCard) dom.searchAndFilterCard.classList.remove('hidden');
         switchDesktopTab(activeDesktopTab);
         return;
       }
+
+      // إخفاء البطاقات الثلاث العلوية وشريط البحث والفئات تلقائياً عند فتح قائمة المشتريات على الهاتف
+      const isShoppingMobile = nav === 'shopping';
+      if (dom.topStatsSection) dom.topStatsSection.classList.toggle('hidden', isShoppingMobile);
+      if (dom.searchAndFilterCard) dom.searchAndFilterCard.classList.toggle('hidden', isShoppingMobile);
+      if (dom.androidQuickCameraFab) dom.androidQuickCameraFab.classList.toggle('hidden', isShoppingMobile);
 
       if (nav === 'add') {
         dom.addSectionPanel.classList.remove('hidden');
@@ -2878,6 +2944,11 @@
       });
 
       document.addEventListener('click', (e) => {
+        const quickChipBtn = e.target.closest('[data-quick-chip-name]');
+        if (quickChipBtn) {
+          addQuickManualShoppingItem(quickChipBtn.dataset.quickChipName, 1);
+          return;
+        }
         const addShopBtn = e.target.closest('[data-add-to-shop-id]');
         if (addShopBtn) {
           addRecordToShoppingList(addShopBtn.dataset.addToShopId);
@@ -2946,6 +3017,16 @@
           shoppingList = shoppingList.filter((s) => s.id !== removeShopBtn.dataset.removeShopId);
           saveShoppingListToStorage();
           renderAll();
+          return;
+        }
+        const toggleShopCard = e.target.closest('[data-toggle-shop-card]');
+        if (toggleShopCard && !e.target.closest('[data-no-card-toggle]')) {
+          const item = shoppingList.find((s) => s.id === toggleShopCard.dataset.toggleShopCard);
+          if (item) {
+            item.checked = !item.checked;
+            saveShoppingListToStorage();
+            renderAll();
+          }
           return;
         }
         if (e.target.closest('#clearCheckedShoppingBtn')) {
