@@ -156,7 +156,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-black tracking-tight text-[#1E1E1E] leading-tight truncate">راصد الثمن</h1>
-          <p class="text-[11px] font-bold text-[#1E1E1E]/75 truncate">قارن الأسعار وتسوّق بذكاء v2</p>
+          <p class="text-[11px] font-bold text-[#1E1E1E]/75 truncate">قارن الأسعار وتسوّق بذكاء</p>
         </div>
       </div>
 
@@ -932,9 +932,9 @@
     let showCompletedShopping = false;
     let compareDisplayMode = 'cards'; // 'cards' | 'matrix'
     let compareSortOrder = 'cheapest'; // 'cheapest' | 'diff' | 'name'
+    let matrixCompactMobile = true;
     let hiddenMatrixStores = new Set();
-    let currentAnalyticsProductKey = '';
-    let currentAnalyticsDaysFilter = 'all';
+
     let currentThumbnailDataUrl = '';
     let currentAnalysisBase64 = '';
     let currentAnalysisMimeType = 'image/jpeg';
@@ -979,15 +979,14 @@
       categorySelect: document.getElementById('categorySelect'),
       subCategoryInput: document.getElementById('subCategoryInput'),
       productName: document.getElementById('productName'),
-      brandInput: document.getElementById('brandInput'),
       productsDatalist: document.getElementById('productsDatalist'),
+      brandInput: document.getElementById('brandInput'),
       brandsDatalist: document.getElementById('brandsDatalist'),
-      storesDatalist: document.getElementById('storesDatalist'),
       storeName: document.getElementById('storeName'),
+      storesDatalist: document.getElementById('storesDatalist'),
       openStoresPopupBtn: document.getElementById('openStoresPopupBtn'),
       storesPopupModal: document.getElementById('storesPopupModal'),
       closeStoresPopupBtn: document.getElementById('closeStoresPopupBtn'),
-      storesPopupList: document.getElementById('storesPopupList'),
       storeManageForm: document.getElementById('storeManageForm'),
       editingStoreId: document.getElementById('editingStoreId'),
       manageStoreNameInput: document.getElementById('manageStoreNameInput'),
@@ -995,6 +994,7 @@
       manageStoreNotesInput: document.getElementById('manageStoreNotesInput'),
       saveStoreManageBtn: document.getElementById('saveStoreManageBtn'),
       cancelStoreEditBtn: document.getElementById('cancelStoreEditBtn'),
+      storesPopupList: document.getElementById('storesPopupList'),
       productAnalyticsModal: document.getElementById('productAnalyticsModal'),
       productAnalyticsContent: document.getElementById('productAnalyticsContent'),
       priceInput: document.getElementById('priceInput'),
@@ -1173,6 +1173,12 @@
 
     function loadAllFromStorage() {
       try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        records = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        records = [];
+      }
+      try {
         const parsedStores = JSON.parse(localStorage.getItem(STORES_STORAGE_KEY) || '[]');
         stores = Array.isArray(parsedStores) ? parsedStores : [];
       } catch {
@@ -1183,12 +1189,6 @@
         productsCatalog = Array.isArray(parsedProducts) ? parsedProducts : [];
       } catch {
         productsCatalog = [];
-      }
-      try {
-        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        records = Array.isArray(parsed) ? parsed : [];
-      } catch {
-        records = [];
       }
       try {
         const parsedShop = JSON.parse(localStorage.getItem(SHOPPING_LIST_KEY) || '[]');
@@ -1207,108 +1207,26 @@
       } catch {
         monthlyBudget = 0;
       }
-
-      // مزامنة تلقائية للجداول المهيكلة (Stores & Products) من السجلات القديمة إن وُجدت
-      syncStructuredTablesFromRecords();
       updateStorageBadge();
     }
 
-    function syncStructuredTablesFromRecords() {
-      let storesChanged = false;
-      let productsChanged = false;
-
-      records.forEach((rec) => {
-        const stName = (rec.storeName || '').trim();
-        if (stName && !stores.some((s) => normalizeProductKey(s.name) === normalizeProductKey(stName))) {
-          stores.push({
-            id: `store_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            name: stName,
-            city: '',
-            notes: '',
-            createdAt: rec.recordedAt || new Date().toISOString(),
-          });
-          storesChanged = true;
-        }
-
-        const pName = (rec.productName || '').trim();
-        const pKey = getProductCompositeKey(pName, rec.brand);
-        if (pName && !productsCatalog.some((p) => getProductCompositeKey(p.name, p.brand) === pKey)) {
-          productsCatalog.push({
-            id: `prod_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            name: pName,
-            category: rec.category || 'أخرى',
-            subCategory: rec.subCategory || '',
-            brand: rec.brand || '',
-            unitAmount: rec.unitAmount || null,
-            unitType: rec.unitType || '',
-            thumbnail: rec.thumbnail || '',
-            notes: rec.notes || '',
-          });
-          productsChanged = true;
-        }
-      });
-
-      if (storesChanged) saveStoresToStorage(true);
-      if (productsChanged) saveProductsCatalogToStorage(true);
-    }
-
-    function getProductCompositeKey(name, brand = '') {
-      const n = normalizeProductKey(name);
-      const b = normalizeProductKey(brand);
-      return b ? `${n}__${b}` : n;
-    }
-
-    function persistToIndexedDBSnapshot() {
-      try {
-        if (!window.indexedDB) return;
-        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          ['stores', 'products', 'prices', 'shopping_lists', 'receipts'].forEach((tbl) => {
-            if (!db.objectStoreNames.contains(tbl)) {
-              db.createObjectStore(tbl, { keyPath: 'id' });
-            }
-          });
-        };
-        req.onsuccess = (e) => {
-          const db = e.target.result;
-          const tx = db.transaction(['stores', 'products', 'prices', 'shopping_lists', 'receipts'], 'readwrite');
-          const writeAll = (storeName, items) => {
-            const os = tx.objectStore(storeName);
-            os.clear();
-            items.forEach((it) => {
-              if (it && it.id) os.put(it);
-            });
-          };
-          writeAll('stores', stores);
-          writeAll('products', productsCatalog);
-          writeAll('prices', records);
-          writeAll('shopping_lists', shoppingList);
-          writeAll('receipts', receipts);
-        };
-      } catch {}
-    }
-
-    function saveStoresToStorage(skipCloud = false) {
+    function saveStoresToStorage() {
       try {
         localStorage.setItem(STORES_STORAGE_KEY, JSON.stringify(stores));
-        persistToIndexedDBSnapshot();
-        if (!skipCloud) scheduleCloudSyncPush();
+        scheduleCloudSyncPush();
       } catch {}
     }
 
-    function saveProductsCatalogToStorage(skipCloud = false) {
+    function saveProductsCatalogToStorage() {
       try {
         localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(productsCatalog));
-        persistToIndexedDBSnapshot();
-        if (!skipCloud) scheduleCloudSyncPush();
+        scheduleCloudSyncPush();
       } catch {}
     }
 
     function saveRecordsToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-        persistToIndexedDBSnapshot();
         updateStorageBadge();
         scheduleCloudSyncPush();
         return true;
@@ -1345,6 +1263,7 @@
       try {
         const totalStr =
           (localStorage.getItem(STORAGE_KEY) || '') +
+          (localStorage.getItem(STORES_STORAGE_KEY) || '') +
           (localStorage.getItem(RECEIPTS_STORAGE_KEY) || '') +
           (localStorage.getItem(SHOPPING_LIST_KEY) || '');
         const bytes = new Blob([totalStr]).size;
@@ -1417,12 +1336,10 @@
 
         const slimRecords = records.map(({ thumbnail, ...rest }) => rest);
         const slimShopping = shoppingList.map(({ thumbnail, ...rest }) => rest);
-        const slimProducts = productsCatalog.map(({ thumbnail, ...rest }) => rest);
 
         await setDoc(roomRef, {
           updatedAt: Date.now(),
           storesJson: JSON.stringify(stores),
-          productsJson: JSON.stringify(slimProducts),
           recordsJson: JSON.stringify(slimRecords),
           shoppingListJson: JSON.stringify(slimShopping),
           receiptsJson: JSON.stringify(receipts),
@@ -1514,13 +1431,6 @@
                   localStorage.setItem(STORES_STORAGE_KEY, JSON.stringify(stores));
                 }
               }
-              if (data.productsJson) {
-                const remoteProducts = JSON.parse(data.productsJson);
-                if (Array.isArray(remoteProducts)) {
-                  productsCatalog = remoteProducts;
-                  localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(productsCatalog));
-                }
-              }
               if (data.recordsJson) {
                 const remoteRecords = JSON.parse(data.recordsJson);
                 if (Array.isArray(remoteRecords)) {
@@ -1528,7 +1438,6 @@
                   localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
                 }
               }
-              syncStructuredTablesFromRecords();
               if (data.shoppingListJson) {
                 const remoteShop = JSON.parse(data.shoppingListJson);
                 if (Array.isArray(remoteShop)) {
@@ -1720,16 +1629,18 @@
       const prompt = `أنت مساعد ذكي لقراءة بطاقات الأسعار والمنتجات في متاجر البقالة.
 حلل هذه الصورة واستخرج بدقة:
 1. اسم المنتج باللغة العربية.
-2. تصنيف المنتج بدقة ضمن واحدة فقط من هذه الفئات: ${VALID_CATEGORIES.join(' | ')}.
-3. الثمن الرئيسي للمنتج كرقم عشري فقط.
-4. أي أثمنة أخرى ظاهرة على البطاقة كقائمة أرقام.
-5. العملة (افتراضياً "د.م." للمغرب).
-6. الوزن أو الحجم كرقم ووحدة القياس إن وجدت ضمن: L | ml | kg | g | pcs.
-7. ملاحظة مختصرة.
+2. الماركة التجارية إن وجدت.
+3. تصنيف المنتج بدقة ضمن واحدة فقط من هذه الفئات: ${VALID_CATEGORIES.join(' | ')}.
+4. الثمن الرئيسي للمنتج كرقم عشري فقط.
+5. أي أثمنة أخرى ظاهرة على البطاقة كقائمة أرقام.
+6. العملة (افتراضياً "د.م." للمغرب).
+7. الوزن أو الحجم كرقم ووحدة القياس إن وجدت ضمن: L | ml | kg | g | pcs.
+8. ملاحظة مختصرة.
 
 أجب حصراً بصيغة JSON صالحة:
 {
   "productName": "string",
+  "brand": "string",
   "category": "string",
   "price": number_or_null,
   "otherPrices": [number],
@@ -1757,6 +1668,7 @@
         dom.visionStatusLabel.className = 'font-extrabold text-[#00A082]';
 
         if (parsed.productName && !dom.productName.value.trim()) dom.productName.value = parsed.productName.trim();
+        if (parsed.brand && dom.brandInput && !dom.brandInput.value.trim()) dom.brandInput.value = parsed.brand.trim();
         if (parsed.category && VALID_CATEGORIES.includes(parsed.category.trim())) dom.categorySelect.value = parsed.category.trim();
         if (parsed.price !== null && parsed.price !== undefined && !isNaN(Number(parsed.price))) {
           dom.priceInput.value = Number(parsed.price).toFixed(2);
@@ -1848,7 +1760,7 @@
     }
 
     /* =========================================================================
-     * 4. التصفية ومنحنى تطور الأسعار والمقارنة السهلة
+     * 4. التصفية وإدارة المتاجر والمقارنة (بطاقات + جدول شامل + صفحة المنتج)
      * ========================================================================= */
 
     function getCurrentMonthKey() {
@@ -1894,98 +1806,85 @@
         return (
           normalizeProductKey(rec.productName || '').includes(q) ||
           normalizeProductKey(rec.brand || '').includes(q) ||
-          normalizeProductKey(rec.subCategory || '').includes(q) ||
           normalizeProductKey(rec.storeName || '').includes(q) ||
           normalizeProductKey(rec.category || '').includes(q) ||
+          normalizeProductKey(rec.subCategory || '').includes(q) ||
           normalizeProductKey(rec.notes || '').includes(q)
         );
       });
     }
 
-    function refreshFilterAndDatalistOptions() {
-      const uniqueProducts = [...new Set([...productsCatalog.map((p) => p.name), ...records.map((r) => r.productName)].map((x) => (x || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
-      const uniqueBrands = [...new Set([...productsCatalog.map((p) => p.brand), ...records.map((r) => r.brand)].map((x) => (x || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
-      const allUserStores = [...stores].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
-      const allStoreNames = [
-        ...new Set([
-          ...allUserStores.map((s) => s.name.trim()),
-          ...records.map((r) => (r.storeName || '').trim()),
-          ...MOROCCO_GROCERY_STORES,
-        ].filter(Boolean)),
+    function renderStoresManagerList() {
+      if (!dom.storesPopupList) return;
+      const recordedStoreNames = [...new Set(records.map((r) => (r.storeName || '').trim()).filter(Boolean))];
+      const customStoreNames = new Set(stores.map((s) => s.name.trim().toLowerCase()));
+
+      const customCardsHtml = stores
+        .map(
+          (st) => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#E6F6F3]/60 border border-[#00A082]/25">
+              <button type="button" data-popup-store="${escapeHtml(st.name)}" class="flex-1 text-right min-w-0">
+                <span class="block text-xs font-black text-[#1E1E1E] truncate">🏪 ${escapeHtml(st.name)}</span>
+                ${st.city || st.notes ? `<span class="block text-[10px] text-neutral-600 truncate">${escapeHtml([st.city, st.notes].filter(Boolean).join(' • '))}</span>` : ''}
+              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-edit-store-id="${escapeHtml(st.id)}" class="px-2.5 py-1 rounded-full bg-white text-[10px] font-extrabold text-neutral-700 border border-neutral-200 glovo-press">تعديل</button>
+                <button type="button" data-delete-store-id="${escapeHtml(st.id)}" class="px-2.5 py-1 rounded-full bg-[#FDEDEC] text-[10px] font-extrabold text-[#E84C3D] glovo-press">حذف</button>
+              </div>
+            </div>
+          `
+        )
+        .join('');
+
+      const suggestedNames = [
+        ...recordedStoreNames.filter((n) => !customStoreNames.has(n.toLowerCase())),
+        ...MOROCCO_GROCERY_STORES.filter((n) => !customStoreNames.has(n.toLowerCase()) && !recordedStoreNames.includes(n)),
       ];
+
+      const suggestedHtml = `
+        <div class="pt-2">
+          <p class="text-[11px] font-extrabold text-neutral-400 mb-1.5 px-1">متاجر مقترحة ومستخدمة (اضغط للاختيار):</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${suggestedNames
+              .map(
+                (name) =>
+                  `<button type="button" data-popup-store="${escapeHtml(name)}" class="w-full text-right text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#F7F7F7] hover:bg-[#FFF6DF] text-[#1E1E1E] border border-neutral-200/80 glovo-press truncate">${escapeHtml(name)}</button>`
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      dom.storesPopupList.innerHTML = `${customCardsHtml}${suggestedHtml}`;
+    }
+
+    function refreshFilterAndDatalistOptions() {
+      const uniqueProducts = [...new Set(records.map((r) => r.productName.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+      const uniqueBrands = [...new Set(records.map((r) => (r.brand || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+      const customStores = stores.map((s) => s.name.trim()).filter(Boolean);
+      const recordedStores = [...new Set(records.map((r) => r.storeName.trim()).filter(Boolean))];
+      const allOrderedStores = [...new Set([...customStores, ...recordedStores, ...MOROCCO_GROCERY_STORES])];
 
       dom.productsDatalist.innerHTML = uniqueProducts.map((p) => `<option value="${escapeHtml(p)}"></option>`).join('');
       if (dom.brandsDatalist) {
         dom.brandsDatalist.innerHTML = uniqueBrands.map((b) => `<option value="${escapeHtml(b)}"></option>`).join('');
       }
       if (dom.storesDatalist) {
-        dom.storesDatalist.innerHTML = allStoreNames.map((s) => `<option value="${escapeHtml(s)}"></option>`).join('');
+        dom.storesDatalist.innerHTML = allOrderedStores.map((s) => `<option value="${escapeHtml(s)}"></option>`).join('');
       }
 
-      if (dom.storesPopupList) {
-        const userStoresHtml = allUserStores
-          .map(
-            (st) => `
-              <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#E6F6F3]/60 hover:bg-[#FFF6DF]/70 border border-[#00A082]/25 transition">
-                <button type="button" data-select-user-store="${escapeHtml(st.name)}" class="text-right min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-xs font-black text-[#1E1E1E]">🏪 ${escapeHtml(st.name)}</span>
-                    ${st.city ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white text-[#00A082] border border-neutral-200">📍 ${escapeHtml(st.city)}</span>` : ''}
-                  </div>
-                  ${st.notes ? `<p class="text-[11px] text-neutral-500 truncate mt-0.5">${escapeHtml(st.notes)}</p>` : ''}
-                </button>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" data-edit-store-id="${escapeHtml(st.id)}" title="تعديل المتجر" class="p-1.5 rounded-full bg-white hover:bg-neutral-200 text-neutral-700 glovo-press">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
-                  </button>
-                  <button type="button" data-delete-store-id="${escapeHtml(st.id)}" title="حذف المتجر" class="p-1.5 rounded-full bg-[#FDEDEC] text-[#E84C3D] glovo-press">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                  </button>
-                </div>
-              </div>
-            `
-          )
-          .join('');
+      renderStoresManagerList();
 
-        const suggestedStores = MOROCCO_GROCERY_STORES.filter(
-          (ms) => !allUserStores.some((us) => normalizeProductKey(us.name) === normalizeProductKey(ms))
-        );
-        const suggestedStoresHtml =
-          suggestedStores.length > 0
-            ? `
-              <div class="pt-2 mt-1 border-t border-neutral-100">
-                <p class="text-[11px] font-extrabold text-neutral-500 mb-2">أشهر المتاجر والحوانيت في المغرب (اضغط للاختيار):</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                  ${suggestedStores
-                    .map(
-                      (ms) => `
-                        <button type="button" data-select-user-store="${escapeHtml(ms)}" class="text-right text-xs font-extrabold px-3.5 py-2.5 rounded-full bg-[#F7F7F7] hover:bg-[#FFF6DF] text-[#1E1E1E] border border-neutral-200/80 glovo-press transition truncate">
-                          ${escapeHtml(ms)}
-                        </button>
-                      `
-                    )
-                    .join('')}
-                </div>
-              </div>
-            `
-            : '';
-
-        dom.storesPopupList.innerHTML = userStoresHtml + suggestedStoresHtml;
-      }
-
-      const recordedStoreNames = [...new Set([...allUserStores.map((s) => s.name.trim()), ...records.map((r) => (r.storeName || '').trim())].filter(Boolean))];
+      const allFilterStores = [...new Set([...customStores, ...recordedStores])].sort((a, b) => a.localeCompare(b, 'ar'));
       const previousFilter = dom.storeFilterSelect.value;
       dom.storeFilterSelect.innerHTML =
         '<option value="">كل المتاجر</option>' +
-        recordedStoreNames
-          .sort((a, b) => a.localeCompare(b, 'ar'))
-          .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
-          .join('');
-      if (recordedStoreNames.includes(previousFilter)) dom.storeFilterSelect.value = previousFilter;
+        allFilterStores.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      if (allFilterStores.includes(previousFilter)) dom.storeFilterSelect.value = previousFilter;
 
-      const uniqueKeys = new Set(records.map((r) => getProductCompositeKey(r.productName, r.brand)));
-      dom.statProductsCount.textContent = Math.max(uniqueKeys.size, productsCatalog.length);
-      dom.statStoresCount.textContent = recordedStoreNames.length;
+      const uniqueKeys = new Set(records.map((r) => `n:${normalizeProductKey(r.productName)}`));
+      dom.statProductsCount.textContent = uniqueKeys.size;
+      dom.statStoresCount.textContent = allFilterStores.length;
 
       const thisMonthSpent = getMonthSpentTotal(getCurrentMonthKey());
       if (dom.statMonthSpent) dom.statMonthSpent.textContent = formatPrice(thisMonthSpent);
@@ -1999,53 +1898,6 @@
       if (dom.mobileExpensesCount) dom.mobileExpensesCount.textContent = receipts.length;
     }
 
-    function buildPriceHistoryTrackerHtml(items, currency) {
-      if (!items || items.length < 2) return '';
-      const chronological = [...items].sort(
-        (a, b) => (new Date(a.recordedAt).getTime() || 0) - (new Date(b.recordedAt).getTime() || 0)
-      );
-      const prices = chronological.map((it) => Number(it.price) || 0);
-      const minHist = Math.min(...prices);
-      const maxHist = Math.max(...prices);
-      const firstPrice = prices[0];
-      const lastPrice = prices[prices.length - 1];
-      const pctChange = firstPrice > 0 ? Math.round(((lastPrice - firstPrice) / firstPrice) * 100) : 0;
-
-      const width = 84;
-      const height = 22;
-      const pad = 3;
-      const range = maxHist - minHist || 1;
-      const points = prices
-        .map((p, i) => {
-          const x = pad + (i / (prices.length - 1)) * (width - pad * 2);
-          const y = height - pad - ((p - minHist) / range) * (height - pad * 2);
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
-        })
-        .join(' ');
-
-      const strokeColor = pctChange > 0 ? '#E84C3D' : pctChange < 0 ? '#00A082' : '#737373';
-      const badgeHtml =
-        pctChange > 0
-          ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#FDEDEC] text-[#E84C3D]">▲ +${pctChange}%</span>`
-          : pctChange < 0
-          ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#E6F6F3] text-[#00A082]">▼ ${pctChange}%</span>`
-          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600">ثابت 0%</span>`;
-
-      return `
-        <div class="mb-3 px-3 py-2 rounded-2xl bg-[#F7F7F7] flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2">
-            <svg width="${width}" height="${height}" class="overflow-visible shrink-0" aria-label="منحنى تطور الثمن">
-              <polyline fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
-            </svg>
-            ${badgeHtml}
-          </div>
-          <span class="text-[10px] font-extrabold text-neutral-600">
-            أقل ثمن مسجل: <strong class="text-[#00A082]">${formatPrice(minHist)} ${escapeHtml(currency)}</strong>
-          </span>
-        </div>
-      `;
-    }
-
     function renderComparisonView(filtered) {
       if (filtered.length === 0) {
         dom.comparisonView.innerHTML = `
@@ -2054,88 +1906,94 @@
               🏷️
             </div>
             <h3 class="text-base font-black text-[#1E1E1E] mb-1">لا توجد أسعار مسجلة في هذا التصنيف</h3>
-            <p class="text-xs text-neutral-500">أضف متاجرك ومنتجاتك وسجّل الأسعار لتظهر المقارنة التلقائية والجدول الشامل هنا.</p>
+            <p class="text-xs text-neutral-500">صوّر بطاقة الثمن في المتجر أو أضف سعراً يدوياً لبدء المقارنة.</p>
           </div>
         `;
         return;
       }
 
-      // تجميع المنتجات مع الاحتفاظ بكل تسجيلات الأسعار التاريخية لكل متجر
+      // تجميع المنتجات المتشابهة بذكاء + استخراج أحدث سعر لكل متجر
       const groupsMap = new Map();
       filtered.forEach((rec) => {
-        const key = getProductCompositeKey(rec.productName, rec.brand);
+        const key = normalizeProductKey(rec.productName);
         if (!groupsMap.has(key)) groupsMap.set(key, []);
         groupsMap.get(key).push(rec);
       });
 
-      const allStoresInFiltered = [...new Set(filtered.map((r) => (r.storeName || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+      const allStoresInFiltered = [...new Set(filtered.map((r) => (r.storeName || '').trim()).filter(Boolean))].sort((a, b) =>
+        a.localeCompare(b, 'ar')
+      );
       const visibleMatrixStores = allStoresInFiltered.filter((st) => !hiddenMatrixStores.has(st));
 
       const productGroups = Array.from(groupsMap.entries()).map(([pKey, items]) => {
-        // استخراج أحدث سعر مسجل لكل متجر (دون حذف التاريخ القديم)
         const latestByStoreMap = new Map();
-        items.forEach((it) => {
-          const stKey = (it.storeName || '').trim();
-          const prev = latestByStoreMap.get(stKey);
-          const itTime = new Date(it.recordedAt).getTime() || 0;
-          const prevTime = prev ? new Date(prev.recordedAt).getTime() || 0 : -1;
-          if (!prev || itTime >= prevTime) {
-            latestByStoreMap.set(stKey, it);
+        items.forEach((rec) => {
+          const st = (rec.storeName || '').trim();
+          const existing = latestByStoreMap.get(st);
+          if (!existing || (new Date(rec.recordedAt).getTime() || 0) >= (new Date(existing.recordedAt).getTime() || 0)) {
+            latestByStoreMap.set(st, rec);
           }
         });
 
-        const latestEntries = Array.from(latestByStoreMap.values());
-        const allHaveUnit = latestEntries.length > 1 && latestEntries.every((it) => computeNormalizedUnitPrice(it.price, it.unitAmount, it.unitType) !== null);
-        const getMetric = (it) => (allHaveUnit ? computeNormalizedUnitPrice(it.price, it.unitAmount, it.unitType).unitPrice : Number(it.price));
+        const latestItems = Array.from(latestByStoreMap.values());
+        const allHaveUnit =
+          latestItems.length > 1 &&
+          latestItems.every((it) => computeNormalizedUnitPrice(it.price, it.unitAmount, it.unitType) !== null);
 
-        const sortedLatest = [...latestEntries].sort((a, b) => getMetric(a) - getMetric(b));
-        const cheapestItem = sortedLatest[0];
-        const minMetric = getMetric(cheapestItem);
+        const sortedByPrice = [...latestItems].sort((a, b) => {
+          if (allHaveUnit) {
+            return (
+              computeNormalizedUnitPrice(a.price, a.unitAmount, a.unitType).unitPrice -
+              computeNormalizedUnitPrice(b.price, b.unitAmount, b.unitType).unitPrice
+            );
+          }
+          return Number(a.price) - Number(b.price);
+        });
+
+        const cheapestItem = sortedByPrice[0];
         const minPrice = Number(cheapestItem.price);
-        const maxPrice = Number(sortedLatest[sortedLatest.length - 1].price);
+        const maxPrice = Number(sortedByPrice[sortedByPrice.length - 1].price);
         const diff = maxPrice - minPrice;
 
         return {
           pKey,
+          displayName: cheapestItem.productName,
+          brand: items.find((i) => i.brand)?.brand || '',
+          currency: cheapestItem.currency || 'د.م.',
           allItems: items,
           latestByStoreMap,
-          sortedLatest,
+          sortedByPrice,
+          allHaveUnit,
           cheapestItem,
-          minMetric,
           minPrice,
           maxPrice,
           diff,
-          allHaveUnit,
-          getMetric,
-          displayName: cheapestItem.productName,
-          brand: items.find((i) => i.brand)?.brand || '',
-          category: cheapestItem.category || 'أخرى',
-          currency: cheapestItem.currency || 'د.م.',
         };
       });
 
-      productGroups.sort((a, b) => {
-        if (compareSortOrder === 'diff') return b.diff - a.diff;
-        if (compareSortOrder === 'name') return a.displayName.localeCompare(b.displayName, 'ar');
-        return a.minPrice - b.minPrice;
-      });
+      if (compareSortOrder === 'diff') {
+        productGroups.sort((a, b) => b.diff - a.diff);
+      } else if (compareSortOrder === 'name') {
+        productGroups.sort((a, b) => a.displayName.localeCompare(b.displayName, 'ar'));
+      } else {
+        productGroups.sort((a, b) => a.minPrice - b.minPrice);
+      }
 
-      // شريط التحكم في وضع العرض (بطاقات سريعة أو جدول مقارنة شامل) + الترتيب
       const toolbarHtml = `
-        <div class="glovo-card p-3 flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-1.5 bg-[#F7F7F7] p-1 rounded-full">
-            <button type="button" data-compare-mode="cards" class="px-3.5 py-1.5 rounded-full text-xs font-black transition ${compareDisplayMode === 'cards' ? 'bg-[#00A082] text-white shadow-2xs' : 'text-neutral-600'}">
+        <div class="glovo-card p-2.5 sm:p-3 flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1 bg-[#F7F7F7] p-1 rounded-full">
+            <button type="button" data-compare-mode="cards" class="px-3 py-1.5 rounded-full text-[11px] font-black transition ${compareDisplayMode === 'cards' ? 'bg-[#FFC244] text-[#1E1E1E] shadow-2xs' : 'text-neutral-600'}">
               بطاقات سريعة
             </button>
-            <button type="button" data-compare-mode="matrix" class="px-3.5 py-1.5 rounded-full text-xs font-black transition ${compareDisplayMode === 'matrix' ? 'bg-[#00A082] text-white shadow-2xs' : 'text-neutral-600'}">
+            <button type="button" data-compare-mode="matrix" class="px-3 py-1.5 rounded-full text-[11px] font-black transition ${compareDisplayMode === 'matrix' ? 'bg-[#00A082] text-white shadow-2xs' : 'text-neutral-600'}">
               📊 جدول المقارنة الشامل
             </button>
           </div>
 
-          <select id="compareSortSelect" aria-label="ترتيب المقارنة" class="px-3.5 py-1.5 rounded-full border border-neutral-200 bg-white text-xs font-extrabold text-[#1E1E1E] outline-none">
-            <option value="cheapest" ${compareSortOrder === 'cheapest' ? 'selected' : ''}>الترتيب: الأرخص أولاً</option>
-            <option value="diff" ${compareSortOrder === 'diff' ? 'selected' : ''}>الترتيب: أكبر فرق سعر</option>
-            <option value="name" ${compareSortOrder === 'name' ? 'selected' : ''}>الترتيب: أبجدياً</option>
+          <select id="compareSortSelect" aria-label="ترتيب المقارنة" class="px-3 py-1.5 rounded-full border border-neutral-200 bg-white text-[11px] font-extrabold text-[#1E1E1E] outline-none">
+            <option value="cheapest" ${compareSortOrder === 'cheapest' ? 'selected' : ''}>ترتيب: الأرخص أولاً</option>
+            <option value="diff" ${compareSortOrder === 'diff' ? 'selected' : ''}>ترتيب: أكبر فرق سعر</option>
+            <option value="name" ${compareSortOrder === 'name' ? 'selected' : ''}>ترتيب: أبجدي</option>
           </select>
         </div>
       `;
@@ -2148,7 +2006,7 @@
               <button
                 type="button"
                 data-toggle-matrix-store="${escapeHtml(st)}"
-                class="text-[11px] font-extrabold px-3 py-1 rounded-full border glovo-press ${
+                class="text-[10px] font-extrabold px-2.5 py-1 rounded-full border glovo-press ${
                   isHidden ? 'bg-neutral-100 text-neutral-400 border-neutral-200 line-through' : 'bg-[#FFF6DF] text-[#1E1E1E] border-[#FFC244]'
                 }"
               >
@@ -2158,8 +2016,12 @@
           })
           .join('');
 
+        const isCompact = matrixCompactMobile;
         const tableHeadersHtml = visibleMatrixStores
-          .map((st) => `<th class="py-3 px-3 text-center font-black text-xs text-[#1E1E1E] whitespace-nowrap bg-[#FFF6DF]/60">${escapeHtml(st)}</th>`)
+          .map((st) => {
+            const shortStore = isCompact ? st.replace(/\s*\([^)]*\)/g, '').trim() : st;
+            return `<th class="${isCompact ? 'py-2 px-1.5 text-[10px] max-w-[68px] truncate' : 'py-3 px-3 text-xs whitespace-nowrap'} text-center font-black text-[#1E1E1E] bg-[#FFF6DF]/60" title="${escapeHtml(st)}">${escapeHtml(shortStore)}</th>`;
+          })
           .join('');
 
         const tableRowsHtml = productGroups
@@ -2176,7 +2038,7 @@
               .map((st) => {
                 const entry = grp.latestByStoreMap.get(st);
                 if (!entry) {
-                  return `<td class="py-3 px-3 text-center text-xs text-neutral-300 font-bold border-l border-neutral-100">—</td>`;
+                  return `<td class="${isCompact ? 'py-2 px-1 text-[11px]' : 'py-3 px-3 text-xs'} text-center text-neutral-300 font-bold border-l border-neutral-100">—</td>`;
                 }
                 const val = Number(entry.price);
                 const isMin = visibleEntries.length > 1 && val === rowMin;
@@ -2186,6 +2048,17 @@
                   : isMax
                   ? 'bg-[#FDEDEC]/80 text-[#E84C3D] font-extrabold'
                   : 'text-[#1E1E1E] font-bold';
+
+                if (isCompact) {
+                  return `
+                    <td class="py-2 px-1 text-center border-l border-neutral-100 ${cellCls}">
+                      <button type="button" data-record-details-id="${escapeHtml(entry.id)}" class="w-full">
+                        <span class="block text-[11px] leading-tight">${formatPrice(val)}</span>
+                        ${isMin ? '<span class="block text-[8px] leading-none mt-0.5">🏆</span>' : ''}
+                      </button>
+                    </td>
+                  `;
+                }
 
                 return `
                   <td class="py-2.5 px-3 text-center border-l border-neutral-100 ${cellCls}">
@@ -2198,25 +2071,37 @@
               })
               .join('');
 
+            const cheapestShort = cheapestVisible ? cheapestVisible.storeName.replace(/\s*\([^)]*\)/g, '').trim() : '';
+
             return `
               <tr class="border-t border-neutral-100 hover:bg-neutral-50/80">
-                <td class="py-3 px-3.5 text-right sticky right-0 bg-white z-10 border-l border-neutral-200/80 min-w-[145px]">
-                  <button type="button" data-open-product-page="${escapeHtml(grp.pKey)}" class="text-right group">
-                    <span class="block font-black text-xs sm:text-sm text-[#1E1E1E] group-hover:text-[#00A082] transition">${escapeHtml(grp.displayName)}</span>
-                    ${grp.brand ? `<span class="text-[10px] font-bold text-neutral-500">${escapeHtml(grp.brand)}</span>` : ''}
+                <td class="${isCompact ? 'py-2 px-2 min-w-[92px] max-w-[108px]' : 'py-3 px-3.5 min-w-[145px]'} text-right sticky right-0 bg-white z-10 border-l border-neutral-200/80">
+                  <button type="button" data-open-product-page="${escapeHtml(grp.pKey)}" class="text-right group w-full">
+                    <span class="block font-black ${isCompact ? 'text-[11px] leading-snug line-clamp-2' : 'text-xs sm:text-sm'} text-[#1E1E1E] group-hover:text-[#00A082] transition">${escapeHtml(grp.displayName)}</span>
+                    ${
+                      isCompact && cheapestVisible
+                        ? `<span class="inline-block mt-0.5 text-[9px] font-black text-[#00A082] bg-[#E6F6F3] px-1.5 py-0.2 rounded-full truncate max-w-full">🏆 ${escapeHtml(cheapestShort)}</span>`
+                        : grp.brand
+                        ? `<span class="text-[10px] font-bold text-neutral-500">${escapeHtml(grp.brand)}</span>`
+                        : ''
+                    }
                   </button>
                 </td>
                 ${cellsHtml}
-                <td class="py-3 px-3 text-center whitespace-nowrap bg-[#E6F6F3]/40">
-                  ${
-                    cheapestVisible
-                      ? `<span class="inline-block text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#00A082] text-white">${escapeHtml(cheapestVisible.storeName)}</span>`
-                      : '—'
-                  }
-                </td>
-                <td class="py-3 px-3 text-center whitespace-nowrap text-xs font-black ${rowDiff > 0 ? 'text-[#E84C3D]' : 'text-neutral-400'}">
-                  ${rowDiff > 0 ? `${formatPrice(rowDiff)} ${escapeHtml(grp.currency)}` : '0.00'}
-                </td>
+                ${
+                  isCompact
+                    ? ''
+                    : `<td class="py-3 px-3 text-center whitespace-nowrap bg-[#E6F6F3]/40">
+                        ${
+                          cheapestVisible
+                            ? `<span class="inline-block text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#00A082] text-white">${escapeHtml(cheapestVisible.storeName)}</span>`
+                            : '—'
+                        }
+                      </td>
+                      <td class="py-3 px-3 text-center whitespace-nowrap text-xs font-black ${rowDiff > 0 ? 'text-[#E84C3D]' : 'text-neutral-400'}">
+                        ${rowDiff > 0 ? `${formatPrice(rowDiff)} ${escapeHtml(grp.currency)}` : '0.00'}
+                      </td>`
+                }
               </tr>
             `;
           })
@@ -2224,19 +2109,31 @@
 
         dom.comparisonView.innerHTML = `
           ${toolbarHtml}
-          <div class="glovo-card p-3 space-y-2">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] font-extrabold text-neutral-500">إظهار/إخفاء المتاجر:</span>
-              ${storeTogglesHtml}
+          <div class="glovo-card p-2.5 sm:p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1 flex-wrap">
+                ${storeTogglesHtml}
+              </div>
+              <button
+                type="button"
+                id="toggleMatrixDensityBtn"
+                class="shrink-0 text-[10px] font-black px-2.5 py-1 rounded-full bg-[#1E1E1E] text-white glovo-press"
+              >
+                ${isCompact ? '↔️ عرض موسع بالتفاصيل' : '📱 ضغط الأعمدة للهاتف'}
+              </button>
             </div>
-    <div class="overflow-x-auto rounded-2xl border border-neutral-200/80" id="comparisonMatrixScrollWrapper">
+            <div class="overflow-x-auto rounded-2xl border border-neutral-200/80" id="comparisonMatrixScrollWrapper">
               <table class="w-full border-collapse text-right">
                 <thead>
                   <tr class="bg-[#F7F7F7] border-b border-neutral-200">
-                    <th class="py-3 px-3.5 text-right font-black text-xs text-[#1E1E1E] sticky right-0 bg-[#F7F7F7] z-10 border-l border-neutral-200">المنتج (اضغط للتحليل)</th>
+                    <th class="${isCompact ? 'py-2 px-2 text-[10px]' : 'py-3 px-3.5 text-xs'} text-right font-black text-[#1E1E1E] sticky right-0 bg-[#F7F7F7] z-10 border-l border-neutral-200">المنتج</th>
                     ${tableHeadersHtml}
-                    <th class="py-3 px-3 text-center font-black text-xs text-[#00A082] whitespace-nowrap">الأرخص</th>
-                    <th class="py-3 px-3 text-center font-black text-xs text-neutral-700 whitespace-nowrap">الفرق</th>
+                    ${
+                      isCompact
+                        ? ''
+                        : `<th class="py-3 px-3 text-center font-black text-xs text-[#00A082] whitespace-nowrap">الأرخص</th>
+                           <th class="py-3 px-3 text-center font-black text-xs text-neutral-700 whitespace-nowrap">الفرق</th>`
+                    }
                   </tr>
                 </thead>
                 <tbody>${tableRowsHtml}</tbody>
@@ -2249,10 +2146,14 @@
 
       const groupsHtml = productGroups
         .map((grp) => {
-          const rowsHtml = grp.sortedLatest
+          const getMetric = (it) =>
+            grp.allHaveUnit ? computeNormalizedUnitPrice(it.price, it.unitAmount, it.unitType).unitPrice : Number(it.price);
+          const minMetric = getMetric(grp.cheapestItem);
+
+          const rowsHtml = grp.sortedByPrice
             .map((item) => {
-              const itemMetric = grp.getMetric(item);
-              const isCheapest = Math.abs(itemMetric - grp.minMetric) < 0.001 && grp.sortedLatest.length > 1;
+              const itemMetric = getMetric(item);
+              const isCheapest = Math.abs(itemMetric - minMetric) < 0.001 && grp.sortedByPrice.length > 1;
               const extraCost = Number(item.price) - grp.minPrice;
               const barPct = grp.maxPrice > 0 ? Math.max(22, Math.round((Number(item.price) / grp.maxPrice) * 100)) : 100;
 
@@ -2269,7 +2170,7 @@
                       <button
                         type="button"
                         data-record-details-id="${escapeHtml(item.id)}"
-                        title="اضغط لعرض صورة وتفاصيل السعر"
+                        title="اضغط لعرض صورة وتفاصيل المنتج"
                         class="w-11 h-11 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center glovo-press ${item.thumbnail ? 'bg-white border border-neutral-200' : isCheapest ? 'bg-[#00A082] text-white' : 'bg-white text-neutral-500 border border-neutral-200'}"
                       >
                         ${
@@ -2296,7 +2197,7 @@
                           ${formatPrice(item.price)} <span class="text-[11px] font-bold">${escapeHtml(item.currency || 'د.م.')}</span>
                         </span>
                         ${
-                          grp.sortedLatest.length > 1 && extraCost > 0
+                          grp.sortedByPrice.length > 1 && extraCost > 0
                             ? `<span class="block text-[10px] font-extrabold text-[#E84C3D]">+${formatPrice(extraCost)} د.م.</span>`
                             : ''
                         }
@@ -2318,19 +2219,21 @@
             <article class="glovo-card p-3.5 sm:p-4">
               <div class="flex items-center justify-between gap-2 mb-2.5">
                 <button type="button" data-open-product-page="${escapeHtml(grp.pKey)}" class="text-right min-w-0 flex-1 group">
-                  <div class="flex items-center gap-1.5">
-                    <h3 class="text-sm sm:text-base font-black text-[#1E1E1E] group-hover:text-[#00A082] truncate transition">${escapeHtml(grp.displayName)}</h3>
-                    ${grp.brand ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 shrink-0">${escapeHtml(grp.brand)}</span>` : ''}
-                  </div>
-                  <span class="text-[10px] font-bold text-[#00A082]">📈 اضغط لعرض تاريخ الأسعار والرسم البياني (${grp.allItems.length} تسجيلات)</span>
+                  <h3 class="text-sm sm:text-base font-black text-[#1E1E1E] group-hover:text-[#00A082] truncate transition">${escapeHtml(grp.displayName)}</h3>
+                  ${grp.brand ? `<span class="text-[10px] font-bold text-neutral-500">${escapeHtml(grp.brand)}</span>` : ''}
                 </button>
-                ${
-                  grp.diff > 0
-                    ? `<span class="shrink-0 text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#FFF6DF] text-[#1E1E1E] border border-[#FFC244]">
-                        وفّر ${formatPrice(grp.diff)} ${escapeHtml(grp.currency)}
-                      </span>`
-                    : `<span class="shrink-0 text-[10px] font-bold text-neutral-400">${grp.sortedLatest.length} متجر</span>`
-                }
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-open-product-page="${escapeHtml(grp.pKey)}" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 glovo-press">
+                    📈 التحليل
+                  </button>
+                  ${
+                    grp.diff > 0
+                      ? `<span class="text-[10px] font-black px-2.5 py-1 rounded-full bg-[#FFF6DF] text-[#1E1E1E] border border-[#FFC244]">
+                          وفّر ${formatPrice(grp.diff)} ${escapeHtml(grp.currency)}
+                        </span>`
+                      : ''
+                  }
+                </div>
               </div>
               <div class="space-y-2">${rowsHtml}</div>
             </article>
@@ -2338,180 +2241,161 @@
         })
         .join('');
 
-      dom.comparisonView.innerHTML = toolbarHtml + groupsHtml;
+      dom.comparisonView.innerHTML = `${toolbarHtml}${groupsHtml}`;
     }
 
-    /**
-     * صفحة مستقلة لكل منتج: إحصائيات + رسم بياني لتغير السعر عبر الزمن + فلتر زمني + سجل كل الأسعار
-     */
-    function openProductAnalyticsModal(productKey, daysFilter = 'all') {
-      currentAnalyticsProductKey = productKey;
-      currentAnalyticsDaysFilter = daysFilter;
-
-      const allMatching = records.filter((r) => getProductCompositeKey(r.productName, r.brand) === productKey);
-      if (allMatching.length === 0) return;
+    function openProductAnalyticsModal(productKey, rangeDays = 0) {
+      const matching = records.filter((r) => normalizeProductKey(r.productName) === productKey);
+      if (matching.length === 0) return;
 
       const nowMs = Date.now();
-      const daysMap = { '7': 7, '30': 30, '90': 90, '365': 365 };
-      const limitDays = daysMap[daysFilter] || 0;
+      const filteredByTime =
+        rangeDays > 0
+          ? matching.filter((r) => {
+              const t = new Date(r.recordedAt).getTime();
+              return !isNaN(t) && nowMs - t <= rangeDays * 24 * 60 * 60 * 1000;
+            })
+          : matching;
 
-      const filteredByTime = limitDays > 0
-        ? allMatching.filter((r) => {
-            const t = new Date(r.recordedAt).getTime() || 0;
-            return nowMs - t <= limitDays * 86400000;
-          })
-        : allMatching;
-
-      const dataset = filteredByTime.length > 0 ? filteredByTime : allMatching;
-      const chronological = [...dataset].sort((a, b) => (new Date(a.recordedAt).getTime() || 0) - (new Date(b.recordedAt).getTime() || 0));
-      const prices = chronological.map((r) => Number(r.price) || 0);
-      const minPrice = Math.min(...prices);
-      const maxPrice = Math.max(...prices);
-      const avgPrice = prices.reduce((s, v) => s + v, 0) / prices.length;
-      const diffPrice = maxPrice - minPrice;
-      const sample = chronological[chronological.length - 1];
+      const dataset = filteredByTime.length > 0 ? filteredByTime : matching;
+      const sortedChrono = [...dataset].sort((a, b) => (new Date(a.recordedAt).getTime() || 0) - (new Date(b.recordedAt).getTime() || 0));
+      const prices = sortedChrono.map((r) => Number(r.price) || 0);
+      const minP = Math.min(...prices);
+      const maxP = Math.max(...prices);
+      const avgP = prices.reduce((s, v) => s + v, 0) / prices.length;
+      const diffP = maxP - minP;
+      const sample = sortedChrono[sortedChrono.length - 1];
       const currency = sample.currency || 'د.م.';
-      const thumbItem = allMatching.find((r) => r.thumbnail);
+      const thumbItem = [...matching].reverse().find((r) => r.thumbnail);
 
       // أحدث سعر في كل متجر
-      const latestByStore = new Map();
-      chronological.forEach((it) => {
-        latestByStore.set((it.storeName || '').trim(), it);
-      });
-      const storesSummaryHtml = Array.from(latestByStore.values())
+      const latestPerStore = new Map();
+      sortedChrono.forEach((r) => latestPerStore.set((r.storeName || '').trim(), r));
+      const storeRowsHtml = Array.from(latestPerStore.values())
         .sort((a, b) => Number(a.price) - Number(b.price))
-        .map((it) => {
-          const isMin = Number(it.price) === minPrice && latestByStore.size > 1;
-          return `
-            <div class="flex items-center justify-between px-3 py-2 rounded-2xl ${isMin ? 'bg-[#E6F6F3] border border-[#00A082]/40' : 'bg-[#F7F7F7]'}">
-              <span class="text-xs font-extrabold text-[#1E1E1E]">🏪 ${escapeHtml(it.storeName)} ${isMin ? '🏆' : ''}</span>
-              <span class="text-xs font-black ${isMin ? 'text-[#00A082]' : 'text-[#1E1E1E]'}">${formatPrice(it.price)} ${escapeHtml(currency)}</span>
+        .map(
+          (stRec, idx) => `
+            <div class="flex items-center justify-between px-3 py-2 rounded-2xl ${idx === 0 ? 'bg-[#E6F6F3] border border-[#00A082]/30' : 'bg-[#F7F7F7]'}">
+              <span class="text-xs font-black text-[#1E1E1E]">🏪 ${escapeHtml(stRec.storeName)}</span>
+              <span class="text-xs font-black ${idx === 0 ? 'text-[#00A082]' : 'text-[#1E1E1E]'}">${formatPrice(stRec.price)} ${escapeHtml(currency)}</span>
             </div>
-          `;
-        })
+          `
+        )
         .join('');
 
-      // رسم بياني SVG لتغير السعر عبر الزمن
-      let chartHtml = '<p class="text-xs text-neutral-400 text-center py-4">سجّل أكثر من سعر لعرض الرسم البياني الزمني.</p>';
-      if (chronological.length >= 2) {
-        const W = 460;
-        const H = 140;
-        const padX = 24;
-        const padY = 20;
-        const range = maxPrice - minPrice || 1;
-        const coords = chronological.map((it, idx) => {
-          const x = padX + (idx / (chronological.length - 1)) * (W - padX * 2);
-          const y = H - padY - (((Number(it.price) || 0) - minPrice) / range) * (H - padY * 2);
-          return { x, y, price: Number(it.price) || 0, store: it.storeName, date: formatArabicDateTime(it.recordedAt).split('،')[0] };
+      // رسم بياني SVG لتطور الأسعار
+      let chartSvgHtml = '';
+      if (sortedChrono.length >= 2) {
+        const w = 320;
+        const h = 95;
+        const pad = 12;
+        const span = maxP - minP || 1;
+        const pts = sortedChrono.map((item, idx) => {
+          const x = pad + (idx / (sortedChrono.length - 1)) * (w - pad * 2);
+          const y = h - pad - ((Number(item.price) - minP) / span) * (h - pad * 2);
+          return { x, y, price: Number(item.price) };
         });
-        const polylinePoints = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-        const circlesHtml = coords
-          .map(
-            (c) => `
-              <g>
-                <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="#00A082" stroke="#FFFFFF" stroke-width="2" />
-                <text x="${c.x.toFixed(1)}" y="${Math.max(12, c.y - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="bold" fill="#1E1E1E">${formatPrice(c.price)}</text>
-              </g>
-            `
-          )
+        const polyPoints = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const dotsHtml = pts
+          .map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#00A082" stroke="#FFFFFF" stroke-width="1.5" />`)
           .join('');
-
-        chartHtml = `
-          <svg viewBox="0 0 ${W} ${H}" class="w-full h-36 overflow-visible">
-            <polyline fill="none" stroke="#00A082" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
-            ${circlesHtml}
-          </svg>
+        chartSvgHtml = `
+          <div class="bg-[#F7F7F7] rounded-2xl p-3">
+            <p class="text-[11px] font-extrabold text-neutral-600 mb-2">📈 تطور السعر عبر الزمن (${sortedChrono.length} قراءات)</p>
+            <svg viewBox="0 0 ${w} ${h}" class="w-full h-24 overflow-visible">
+              <polyline fill="none" stroke="#00A082" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />
+              ${dotsHtml}
+            </svg>
+          </div>
         `;
       }
 
-      const periods = [
-        { id: '7', label: '7 أيام' },
-        { id: '30', label: '30 يوماً' },
-        { id: '90', label: '3 أشهر' },
-        { id: '365', label: 'سنة' },
-        { id: 'all', label: 'الكل' },
-      ];
-      const periodButtonsHtml = periods
-        .map(
-          (p) => `
-            <button type="button" data-analytics-period="${p.id}" class="px-3 py-1 rounded-full text-[11px] font-extrabold glovo-press ${daysFilter === p.id ? 'bg-[#00A082] text-white' : 'bg-neutral-100 text-neutral-700'}">
-              ${p.label}
-            </button>
-          `
-        )
-        .join('');
-
-      const historyRowsHtml = [...chronological]
+      const historyRowsHtml = [...sortedChrono]
         .reverse()
         .map(
-          (it) => `
-            <div class="flex items-center justify-between gap-2 py-2 px-3 rounded-xl bg-[#F7F7F7] text-xs">
-              <div class="min-w-0">
-                <span class="font-extrabold text-[#1E1E1E]">🏪 ${escapeHtml(it.storeName)}</span>
-                <span class="block text-[10px] text-neutral-500">${escapeHtml(formatArabicDateTime(it.recordedAt))}</span>
+          (item) => `
+            <div class="flex items-center justify-between py-2 border-b border-neutral-100 last:border-b-0 text-xs">
+              <div>
+                <span class="font-extrabold text-[#1E1E1E]">${escapeHtml(item.storeName)}</span>
+                <span class="block text-[10px] text-neutral-500">${escapeHtml(formatArabicDateTime(item.recordedAt))}</span>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="font-black text-[#E84C3D]">${formatPrice(it.price)} ${escapeHtml(currency)}</span>
-                <button type="button" data-edit-from-analytics="${escapeHtml(it.id)}" class="p-1.5 rounded-full bg-white text-neutral-700 border border-neutral-200" title="تعديل">✏️</button>
-                <button type="button" data-delete-from-analytics="${escapeHtml(it.id)}" class="p-1.5 rounded-full bg-[#FDEDEC] text-[#E84C3D]" title="حذف">🗑️</button>
-              </div>
+              <span class="font-black text-[#E84C3D]">${formatPrice(item.price)} ${escapeHtml(item.currency || currency)}</span>
             </div>
           `
         )
         .join('');
+
+      const periods = [
+        { label: 'الكل', days: 0 },
+        { label: '7 أيام', days: 7 },
+        { label: '30 يوماً', days: 30 },
+        { label: '3 أشهر', days: 90 },
+        { label: 'سنة', days: 365 },
+      ];
 
       dom.productAnalyticsContent.innerHTML = `
         <div class="flex items-start justify-between gap-3 mb-4">
           <div class="flex items-center gap-3 min-w-0">
             ${
               thumbItem
-                ? `<img src="${thumbItem.thumbnail}" alt="${escapeHtml(sample.productName)}" class="w-16 h-16 rounded-2xl object-cover border border-neutral-200 shrink-0" />`
+                ? `<img src="${thumbItem.thumbnail}" alt="${escapeHtml(sample.productName)}" class="w-14 h-14 rounded-2xl object-cover border border-neutral-200 shrink-0" />`
                 : `<div class="w-14 h-14 rounded-2xl bg-[#FFF6DF] flex items-center justify-center text-2xl shrink-0">📦</div>`
             }
             <div class="min-w-0">
-              <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FFF6DF] text-[#1E1E1E] mb-1">${escapeHtml(sample.category || 'أخرى')} ${sample.subCategory ? `• ${escapeHtml(sample.subCategory)}` : ''}</span>
-              <h3 class="text-base sm:text-lg font-black text-[#1E1E1E] truncate">${escapeHtml(sample.productName)}</h3>
-              ${sample.brand ? `<p class="text-xs font-bold text-[#00A082]">الماركة: ${escapeHtml(sample.brand)}</p>` : ''}
+              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FFF6DF] text-[#1E1E1E]">${escapeHtml(sample.category || 'أخرى')}</span>
+              <h3 class="text-base sm:text-lg font-black text-[#1E1E1E] mt-1 truncate">${escapeHtml(sample.productName)}</h3>
+              ${sample.brand ? `<p class="text-xs font-bold text-neutral-500">الماركة: ${escapeHtml(sample.brand)}</p>` : ''}
             </div>
           </div>
-          <button type="button" id="closeProductAnalyticsBtn" class="p-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 glovo-press">✕</button>
+          <button type="button" id="closeProductAnalyticsBtn" class="p-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 glovo-press shrink-0">✕</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3">
+          ${periods
+            .map(
+              (p) => `
+                <button
+                  type="button"
+                  data-analytics-range="${p.days}"
+                  data-analytics-key="${escapeHtml(productKey)}"
+                  class="px-3 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${
+                    rangeDays === p.days ? 'bg-[#00A082] text-white' : 'bg-neutral-100 text-neutral-700'
+                  }"
+                >${p.label}</button>
+              `
+            )
+            .join('')}
         </div>
 
         <div class="grid grid-cols-4 gap-2 mb-4 text-center">
           <div class="p-2.5 rounded-2xl bg-[#E6F6F3]">
             <span class="block text-[10px] font-bold text-neutral-600">أرخص سعر</span>
-            <span class="text-xs sm:text-sm font-black text-[#00A082]">${formatPrice(minPrice)}</span>
+            <span class="text-xs sm:text-sm font-black text-[#00A082]">${formatPrice(minP)}</span>
           </div>
           <div class="p-2.5 rounded-2xl bg-[#FDEDEC]">
             <span class="block text-[10px] font-bold text-neutral-600">أغلى سعر</span>
-            <span class="text-xs sm:text-sm font-black text-[#E84C3D]">${formatPrice(maxPrice)}</span>
-          </div>
-          <div class="p-2.5 rounded-2xl bg-[#F7F7F7]">
-            <span class="block text-[10px] font-bold text-neutral-600">المتوسط</span>
-            <span class="text-xs sm:text-sm font-black text-[#1E1E1E]">${formatPrice(avgPrice)}</span>
+            <span class="text-xs sm:text-sm font-black text-[#E84C3D]">${formatPrice(maxP)}</span>
           </div>
           <div class="p-2.5 rounded-2xl bg-[#FFF6DF]">
+            <span class="block text-[10px] font-bold text-neutral-600">المتوسط</span>
+            <span class="text-xs sm:text-sm font-black text-[#1E1E1E]">${formatPrice(avgP)}</span>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-neutral-100">
             <span class="block text-[10px] font-bold text-neutral-600">الفرق</span>
-            <span class="text-xs sm:text-sm font-black text-[#1E1E1E]">${formatPrice(diffPrice)}</span>
+            <span class="text-xs sm:text-sm font-black text-neutral-800">${formatPrice(diffP)}</span>
           </div>
         </div>
 
-        <div class="bg-[#F7F7F7] rounded-2xl p-3.5 mb-4">
-          <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
-            <h4 class="text-xs font-black text-[#1E1E1E]">📈 تطور السعر عبر الزمن</h4>
-            <div class="flex items-center gap-1 flex-wrap">${periodButtonsHtml}</div>
+        <div class="space-y-3">
+          ${chartSvgHtml}
+          <div>
+            <h4 class="text-xs font-black text-[#1E1E1E] mb-1.5">أحدث سعر في كل متجر</h4>
+            <div class="space-y-1.5">${storeRowsHtml}</div>
           </div>
-          ${chartHtml}
-        </div>
-
-        <div class="mb-4 space-y-2">
-          <h4 class="text-xs font-black text-[#1E1E1E]">🏪 أحدث سعر في كل متجر</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${storesSummaryHtml}</div>
-        </div>
-
-        <div class="space-y-2">
-          <h4 class="text-xs font-black text-[#1E1E1E]">🕒 سجل جميع الأسعار السابقة (${chronological.length})</h4>
-          <div class="space-y-1.5 max-h-48 overflow-y-auto">${historyRowsHtml}</div>
+          <div>
+            <h4 class="text-xs font-black text-[#1E1E1E] mb-1.5">سجل جميع الأسعار السابقة (${sortedChrono.length})</h4>
+            <div class="bg-[#F7F7F7] rounded-2xl px-3 py-1">${historyRowsHtml}</div>
+          </div>
         </div>
       `;
 
@@ -2559,7 +2443,7 @@
     }
 
     /* =========================================================================
-     * 5. سلة المشتريات السريعة بأسلوب Glovo و Bring!
+     * 5. سلة المشتريات ومقارنة تكلفة السلة بين المتاجر
      * ========================================================================= */
 
     function addQuickProductToShoppingList(rawName) {
@@ -2644,6 +2528,48 @@
       saveShoppingListToStorage();
       renderAll();
       showToast(`تمت إضافة "${rec.productName}" إلى السلة`, 'success');
+    }
+
+    function computeBasketStoreComparison() {
+      const activeItems = shoppingList.filter((i) => !i.checked);
+      if (activeItems.length === 0 || records.length === 0) return [];
+
+      const candidateStores = [...new Set(records.map((r) => (r.storeName || '').trim()).filter(Boolean))];
+      return candidateStores
+        .map((st) => {
+          let total = 0;
+          let availableCount = 0;
+          const missingItems = [];
+
+          activeItems.forEach((item) => {
+            const qty = Math.max(1, Number(item.quantity) || 1);
+            const pKey = normalizeProductKey(item.productName);
+            const storeRecords = records
+              .filter((r) => (r.storeName || '').trim() === st && normalizeProductKey(r.productName) === pKey)
+              .sort((a, b) => (new Date(b.recordedAt).getTime() || 0) - (new Date(a.recordedAt).getTime() || 0));
+
+            if (storeRecords.length > 0) {
+              total += (Number(storeRecords[0].price) || 0) * qty;
+              availableCount += 1;
+            } else {
+              missingItems.push(item.productName);
+            }
+          });
+
+          return {
+            storeName: st,
+            total,
+            availableCount,
+            totalItems: activeItems.length,
+            missingItems,
+            isComplete: missingItems.length === 0,
+          };
+        })
+        .filter((res) => res.availableCount > 0)
+        .sort((a, b) => {
+          if (a.isComplete !== b.isComplete) return a.isComplete ? -1 : 1;
+          return a.total - b.total;
+        });
     }
 
     function renderShoppingItemCard(item) {
@@ -2743,6 +2669,45 @@
           `
           : '';
 
+      const basketStores = computeBasketStoreComparison();
+      const basketComparisonHtml =
+        basketStores.length > 0
+          ? `
+            <div class="glovo-card p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black text-[#1E1E1E]">🧮 مقارنة تكلفة السلة بين المتاجر</h3>
+                <span class="text-[10px] text-neutral-500">لا يُحتسب غير المتوفر مجانياً</span>
+              </div>
+              <div class="space-y-1.5">
+                ${basketStores
+                  .map(
+                    (st, idx) => `
+                      <div class="p-2.5 rounded-2xl ${idx === 0 && st.isComplete ? 'bg-[#E6F6F3] border border-[#00A082]/40' : 'bg-[#F7F7F7]'}">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="min-w-0">
+                            <span class="text-xs font-black text-[#1E1E1E]">🏪 ${escapeHtml(st.storeName)}</span>
+                            <span class="mr-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full ${st.isComplete ? 'bg-[#00A082] text-white' : 'bg-amber-100 text-amber-800'}">
+                              ${st.availableCount}/${st.totalItems} متوفر
+                            </span>
+                          </div>
+                          <span class="text-xs sm:text-sm font-black ${idx === 0 && st.isComplete ? 'text-[#00A082]' : 'text-[#1E1E1E]'}">
+                            ${formatPrice(st.total)} ${escapeHtml(currency)}
+                          </span>
+                        </div>
+                        ${
+                          st.missingItems.length > 0
+                            ? `<p class="text-[10px] text-[#E84C3D] font-bold mt-1">⚠️ غير مسجل في هذا المتجر: ${escapeHtml(st.missingItems.join('، '))}</p>`
+                            : ''
+                        }
+                      </div>
+                    `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `
+          : '';
+
       const quickAddCardHtml = `
         <div class="glovo-card p-3.5 sm:p-4">
           <div class="flex items-center justify-between mb-2.5">
@@ -2835,95 +2800,10 @@
           `
           : '';
 
-      // مقارنة تكلفة شراء السلة بين المتاجر (مع عدم احتساب المنتجات غير المتوفرة كأنها مجانية)
-      const allKnownStores = [...new Set([...stores.map((s) => s.name.trim()), ...records.map((r) => (r.storeName || '').trim())].filter(Boolean))];
-      let basketComparisonHtml = '';
-      if (remainingItems.length > 0 && allKnownStores.length > 0) {
-        const storeTotals = allKnownStores
-          .map((stName) => {
-            let storeSum = 0;
-            let foundCount = 0;
-            const missingNames = [];
-
-            remainingItems.forEach((shopIt) => {
-              const qty = Math.max(1, Number(shopIt.quantity) || 1);
-              const matchingStorePrices = records
-                .filter(
-                  (r) =>
-                    (r.storeName || '').trim().toLowerCase() === stName.toLowerCase() &&
-                    normalizeProductKey(r.productName) === normalizeProductKey(shopIt.productName)
-                )
-                .sort((a, b) => (new Date(b.recordedAt).getTime() || 0) - (new Date(a.recordedAt).getTime() || 0));
-
-              if (matchingStorePrices.length > 0) {
-                storeSum += (Number(matchingStorePrices[0].price) || 0) * qty;
-                foundCount += 1;
-              } else {
-                missingNames.push(shopIt.productName);
-              }
-            });
-
-            return {
-              storeName: stName,
-              total: storeSum,
-              foundCount,
-              totalNeeded: remainingItems.length,
-              missingNames,
-              isComplete: foundCount === remainingItems.length,
-            };
-          })
-          .filter((x) => x.foundCount > 0)
-          .sort((a, b) => {
-            if (a.isComplete !== b.isComplete) return a.isComplete ? -1 : 1;
-            return a.total - b.total;
-          });
-
-        if (storeTotals.length > 0) {
-          const completeStores = storeTotals.filter((s) => s.isComplete);
-          const minCompleteTotal = completeStores.length > 0 ? completeStores[0].total : null;
-
-          basketComparisonHtml = `
-            <div class="glovo-card p-3.5 sm:p-4 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-xs sm:text-sm font-black text-[#1E1E1E]">⚖️ مقارنة تكلفة السلة بين المتاجر</h3>
-                <span class="text-[10px] font-bold text-neutral-500">${remainingItems.length} منتجات مطلوبة</span>
-              </div>
-              <div class="space-y-2">
-                ${storeTotals
-                  .map((st) => {
-                    const isBestComplete = st.isComplete && minCompleteTotal !== null && st.total === minCompleteTotal && completeStores.length > 1;
-                    const diffVsBest = st.isComplete && minCompleteTotal !== null ? st.total - minCompleteTotal : 0;
-                    return `
-                      <div class="p-2.5 rounded-2xl ${isBestComplete ? 'bg-[#E6F6F3] border border-[#00A082]/40' : 'bg-[#F7F7F7]'}">
-                        <div class="flex items-center justify-between gap-2">
-                          <div class="min-w-0">
-                            <span class="text-xs font-black text-[#1E1E1E]">🏪 ${escapeHtml(st.storeName)}</span>
-                            ${isBestComplete ? '<span class="mr-1.5 text-[10px] font-black px-2 py-0.5 rounded-full bg-[#00A082] text-white">أرخص متجر للسلة</span>' : ''}
-                            ${
-                              !st.isComplete
-                                ? `<p class="text-[10px] font-bold text-[#E84C3D] mt-0.5">⚠️ غير مسجل به (${st.missingNames.length}): ${escapeHtml(st.missingNames.join('، '))}</p>`
-                                : `<p class="text-[10px] text-[#00A082] font-bold mt-0.5">✓ جميع منتجات السلة متوفرة</p>`
-                            }
-                          </div>
-                          <div class="text-left shrink-0">
-                            <span class="block text-xs sm:text-sm font-black ${isBestComplete ? 'text-[#00A082]' : 'text-[#1E1E1E]'}">${formatPrice(st.total)} ${escapeHtml(currency)}</span>
-                            ${diffVsBest > 0 ? `<span class="block text-[10px] font-extrabold text-[#E84C3D]">+${formatPrice(diffVsBest)} د.م.</span>` : ''}
-                          </div>
-                        </div>
-                      </div>
-                    `;
-                  })
-                  .join('')}
-              </div>
-            </div>
-          `;
-        }
-      }
-
       dom.shoppingListView.innerHTML = `
         ${quickAddCardHtml}
-        ${activeListHtml}
         ${basketComparisonHtml}
+        ${activeListHtml}
         ${completedSectionHtml}
       `;
     }
@@ -2941,8 +2821,8 @@
         (sum, it) => sum + (Number(it.unitSaving) || 0) * Math.max(1, Number(it.quantity) || 1),
         0
       );
-      const stores = [...new Set(itemsToCheckout.map((i) => (i.storeName || 'متجر').trim()))];
-      const storeLabel = stores.length === 1 ? stores[0] : `${stores[0]} +${stores.length - 1}`;
+      const storesUsed = [...new Set(itemsToCheckout.map((i) => (i.storeName || 'متجر').trim()))];
+      const storeLabel = storesUsed.length === 1 ? storesUsed[0] : `${storesUsed[0]} +${storesUsed.length - 1}`;
       const currency = itemsToCheckout[0]?.currency || 'د.م.';
 
       const newReceipt = {
@@ -2970,7 +2850,7 @@
       saveShoppingListToStorage();
 
       renderAll();
-      showToast(`تم حفظ الفاتورة (${formatPrice(totalAmount)} ${currency}) في المصاريف!`, 'success');
+      showToast(`تم حفظ الفاتورة (${formatPrice(totalAmount)} ${currency}) في لوحة التحكم!`, 'success');
       if (window.innerWidth < 1024) {
         switchMobileView('expenses', 'next');
       } else {
@@ -2979,101 +2859,112 @@
     }
 
     /* =========================================================================
-     * 6. المصاريف والفواتير + السجل الزمني
+     * 6. لوحة التحكم الرئيسية وتحليل الأسعار والفواتير + السجل الزمني
      * ========================================================================= */
 
     function renderExpensesAnalyticsView() {
       if (!dom.expensesView) return;
 
-      // حساب المنتجات التي ارتفع أو انخفض سعرها وأرخص المتاجر من قاعدة الأسعار الشخصية
-      const priceChanges = [];
-      const storeWinCounts = new Map();
+      // حساب المنتجات التي انخفض أو ارتفع سعرها وأرخص المتاجر من قاعدة البيانات
       const byProductKey = new Map();
-
       records.forEach((r) => {
-        const k = getProductCompositeKey(r.productName, r.brand);
+        const k = normalizeProductKey(r.productName);
         if (!byProductKey.has(k)) byProductKey.set(k, []);
         byProductKey.get(k).push(r);
       });
 
+      const droppedProducts = [];
+      const increasedProducts = [];
+      const cheapestStoreWins = new Map();
+
       byProductKey.forEach((items) => {
-        const sortedTime = [...items].sort((a, b) => (new Date(a.recordedAt).getTime() || 0) - (new Date(b.recordedAt).getTime() || 0));
-        if (sortedTime.length >= 2) {
-          const first = Number(sortedTime[0].price) || 0;
-          const last = Number(sortedTime[sortedTime.length - 1].price) || 0;
-          if (first !== last && first > 0) {
-            priceChanges.push({
-              name: sortedTime[sortedTime.length - 1].productName,
-              diff: last - first,
-              pct: Math.round(((last - first) / first) * 100),
-              lastPrice: last,
-              currency: sortedTime[sortedTime.length - 1].currency || 'د.م.',
-            });
-          }
+        const sortedChrono = [...items].sort((a, b) => (new Date(a.recordedAt).getTime() || 0) - (new Date(b.recordedAt).getTime() || 0));
+        if (sortedChrono.length >= 2) {
+          const prev = Number(sortedChrono[sortedChrono.length - 2].price) || 0;
+          const curr = Number(sortedChrono[sortedChrono.length - 1].price) || 0;
+          if (curr < prev) droppedProducts.push({ name: sortedChrono[sortedChrono.length - 1].productName, diff: prev - curr, curr });
+          else if (curr > prev) increasedProducts.push({ name: sortedChrono[sortedChrono.length - 1].productName, diff: curr - prev, curr });
         }
-        const cheapest = [...items].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0))[0];
+        const cheapest = [...items].sort((a, b) => Number(a.price) - Number(b.price))[0];
         if (cheapest && cheapest.storeName) {
           const st = cheapest.storeName.trim();
-          storeWinCounts.set(st, (storeWinCounts.get(st) || 0) + 1);
+          cheapestStoreWins.set(st, (cheapestStoreWins.get(st) || 0) + 1);
         }
       });
 
-      const droppedProducts = priceChanges.filter((p) => p.diff < 0).sort((a, b) => a.diff - b.diff).slice(0, 4);
-      const risenProducts = priceChanges.filter((p) => p.diff > 0).sort((a, b) => b.diff - a.diff).slice(0, 4);
-      const cheapestStoresRanking = Array.from(storeWinCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const cheapestRankingHtml =
+        cheapestStoreWins.size > 0
+          ? Array.from(cheapestStoreWins.entries())
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 4)
+              .map(
+                ([st, count], idx) => `
+                  <div class="flex items-center justify-between px-3 py-2 rounded-2xl ${idx === 0 ? 'bg-[#E6F6F3] border border-[#00A082]/30' : 'bg-[#F7F7F7]'}">
+                    <span class="text-xs font-black text-[#1E1E1E] truncate">${idx === 0 ? '🏆' : '🏪'} ${escapeHtml(st)}</span>
+                    <span class="text-[11px] font-extrabold text-[#00A082] shrink-0">الأرخص في ${count} منتج</span>
+                  </div>
+                `
+              )
+              .join('')
+          : '<p class="text-xs text-neutral-400">سجّل أسعار المنتجات لترتيب أرخص المتاجر تلقائياً.</p>';
 
-      const dashboardInsightsHtml = `
+      const priceChangesHtml = `
         <div class="glovo-card p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-black text-[#1E1E1E]">📊 لوحة تحكم الأسعار الشخصية</h3>
-            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FFF6DF] text-[#1E1E1E]">${records.length} تسجيل سعر</span>
+          <h3 class="text-sm font-black text-[#1E1E1E]">📊 لوحة التحكم وتغيرات الأسعار</h3>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-2xl bg-[#FFF6DF]">
+              <span class="block text-[10px] font-bold text-neutral-600">المنتجات</span>
+              <span class="text-base font-black text-[#1E1E1E]">${byProductKey.size}</span>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-[#E6F6F3]">
+              <span class="block text-[10px] font-bold text-neutral-600">المتاجر</span>
+              <span class="text-base font-black text-[#00A082]">${dom.statStoresCount.textContent}</span>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-neutral-100">
+              <span class="block text-[10px] font-bold text-neutral-600">سجلات الأسعار</span>
+              <span class="text-base font-black text-[#1E1E1E]">${records.length}</span>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="p-3 rounded-2xl bg-[#E6F6F3]/70">
-              <h4 class="text-xs font-black text-[#00A082] mb-1.5">📉 منتجات انخفض سعرها</h4>
+            <div class="p-3 rounded-2xl bg-[#E6F6F3]/60 border border-[#00A082]/20">
+              <p class="text-xs font-black text-[#00A082] mb-1.5">📉 منتجات انخفض سعرها (${droppedProducts.length})</p>
               ${
                 droppedProducts.length > 0
                   ? droppedProducts
-                      .map((p) => `<div class="flex justify-between text-[11px] py-0.5 font-bold"><span>${escapeHtml(p.name)}</span><span class="text-[#00A082]">${p.pct}% (${formatPrice(p.lastPrice)})</span></div>`)
+                      .slice(0, 4)
+                      .map((p) => `<p class="text-[11px] font-bold text-[#1E1E1E] truncate">• ${escapeHtml(p.name)} (-${formatPrice(p.diff)})</p>`)
                       .join('')
                   : '<p class="text-[11px] text-neutral-500">لا يوجد انخفاض مسجل بعد</p>'
               }
             </div>
-
-            <div class="p-3 rounded-2xl bg-[#FDEDEC]/70">
-              <h4 class="text-xs font-black text-[#E84C3D] mb-1.5">📈 منتجات ارتفع سعرها</h4>
+            <div class="p-3 rounded-2xl bg-[#FDEDEC]/60 border border-[#E84C3D]/20">
+              <p class="text-xs font-black text-[#E84C3D] mb-1.5">📈 منتجات ارتفع سعرها (${increasedProducts.length})</p>
               ${
-                risenProducts.length > 0
-                  ? risenProducts
-                      .map((p) => `<div class="flex justify-between text-[11px] py-0.5 font-bold"><span>${escapeHtml(p.name)}</span><span class="text-[#E84C3D]">+${p.pct}% (${formatPrice(p.lastPrice)})</span></div>`)
+                increasedProducts.length > 0
+                  ? increasedProducts
+                      .slice(0, 4)
+                      .map((p) => `<p class="text-[11px] font-bold text-[#1E1E1E] truncate">• ${escapeHtml(p.name)} (+${formatPrice(p.diff)})</p>`)
                       .join('')
                   : '<p class="text-[11px] text-neutral-500">لا يوجد ارتفاع مسجل بعد</p>'
               }
             </div>
           </div>
 
-          ${
-            cheapestStoresRanking.length > 0
-              ? `<div class="pt-1">
-                  <h4 class="text-xs font-black text-[#1E1E1E] mb-1.5">🏆 أرخص المتاجر حسب بياناتك</h4>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${cheapestStoresRanking
-                      .map(([st, cnt]) => `<span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#FFF6DF] text-[#1E1E1E]">🏪 ${escapeHtml(st)} (${cnt} منتجات)</span>`)
-                      .join('')}
-                  </div>
-                </div>`
-              : ''
-          }
+          <div>
+            <h4 class="text-xs font-black text-[#1E1E1E] mb-1.5">أرخص المتاجر حسب بياناتك</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${cheapestRankingHtml}</div>
+          </div>
         </div>
       `;
 
       if (receipts.length === 0) {
         dom.expensesView.innerHTML = `
-          ${dashboardInsightsHtml}
+          ${priceChangesHtml}
           <div class="glovo-card p-6 text-center">
-            <h3 class="text-sm font-black text-[#1E1E1E] mb-1">لا توجد فواتير مشتريات مكتملة بعد</h3>
-            <p class="text-xs text-neutral-500">أضف منتجات إلى <strong>السلة</strong> ثم اضغط على زر <strong>"✓ إنهاء التسوق"</strong> لحفظ الفاتورة وتتبع مصاريفك الشهرية.</p>
+            <div class="w-12 h-12 rounded-full bg-[#FFF6DF] text-2xl flex items-center justify-center mx-auto mb-2">🧾</div>
+            <h3 class="text-sm font-black text-[#1E1E1E] mb-1">لا توجد فواتير مصاريف محفوظة بعد</h3>
+            <p class="text-xs text-neutral-500">عند الضغط على <strong>"✓ إنهاء التسوق"</strong> في السلة ستُحفظ فواتيرك ومصاريفك الشهرية هنا.</p>
           </div>
         `;
         return;
@@ -3189,7 +3080,7 @@
         .join('');
 
       dom.expensesView.innerHTML = `
-        ${dashboardInsightsHtml}
+        ${priceChangesHtml}
         <div class="grid grid-cols-2 gap-3">
           <div class="glovo-card p-4">
             <span class="text-[11px] font-bold text-neutral-500">مصاريف هذا الشهر</span>
@@ -3284,7 +3175,7 @@
     }
 
     /* =========================================================================
-     * 7. إدارة النموذج والتنقل والأحداث
+     * 7. إدارة النموذج والتنقل والأحداث + استيراد وتصدير Excel
      * ========================================================================= */
 
     function resetFormToNew() {
@@ -3360,8 +3251,8 @@
 
     function switchDesktopTab(tab) {
       activeDesktopTab = tab;
-      const activeCls = 'flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-[#00A082] text-white shadow-xs glovo-press flex items-center justify-center gap-2';
-      const inactiveCls = 'flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold bg-neutral-100 hover:bg-neutral-200 text-neutral-700 glovo-press flex items-center justify-center gap-2';
+      const activeCls = 'flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold bg-[#00A082] text-white shadow-xs glovo-press flex items-center justify-center gap-1.5';
+      const inactiveCls = 'flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold bg-neutral-100 hover:bg-neutral-200 text-neutral-700 glovo-press flex items-center justify-center gap-1.5';
 
       dom.comparisonView.classList.toggle('hidden', tab !== 'compare');
       dom.shoppingListView.classList.toggle('hidden', tab !== 'shopping');
@@ -3427,7 +3318,6 @@
         return;
       }
 
-      // إخفاء البطاقات العلوية وشريط البحث عند فتح السلة لتوفير مساحة كاملة للتسوق
       const isShoppingFocus = nav === 'shopping';
       if (dom.topStatsBar) dom.topStatsBar.classList.toggle('hidden', isShoppingFocus);
       if (dom.searchAndFilterCard) dom.searchAndFilterCard.classList.toggle('hidden', isShoppingFocus);
@@ -3471,6 +3361,158 @@
       }
     }
 
+    function exportDataToExcel(matrixOnly = false) {
+      if (typeof XLSX === 'undefined') {
+        showToast('مكتبة Excel غير محملة حالياً.', 'error');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+
+      // ورقة جدول المقارنة الشامل
+      const allStores = [...new Set(records.map((r) => (r.storeName || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+      const groupsMap = new Map();
+      records.forEach((rec) => {
+        const k = normalizeProductKey(rec.productName);
+        if (!groupsMap.has(k)) groupsMap.set(k, []);
+        groupsMap.get(k).push(rec);
+      });
+
+      const matrixRows = Array.from(groupsMap.values()).map((items) => {
+        const latestBySt = new Map();
+        items.forEach((it) => {
+          const st = (it.storeName || '').trim();
+          const prev = latestBySt.get(st);
+          if (!prev || (new Date(it.recordedAt).getTime() || 0) >= (new Date(prev.recordedAt).getTime() || 0)) {
+            latestBySt.set(st, it);
+          }
+        });
+        const sorted = Array.from(latestBySt.values()).sort((a, b) => Number(a.price) - Number(b.price));
+        const minP = sorted[0] ? Number(sorted[0].price) : 0;
+        const maxP = sorted[sorted.length - 1] ? Number(sorted[sorted.length - 1].price) : 0;
+
+        const row = {
+          'المنتج': sorted[0]?.productName || '',
+          'الصنف': sorted[0]?.category || '',
+          'الماركة': items.find((i) => i.brand)?.brand || '',
+        };
+        allStores.forEach((st) => {
+          row[st] = latestBySt.has(st) ? Number(latestBySt.get(st).price) : '';
+        });
+        row['الأرخص'] = sorted[0]?.storeName || '';
+        row['الفرق'] = Number((maxP - minP).toFixed(2));
+        return row;
+      });
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(matrixRows), 'جدول المقارنة');
+
+      if (!matrixOnly) {
+        const pricesRows = records.map((r) => ({
+          'المنتج': r.productName,
+          'الصنف الرئيسي': r.category || '',
+          'الصنف الفرعي': r.subCategory || '',
+          'الماركة': r.brand || '',
+          'المتجر': r.storeName,
+          'الثمن': Number(r.price),
+          'العملة': r.currency || 'د.م.',
+          'الوزن_الحجم': r.unitAmount || '',
+          'الوحدة': r.unitType || '',
+          'التاريخ': r.recordedAt,
+          'ملاحظات': r.notes || '',
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pricesRows), 'سجل الأسعار');
+
+        const storesRows = stores.map((s) => ({
+          'اسم المتجر': s.name,
+          'المدينة_المنطقة': s.city || '',
+          'الوصف_ملاحظات': s.notes || '',
+        }));
+        if (storesRows.length > 0) {
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(storesRows), 'المتاجر');
+        }
+      }
+
+      const fileName = matrixOnly
+        ? `rased-comparison-${new Date().toISOString().slice(0, 10)}.xlsx`
+        : `rased-full-database-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast('تم تصدير ملف Excel بنجاح!', 'success');
+    }
+
+    function importDataFromExcelFile(file) {
+      if (!file || typeof XLSX === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const wb = XLSX.read(ev.target.result, { type: 'array' });
+          let importedCount = 0;
+
+          wb.SheetNames.forEach((sheetName) => {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+            rows.forEach((row) => {
+              const storeCol = String(row['اسم المتجر'] || row['المتجر'] || row['Store'] || '').trim();
+              const prodCol = String(row['المنتج'] || row['اسم المنتج'] || row['Product'] || '').trim();
+              const priceRaw = row['الثمن'] ?? row['السعر'] ?? row['Price'];
+
+              if (storeCol && !prodCol && (priceRaw === '' || priceRaw === undefined)) {
+                if (!stores.some((s) => s.name.trim().toLowerCase() === storeCol.toLowerCase())) {
+                  stores.push({
+                    id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    name: storeCol,
+                    city: String(row['المدينة_المنطقة'] || row['المدينة'] || '').trim(),
+                    notes: String(row['الوصف_ملاحظات'] || row['ملاحظات'] || '').trim(),
+                  });
+                  importedCount++;
+                }
+                return;
+              }
+
+              if (prodCol && storeCol && priceRaw !== '' && !isNaN(Number(priceRaw))) {
+                const priceNum = Number(Number(priceRaw).toFixed(2));
+                const dateStr = String(row['التاريخ'] || getNowLocalDateTimeValue()).trim();
+                const isDuplicate = records.some(
+                  (r) =>
+                    normalizeProductKey(r.productName) === normalizeProductKey(prodCol) &&
+                    r.storeName.trim().toLowerCase() === storeCol.toLowerCase() &&
+                    Number(r.price) === priceNum &&
+                    String(r.recordedAt).slice(0, 10) === dateStr.slice(0, 10)
+                );
+                if (!isDuplicate) {
+                  records.unshift({
+                    id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                    productName: prodCol,
+                    category: String(row['الصنف الرئيسي'] || row['الصنف'] || 'أخرى').trim() || 'أخرى',
+                    subCategory: String(row['الصنف الفرعي'] || '').trim(),
+                    brand: String(row['الماركة'] || '').trim(),
+                    storeName: storeCol,
+                    price: priceNum,
+                    currency: String(row['العملة'] || 'د.م.').trim() || 'د.م.',
+                    unitAmount: row['الوزن_الحجم'] !== '' && !isNaN(Number(row['الوزن_الحجم'])) ? Number(row['الوزن_الحجم']) : null,
+                    unitType: String(row['الوحدة'] || '').trim(),
+                    recordedAt: dateStr,
+                    notes: String(row['ملاحظات'] || '').trim(),
+                    thumbnail: '',
+                  });
+                  importedCount++;
+                }
+              }
+            });
+          });
+
+          saveStoresToStorage();
+          saveRecordsToStorage();
+          renderAll();
+          dom.apiKeyModal.classList.add('hidden');
+          showToast(`تم استيراد ${importedCount} سجل جديد من ملف Excel بنجاح!`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('تعذر قراءة ملف Excel، تأكد من تنسيق الأعمدة.', 'error');
+        } finally {
+          dom.excelImportInput.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
     function bindEventListeners() {
       dom.cameraInput.addEventListener('change', (e) => handleImageUpload(e.target.files?.[0]));
       dom.galleryInput.addEventListener('change', (e) => handleImageUpload(e.target.files?.[0]));
@@ -3494,71 +3536,66 @@
         }
       });
 
-      dom.openStoresPopupBtn.addEventListener('click', () => dom.storesPopupModal.classList.remove('hidden'));
+      dom.openStoresPopupBtn.addEventListener('click', () => {
+        renderStoresManagerList();
+        dom.storesPopupModal.classList.remove('hidden');
+      });
       dom.closeStoresPopupBtn.addEventListener('click', () => dom.storesPopupModal.classList.add('hidden'));
       dom.storesPopupModal.addEventListener('click', (e) => {
         if (e.target === dom.storesPopupModal) dom.storesPopupModal.classList.add('hidden');
       });
-      dom.productAnalyticsModal.addEventListener('click', (e) => {
-        if (e.target === dom.productAnalyticsModal) dom.productAnalyticsModal.classList.add('hidden');
-      });
 
-      // إدارة المتاجر الشخصية (إضافة / تعديل / حذف)
-      dom.storeManageForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const sName = dom.manageStoreNameInput.value.trim();
-        const sCity = dom.manageStoreCityInput.value.trim();
-        const sNotes = dom.manageStoreNotesInput.value.trim();
-        if (!sName) return;
+      if (dom.storeManageForm) {
+        dom.storeManageForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = dom.manageStoreNameInput.value.trim();
+          if (!name) return;
+          const city = dom.manageStoreCityInput.value.trim();
+          const notes = dom.manageStoreNotesInput.value.trim();
+          const editStoreId = dom.editingStoreId.value;
 
-        const editStId = dom.editingStoreId.value;
-        if (editStId) {
-          const idx = stores.findIndex((s) => s.id === editStId);
-          if (idx !== -1) {
-            const oldName = stores[idx].name;
-            stores[idx] = { ...stores[idx], name: sName, city: sCity, notes: sNotes };
-            // تحديث اسم المتجر في السجلات المرتبطة به عند التعديل
-            records = records.map((r) => (r.storeName === oldName ? { ...r, storeName: sName } : r));
-            saveRecordsToStorage();
+          if (editStoreId) {
+            const target = stores.find((s) => s.id === editStoreId);
+            if (target) {
+              const oldName = target.name;
+              target.name = name;
+              target.city = city;
+              target.notes = notes;
+              records.forEach((r) => {
+                if ((r.storeName || '').trim() === oldName) r.storeName = name;
+              });
+              saveRecordsToStorage();
+            }
+            showToast('تم تعديل بيانات المتجر!', 'success');
+          } else {
+            stores.unshift({
+              id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              name,
+              city,
+              notes,
+            });
+            showToast(`تمت إضافة المتجر "${name}"!`, 'success');
           }
-          showToast('تم تعديل بيانات المتجر بنجاح!', 'success');
-        } else {
-          if (stores.some((s) => normalizeProductKey(s.name) === normalizeProductKey(sName))) {
-            showToast('هذا المتجر مضاف مسبقاً في قائمتك.', 'warning');
-            return;
-          }
-          stores.unshift({
-            id: `store_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            name: sName,
-            city: sCity,
-            notes: sNotes,
-            createdAt: new Date().toISOString(),
-          });
-          showToast(`تمت إضافة المتجر "${sName}"!`, 'success');
-        }
 
-        dom.editingStoreId.value = '';
-        dom.storeManageForm.reset();
-        dom.saveStoreManageBtn.textContent = '+ حفظ المتجر';
-        dom.cancelStoreEditBtn.classList.add('hidden');
-        saveStoresToStorage();
-        renderAll();
-      });
+          dom.editingStoreId.value = '';
+          dom.storeManageForm.reset();
+          dom.saveStoreManageBtn.textContent = '+ حفظ المتجر';
+          dom.cancelStoreEditBtn.classList.add('hidden');
+          saveStoresToStorage();
+          renderAll();
+        });
+      }
 
-      dom.cancelStoreEditBtn.addEventListener('click', () => {
-        dom.editingStoreId.value = '';
-        dom.storeManageForm.reset();
-        dom.saveStoreManageBtn.textContent = '+ حفظ المتجر';
-        dom.cancelStoreEditBtn.classList.add('hidden');
-      });
+      if (dom.cancelStoreEditBtn) {
+        dom.cancelStoreEditBtn.addEventListener('click', () => {
+          dom.editingStoreId.value = '';
+          dom.storeManageForm.reset();
+          dom.saveStoreManageBtn.textContent = '+ حفظ المتجر';
+          dom.cancelStoreEditBtn.classList.add('hidden');
+        });
+      }
 
       dom.storesPopupList.addEventListener('click', (e) => {
-        const selectBtn = e.target.closest('[data-select-user-store]');
-        if (selectBtn) {
-          dom.storeName.value = selectBtn.dataset.selectUserStore;
-          dom.storesPopupModal.classList.add('hidden');
-          return;
-        }
         const editStBtn = e.target.closest('[data-edit-store-id]');
         if (editStBtn) {
           const st = stores.find((s) => s.id === editStBtn.dataset.editStoreId);
@@ -3567,29 +3604,31 @@
             dom.manageStoreNameInput.value = st.name || '';
             dom.manageStoreCityInput.value = st.city || '';
             dom.manageStoreNotesInput.value = st.notes || '';
-            dom.saveStoreManageBtn.textContent = 'تحديث المتجر';
+            dom.saveStoreManageBtn.textContent = 'حفظ التعديل';
             dom.cancelStoreEditBtn.classList.remove('hidden');
           }
           return;
         }
         const delStBtn = e.target.closest('[data-delete-store-id]');
         if (delStBtn) {
-          const st = stores.find((s) => s.id === delStBtn.dataset.deleteStoreId);
-          if (!st) return;
-          openConfirmModal('حذف المتجر', `هل أنت متأكد من حذف المتجر "${st.name}" من قائمة متاجرك؟`, () => {
-            stores = stores.filter((s) => s.id !== st.id);
+          openConfirmModal('حذف المتجر', 'هل تريد حذف هذا المتجر من قائمة متاجرك؟', () => {
+            stores = stores.filter((s) => s.id !== delStBtn.dataset.deleteStoreId);
             saveStoresToStorage();
             renderAll();
             showToast('تم حذف المتجر.', 'info');
           });
+          return;
+        }
+        const storeBtn = e.target.closest('[data-popup-store]');
+        if (storeBtn) {
+          dom.storeName.value = storeBtn.dataset.popupStore;
+          dom.storesPopupModal.classList.add('hidden');
         }
       });
 
       dom.priceForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const productName = dom.productName.value.trim();
-        const subCategory = dom.subCategoryInput ? dom.subCategoryInput.value.trim() : '';
-        const brand = dom.brandInput ? dom.brandInput.value.trim() : '';
         const storeName = dom.storeName.value.trim();
         const priceVal = parseFloat(dom.priceInput.value);
 
@@ -3603,9 +3642,9 @@
         const recordPayload = {
           id: editId || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           category: dom.categorySelect.value || 'أخرى',
-          subCategory,
+          subCategory: dom.subCategoryInput ? dom.subCategoryInput.value.trim() : '',
           productName,
-          brand,
+          brand: dom.brandInput ? dom.brandInput.value.trim() : '',
           storeName,
           price: Number(priceVal.toFixed(2)),
           currency: dom.currencySelect.value || 'د.م.',
@@ -3621,12 +3660,11 @@
           if (idx !== -1) records[idx] = recordPayload;
           showToast('تم تحديث السجل بنجاح!', 'success');
         } else {
-          // الاحتفاظ بالسعر القديم وإضافة السعر الجديد كسجل مستقل لتتبع التطور عبر الزمن
+          // الاحتفاظ بالسجل القديم وإضافة السعر الجديد كسجل مستقل دائماً
           records.unshift(recordPayload);
           showToast('تم تسجيل السعر الجديد مع الاحتفاظ بالسجل التاريخي!', 'success');
         }
 
-        syncStructuredTablesFromRecords();
         saveRecordsToStorage();
         resetFormToNew();
         renderAll();
@@ -3670,7 +3708,7 @@
       });
       window.addEventListener('resize', () => switchMobileView(activeMobileNav));
 
-      // السحب الأفقي الحي للتنقل بين القوائم على الهاتف
+      // السحب الأفقي الحي للتنقل بين القوائم على الهاتف (مع استثناء الجداول والأشرطة القابلة للتمرير الأفقي)
       let touchStartX = 0;
       let touchStartY = 0;
       let currentDeltaX = 0;
@@ -3683,7 +3721,7 @@
         compare: 'المقارنة',
         shopping: 'السلة',
         history: 'السجل',
-        expenses: 'المصاريف',
+        expenses: 'لوحة التحكم',
       };
       const swipeIndicatorNext = document.getElementById('swipeIndicatorNext');
       const swipeIndicatorPrev = document.getElementById('swipeIndicatorPrev');
@@ -3698,7 +3736,11 @@
             ignoreSwipe = true;
             return;
           }
-          if (e.target.closest('#categoryQuickPills, #comparisonMatrixScrollWrapper, .overflow-x-auto, #storesPopupModal, #productAnalyticsModal, #apiKeyModal, #imageLightboxModal, #confirmModal')) {
+          if (
+            e.target.closest(
+              '#categoryQuickPills, #comparisonMatrixScrollWrapper, .overflow-x-auto, #storesPopupModal, #productAnalyticsModal, #apiKeyModal, #imageLightboxModal, #confirmModal'
+            )
+          ) {
             ignoreSwipe = true;
             return;
           }
@@ -3789,11 +3831,23 @@
         }
       });
 
+      document.addEventListener('change', (e) => {
+        if (e.target && e.target.id === 'compareSortSelect') {
+          compareSortOrder = e.target.value || 'cheapest';
+          renderComparisonView(getFilteredRecords());
+        }
+      });
+
       // تفويض النقرات على البطاقات والأزرار الديناميكية
       document.addEventListener('click', (e) => {
         const modeBtn = e.target.closest('[data-compare-mode]');
         if (modeBtn) {
           compareDisplayMode = modeBtn.dataset.compareMode;
+          renderComparisonView(getFilteredRecords());
+          return;
+        }
+        if (e.target.closest('#toggleMatrixDensityBtn')) {
+          matrixCompactMobile = !matrixCompactMobile;
           renderComparisonView(getFilteredRecords());
           return;
         }
@@ -3805,40 +3859,18 @@
           renderComparisonView(getFilteredRecords());
           return;
         }
-        const openProdPageBtn = e.target.closest('[data-open-product-page]');
-        if (openProdPageBtn) {
-          openProductAnalyticsModal(openProdPageBtn.dataset.openProductPage, 'all');
+        const openProductPageBtn = e.target.closest('[data-open-product-page]');
+        if (openProductPageBtn) {
+          openProductAnalyticsModal(openProductPageBtn.dataset.openProductPage, 0);
           return;
         }
-        if (e.target.closest('#closeProductAnalyticsBtn')) {
+        const analyticsRangeBtn = e.target.closest('[data-analytics-range]');
+        if (analyticsRangeBtn) {
+          openProductAnalyticsModal(analyticsRangeBtn.dataset.analyticsKey, Number(analyticsRangeBtn.dataset.analyticsRange) || 0);
+          return;
+        }
+        if (e.target.closest('#closeProductAnalyticsBtn') || e.target === dom.productAnalyticsModal) {
           dom.productAnalyticsModal.classList.add('hidden');
-          return;
-        }
-        const periodBtn = e.target.closest('[data-analytics-period]');
-        if (periodBtn && currentAnalyticsProductKey) {
-          openProductAnalyticsModal(currentAnalyticsProductKey, periodBtn.dataset.analyticsPeriod);
-          return;
-        }
-        const editAnalyticsBtn = e.target.closest('[data-edit-from-analytics]');
-        if (editAnalyticsBtn) {
-          dom.productAnalyticsModal.classList.add('hidden');
-          startEditingRecord(editAnalyticsBtn.dataset.editFromAnalytics);
-          return;
-        }
-        const delAnalyticsBtn = e.target.closest('[data-delete-from-analytics]');
-        if (delAnalyticsBtn) {
-          const idToDel = delAnalyticsBtn.dataset.deleteFromAnalytics;
-          openConfirmModal('حذف سجل السعر', 'هل أنت متأكد من حذف هذا السعر من التاريخ؟', () => {
-            records = records.filter((r) => r.id !== idToDel);
-            saveRecordsToStorage();
-            renderAll();
-            if (records.some((r) => getProductCompositeKey(r.productName, r.brand) === currentAnalyticsProductKey)) {
-              openProductAnalyticsModal(currentAnalyticsProductKey, currentAnalyticsDaysFilter);
-            } else {
-              dom.productAnalyticsModal.classList.add('hidden');
-            }
-            showToast('تم حذف السعر.', 'info');
-          });
           return;
         }
         const quickChip = e.target.closest('[data-quick-add-name]');
@@ -4010,12 +4042,17 @@
         }
       });
 
+      if (dom.excelExportAllBtn) dom.excelExportAllBtn.addEventListener('click', () => exportDataToExcel(false));
+      if (dom.excelExportMatrixBtn) dom.excelExportMatrixBtn.addEventListener('click', () => exportDataToExcel(true));
+      if (dom.excelImportInput) {
+        dom.excelImportInput.addEventListener('change', (e) => importDataFromExcelFile(e.target.files?.[0]));
+      }
+
       dom.backupExportBtn.addEventListener('click', () => {
         const backupPayload = {
           app: 'RasedAlThaman',
           exportedAt: new Date().toISOString(),
           stores,
-          productsCatalog,
           records,
           shoppingList,
           receipts,
@@ -4043,24 +4080,21 @@
             if (Array.isArray(parsed)) {
               records = parsed;
             } else if (parsed && Array.isArray(parsed.records)) {
-              if (Array.isArray(parsed.stores)) stores = parsed.stores;
-              if (Array.isArray(parsed.productsCatalog)) productsCatalog = parsed.productsCatalog;
               records = parsed.records;
+              if (Array.isArray(parsed.stores)) stores = parsed.stores;
               if (Array.isArray(parsed.shoppingList)) shoppingList = parsed.shoppingList;
               if (Array.isArray(parsed.receipts)) receipts = parsed.receipts;
               if (typeof parsed.monthlyBudget === 'number') saveBudgetToStorage(parsed.monthlyBudget);
             } else {
               throw new Error('صيغة ملف غير صالحة');
             }
-            syncStructuredTablesFromRecords();
             saveStoresToStorage();
-            saveProductsCatalogToStorage();
             saveRecordsToStorage();
             saveShoppingListToStorage();
             saveReceiptsToStorage();
             renderAll();
             dom.apiKeyModal.classList.add('hidden');
-            showToast(`تم استرجاع ${records.length} سجل و ${stores.length} متجر بنجاح!`, 'success');
+            showToast(`تم استرجاع ${records.length} سجل بنجاح!`, 'success');
           } catch {
             showToast('تعذر قراءة ملف النسخة الاحتياطية.', 'error');
           } finally {
@@ -4068,187 +4102,6 @@
           }
         };
         reader.readAsText(file);
-      });
-
-      // تغيير ترتيب جدول المقارنة
-      document.addEventListener('change', (e) => {
-        if (e.target && e.target.id === 'compareSortSelect') {
-          compareSortOrder = e.target.value;
-          renderComparisonView(getFilteredRecords());
-        }
-      });
-
-      // تصدير شامل إلى Excel (.xlsx)
-      dom.excelExportAllBtn.addEventListener('click', () => {
-        if (typeof XLSX === 'undefined') {
-          showToast('مكتبة Excel قيد التحميل، حاول بعد لحظة.', 'warning');
-          return;
-        }
-        const wb = XLSX.utils.book_new();
-        const storesSheet = XLSX.utils.json_to_sheet(
-          stores.map((s) => ({ 'اسم المتجر': s.name, 'المدينة/المنطقة': s.city || '', 'ملاحظات': s.notes || '' }))
-        );
-        const productsSheet = XLSX.utils.json_to_sheet(
-          productsCatalog.map((p) => ({
-            'اسم المنتج': p.name,
-            'الصنف الرئيسي': p.category || '',
-            'الصنف الفرعي': p.subCategory || '',
-            'الماركة': p.brand || '',
-            'الحجم/الوزن': p.unitAmount || '',
-            'الوحدة': p.unitType || '',
-          }))
-        );
-        const pricesSheet = XLSX.utils.json_to_sheet(
-          records.map((r) => ({
-            'اسم المنتج': r.productName,
-            'الماركة': r.brand || '',
-            'الصنف الرئيسي': r.category || '',
-            'الصنف الفرعي': r.subCategory || '',
-            'اسم المتجر': r.storeName,
-            'السعر': Number(r.price) || 0,
-            'العملة': r.currency || 'د.م.',
-            'التاريخ': r.recordedAt || '',
-            'ملاحظات': r.notes || '',
-          }))
-        );
-
-        XLSX.utils.book_append_sheet(wb, pricesSheet, 'الأسعار');
-        XLSX.utils.book_append_sheet(wb, productsSheet, 'المنتجات');
-        XLSX.utils.book_append_sheet(wb, storesSheet, 'المتاجر');
-        XLSX.writeFile(wb, `rased-al-thaman-${new Date().toISOString().slice(0, 10)}.xlsx`);
-        showToast('تم تصدير قاعدة البيانات إلى Excel بنجاح!', 'success');
-      });
-
-      // تصدير جدول المقارنة الشامل إلى Excel
-      dom.excelExportMatrixBtn.addEventListener('click', () => {
-        if (typeof XLSX === 'undefined') {
-          showToast('مكتبة Excel قيد التحميل، حاول بعد لحظة.', 'warning');
-          return;
-        }
-        const filtered = getFilteredRecords();
-        const allStoresList = [...new Set(filtered.map((r) => (r.storeName || '').trim()).filter(Boolean))];
-        const byProd = new Map();
-        filtered.forEach((r) => {
-          const k = getProductCompositeKey(r.productName, r.brand);
-          if (!byProd.has(k)) byProd.set(k, []);
-          byProd.get(k).push(r);
-        });
-
-        const matrixRows = Array.from(byProd.values()).map((items) => {
-          const row = {
-            'المنتج': items[0].productName,
-            'الماركة': items.find((i) => i.brand)?.brand || '',
-            'الصنف': items[0].category || '',
-          };
-          let minVal = Infinity;
-          let minStore = '';
-          allStoresList.forEach((st) => {
-            const stItems = items
-              .filter((i) => (i.storeName || '').trim() === st)
-              .sort((a, b) => (new Date(b.recordedAt).getTime() || 0) - (new Date(a.recordedAt).getTime() || 0));
-            if (stItems.length > 0) {
-              const p = Number(stItems[0].price) || 0;
-              row[st] = p;
-              if (p < minVal) {
-                minVal = p;
-                minStore = st;
-              }
-            } else {
-              row[st] = '';
-            }
-          });
-          row['أرخص متجر'] = minStore;
-          row['أقل سعر'] = minVal === Infinity ? '' : minVal;
-          return row;
-        });
-
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.json_to_sheet(matrixRows);
-        XLSX.utils.book_append_sheet(wb, ws, 'جدول المقارنة');
-        XLSX.writeFile(wb, `comparison-matrix-${new Date().toISOString().slice(0, 10)}.xlsx`);
-        showToast('تم تصدير جدول المقارنة إلى Excel!', 'success');
-      });
-
-      // استيراد من ملف Excel أو CSV
-      dom.excelImportInput.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file || typeof XLSX === 'undefined') return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const data = new Uint8Array(ev.target.result);
-            const wb = XLSX.read(data, { type: 'array' });
-            let importedCount = 0;
-
-            wb.SheetNames.forEach((sheetName) => {
-              const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName]);
-              rows.forEach((row) => {
-                const stName = String(row['اسم المتجر'] || row['المتجر'] || row['Store'] || '').trim();
-                const stCity = String(row['المدينة/المنطقة'] || row['المدينة'] || row['City'] || '').trim();
-                const prodName = String(row['اسم المنتج'] || row['المنتج'] || row['Product'] || '').trim();
-                const brand = String(row['الماركة'] || row['Brand'] || '').trim();
-                const category = String(row['الصنف الرئيسي'] || row['الصنف'] || row['Category'] || 'أخرى').trim();
-                const subCategory = String(row['الصنف الفرعي'] || row['SubCategory'] || '').trim();
-                const priceRaw = row['السعر'] ?? row['الثمن'] ?? row['Price'];
-                const priceVal = parseFloat(priceRaw);
-
-                if (stName && !stores.some((s) => normalizeProductKey(s.name) === normalizeProductKey(stName))) {
-                  stores.push({
-                    id: `store_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                    name: stName,
-                    city: stCity,
-                    notes: String(row['ملاحظات'] || '').trim(),
-                    createdAt: new Date().toISOString(),
-                  });
-                  importedCount++;
-                }
-
-                if (prodName && stName && !isNaN(priceVal) && priceVal >= 0) {
-                  const recDate = String(row['التاريخ'] || row['Date'] || getNowLocalDateTimeValue()).trim();
-                  const isDup = records.some(
-                    (r) =>
-                      normalizeProductKey(r.productName) === normalizeProductKey(prodName) &&
-                      normalizeProductKey(r.storeName) === normalizeProductKey(stName) &&
-                      Number(r.price) === Number(priceVal.toFixed(2)) &&
-                      (r.recordedAt || '').slice(0, 10) === recDate.slice(0, 10)
-                  );
-                  if (!isDup) {
-                    records.unshift({
-                      id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                      category: VALID_CATEGORIES.includes(category) ? category : 'أخرى',
-                      subCategory,
-                      productName: prodName,
-                      brand,
-                      storeName: stName,
-                      price: Number(priceVal.toFixed(2)),
-                      currency: String(row['العملة'] || 'د.م.').trim(),
-                      recordedAt: recDate,
-                      unitAmount: null,
-                      unitType: '',
-                      notes: String(row['ملاحظات'] || '').trim(),
-                      thumbnail: '',
-                    });
-                    importedCount++;
-                  }
-                }
-              });
-            });
-
-            syncStructuredTablesFromRecords();
-            saveStoresToStorage();
-            saveProductsCatalogToStorage();
-            saveRecordsToStorage();
-            renderAll();
-            dom.apiKeyModal.classList.add('hidden');
-            showToast(`تم استيراد ${importedCount} عنصر من ملف Excel بنجاح!`, 'success');
-          } catch (err) {
-            console.error(err);
-            showToast('تعذر قراءة ملف Excel، تأكد من أسماء الأعمدة.', 'error');
-          } finally {
-            dom.excelImportInput.value = '';
-          }
-        };
-        reader.readAsArrayBuffer(file);
       });
 
       dom.confirmCancelBtn.addEventListener('click', closeConfirmModal);
@@ -4283,7 +4136,7 @@
               },
             ],
           };
-          const swCode = `const CACHE_NAME = 'rased-al-thaman-glovo-v1';
+          const swCode = `const CACHE_NAME = 'rased-al-thaman-glovo-v2';
 const ASSETS = ['./', './index.html', './manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {}));
