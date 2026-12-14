@@ -51,7 +51,9 @@
     }
     html,
     body {
+      overscroll-behavior: none;
       overscroll-behavior-y: none;
+      overscroll-behavior-x: none;
     }
     body {
       font-family: 'Cairo', system-ui, sans-serif;
@@ -2227,7 +2229,7 @@
               <span class="text-[11px] font-extrabold text-neutral-500">إظهار/إخفاء المتاجر:</span>
               ${storeTogglesHtml}
             </div>
-            <div class="overflow-x-auto rounded-2xl border border-neutral-200/80">
+    <div class="overflow-x-auto rounded-2xl border border-neutral-200/80" id="comparisonMatrixScrollWrapper">
               <table class="w-full border-collapse text-right">
                 <thead>
                   <tr class="bg-[#F7F7F7] border-b border-neutral-200">
@@ -3696,7 +3698,7 @@
             ignoreSwipe = true;
             return;
           }
-          if (e.target.closest('#categoryQuickPills, #storesPopupModal, #apiKeyModal, #imageLightboxModal, #confirmModal')) {
+          if (e.target.closest('#categoryQuickPills, #comparisonMatrixScrollWrapper, .overflow-x-auto, #storesPopupModal, #productAnalyticsModal, #apiKeyModal, #imageLightboxModal, #confirmModal')) {
             ignoreSwipe = true;
             return;
           }
