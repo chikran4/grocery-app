@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rased-al-thaman-v7.4';
+const CACHE_NAME = 'rased-al-thaman-v7.5';
 const ASSETS = [
   './',
   './index.html',
